@@ -152,13 +152,20 @@ class CommandInterpreter:
             msg = f"Cannot interpret command of incorrect type: {type(dict_command_received)}"
             return self.generate_dict_failure(message=msg)
         # Check if the dict is well formed
-        if set(dict_command_received.keys()) != {"command", "param_list"}:
+        received_keys = set(dict_command_received.keys())
+        required_keys = {"command", "param_list"}
+        optional_keys = {"id"}
+
+        # Validate that all required keys exist and no extra keys are present
+        if not (required_keys <= received_keys <= (required_keys | optional_keys)):
             msg = "Incorrect command format: " + str(dict_command_received)
-            return self.generate_dict_failure(message=msg)
+            return self.generate_dict_failure(message=msg, id=dict_command_received.get("id", -1))
+
+        command_id = dict_command_received.get("id", -1)
         # Check if command exists
         command_name = dict_command_received["command"].upper()
         if command_name not in self.__commands_dict:
-            return dict_to_packet((self.generate_dict_failure(message="Unknown command")))
+            return dict_to_packet((self.generate_dict_failure(message="Unknown command", id=command_id)))
 
         # Execute command
         try:
@@ -168,7 +175,7 @@ class CommandInterpreter:
             rospy.logdebug("Command Interpreter - {} - {}".format(status, list_ret_param))
         except (TcpCommandException, TypeError, NotImplementedError) as e:
             rospy.logerr(f"Command Interpreter - {e}, dict_command_received: {dict_command_received}", exc_info=True)
-            return dict_to_packet(self.generate_dict_failure(command=command_name, message=str(e)))
+            return dict_to_packet(self.generate_dict_failure(command=command_name, message=str(e), id=command_id))
 
         # Save answer Format parameters
         new_param_list = []
@@ -181,6 +188,9 @@ class CommandInterpreter:
         dict_ret = {
             "status": status, "command": command_name, "list_ret_param": new_param_list, "payload_size": len(payload)
         }
+
+        if command_id is not None:
+            dict_ret["id"] = command_id
 
         packet_data = dict_to_packet(dict_ret)
         rospy.logdebug("Command Interpreter - Packet response size {}\nDict response : {}".format(
@@ -207,11 +217,14 @@ class CommandInterpreter:
 
         return dict_c
 
-    def generate_dict_failure(self, command="", message="Failure in command_interpreter"):
+    def generate_dict_failure(self, command="", message="Failure in command_interpreter", id=-1):
         if not self.__handshake_made:
             message += ("\nNo handshake has been made between the client and the server. "
                         "This error could be the cause of an incompatible versions of the server and the client")
-        return {"command": command, "status": "KO", "message": message, "list_ret_param": [], "payload_size": 0}
+        result = {"command": command, "status": "KO", "message": message, "list_ret_param": [], "payload_size": 0}
+        if id >= 0:
+            result["id"] = id
+        return result
 
     def __send_answer(self, *params):
         """

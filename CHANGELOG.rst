@@ -2,6 +2,13 @@
 Ned ROS stack Changelog
 ^^^^^^^^^^^^^^^^^^^^^^^
 
+forthcoming
+___________
+
+**Features**
+
+* Supports multithreading and asynchronous modes when using PyNiryo
+
 v5.8.3
 ___________
 
