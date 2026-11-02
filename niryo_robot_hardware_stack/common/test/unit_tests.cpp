@@ -18,6 +18,7 @@
 #include "common/model/dxl_motor_state.hpp"
 #include "common/model/single_motor_cmd.hpp"
 #include "common/model/stepper_motor_state.hpp"
+#include "common/model/conveyor_state.hpp"
 
 #include <cmath>
 #include <string>
@@ -314,6 +315,29 @@ TEST(CommonTestSuite, testCreationStepperCmd)
   ASSERT_FALSE(cmd.isValid());
   ASSERT_NE(cmd.getId(), static_cast<uint8_t>(1));
   ASSERT_EQ(cmd.getParam(), static_cast<uint8_t>(5));
+}
+
+// ConveyorState: the assembly direction (conveyor_params.yaml) must be set by construction,
+// so that no registration path (scan or found at boot) can forget it.
+TEST(ConveyorStateTest, constructorAppliesAssemblyDirection)
+{
+  common::model::ConveyorState state(EHardwareType::STEPPER, common::model::EBusProtocol::TTL, 9, 8,
+                                     "niryo/conveyor3", -1);
+  EXPECT_EQ(state.getDirection(), -1);
+  EXPECT_EQ(state.getId(), 9);
+  EXPECT_EQ(state.getHardwareId(), "niryo/conveyor3");
+  EXPECT_TRUE(state.isConveyor());
+}
+
+TEST(ConveyorStateTest, resetKeepsAssemblyDirection)
+{
+  common::model::ConveyorState state(EHardwareType::STEPPER, common::model::EBusProtocol::TTL, 9, 8,
+                                     "niryo/conveyor3", -1);
+  state.updateData(std::make_tuple(true, static_cast<uint8_t>(50), static_cast<int8_t>(1)));
+  state.reset();
+  EXPECT_EQ(state.getDirection(), -1);
+  EXPECT_EQ(state.getSpeed(), 0);
+  EXPECT_FALSE(state.getState());
 }
 }  // namespace
 

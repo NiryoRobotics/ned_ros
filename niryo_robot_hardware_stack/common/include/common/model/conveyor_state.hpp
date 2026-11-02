@@ -34,7 +34,13 @@ namespace model
 class ConveyorState : public StepperMotorState
 {
 public:
-  ConveyorState(EHardwareType type, EBusProtocol bus_proto, uint8_t id, uint8_t default_id, std::string hardware_id);
+  /**
+   * @param assembly_direction direction of the conveyor assembly on the robot (conveyor_params.yaml): +1 or -1.
+   * Every command direction is multiplied by it. It is set here, by construction, so that no registration
+   * path (scan or found at boot) can forget it.
+   */
+  ConveyorState(EHardwareType type, EBusProtocol bus_proto, uint8_t id, uint8_t default_id, std::string hardware_id,
+                int8_t assembly_direction);
 
   void updateId(uint8_t id);
 

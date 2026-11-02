@@ -237,7 +237,8 @@ void ConveyorInterfaceCore::checkConveyor()
     {
       uint8_t conveyor_id = *it;
       auto conveyor_state =
-          std::make_shared<ConveyorState>(default_hw_type, protocol, conveyor_id, bus.default_id, CONVEYOR_V3_HWID);
+          std::make_shared<ConveyorState>(default_hw_type, protocol, conveyor_id, bus.default_id, CONVEYOR_V3_HWID,
+                                          static_cast<int8_t>(bus.direction));
 
       int result = niryo_robot_msgs::CommandStatus::FAILURE;
 
@@ -254,7 +255,8 @@ void ConveyorInterfaceCore::checkConveyor()
         {
           ROS_INFO("ConveyorInterfaceCore::checkConveyor - Retrying with older stepper on id %d", conveyor_id);
           conveyor_state = std::make_shared<ConveyorState>(EHardwareType::STEPPER, protocol, conveyor_id,
-                                                           bus.default_id, CONVEYOR_V2_HWID);
+                                                           bus.default_id, CONVEYOR_V2_HWID,
+                                                           static_cast<int8_t>(bus.direction));
 
           bus.type = EHardwareType::STEPPER;
           result = bus.interface->setConveyor(conveyor_state);
@@ -304,7 +306,8 @@ conveyor_interface::SetConveyor::Response ConveyorInterfaceCore::addConveyor()
 
       EHardwareType hw_type = _use_simu_conveyor ? EHardwareType::FAKE_STEPPER_MOTOR : EHardwareType::NED3PRO_STEPPER;
       auto conveyor_state =
-          std::make_shared<ConveyorState>(hw_type, protocol, bus.default_id, bus.default_id, CONVEYOR_V3_HWID);
+          std::make_shared<ConveyorState>(hw_type, protocol, bus.default_id, bus.default_id, CONVEYOR_V3_HWID,
+                                          static_cast<int8_t>(bus.direction));
 
       // we want to check the model number for this conveyor
       // if it fails, we will recover with the old stepper hardware without checking the model number
@@ -322,7 +325,8 @@ conveyor_interface::SetConveyor::Response ConveyorInterfaceCore::addConveyor()
         {
           // retry with the old stepper
           conveyor_state = std::make_shared<ConveyorState>(EHardwareType::STEPPER, protocol, bus.default_id,
-                                                           bus.default_id, CONVEYOR_V2_HWID);
+                                                           bus.default_id, CONVEYOR_V2_HWID,
+                                                           static_cast<int8_t>(bus.direction));
           ROS_INFO("ConveyorInterfaceCore::addConveyor - Set NED3PRO conveyor on id %d", conveyor_id);
 
           bus.type = EHardwareType::STEPPER;
@@ -429,8 +433,7 @@ int ConveyorInterfaceCore::initHardware(shared_ptr<ConveyorState> conveyor_state
 
   // The conveyor id is updated, We can now finish the conveyor configuration
 
-  // set some params for conveyor state
-  conveyor_state->setDirection(static_cast<int8_t>(bus_config.direction));
+  // set some params for conveyor state (the assembly direction is already set by construction)
   // specific to CAN
   if (EBusProtocol::CAN == protocol)
   {

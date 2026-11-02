@@ -35,11 +35,14 @@ namespace model
  * @param bus_proto
  * @param id
  * @param default_id
+ * @param hardware_id
+ * @param assembly_direction
  */
 ConveyorState::ConveyorState(EHardwareType type, EBusProtocol bus_proto, uint8_t id, uint8_t default_id,
-                             std::string hardware_id)
+                             std::string hardware_id, int8_t assembly_direction)
   : StepperMotorState(type, EComponentType::CONVEYOR, bus_proto, id), _default_id(default_id), _hardware_id(hardware_id)
 {
+  setDirection(assembly_direction);
 }
 
 /**
@@ -67,7 +70,6 @@ void ConveyorState::updateData(const std::tuple<bool, uint8_t, int8_t> &data)
 void ConveyorState::reset()
 {
   StepperMotorState::reset();
-  _direction = 0;
   _speed = 0;
   _state = false;
   _goal_direction = -1;
