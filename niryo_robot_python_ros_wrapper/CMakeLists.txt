@@ -58,6 +58,8 @@ endif()
 if(CATKIN_ENABLE_TESTING)
   find_package(rostest REQUIRED)
 
+  catkin_add_nosetests(test/test_conveyor_numbering.py)
+
   if ("${ARCHITECTURE}" MATCHES "^(arm.*|aarch64.*|arm64.*)$")
       add_rostest(test/rpi_python_wrapper.test)
   else()

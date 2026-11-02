@@ -45,6 +45,7 @@ from .CollisionPolicy import CollisionPolicy
 # from niryo_robot_python_ros_wrapper.ros_wrapper import *
 # to import all the package
 from .ros_wrapper_enums import *
+from .conveyor_numbering import conveyor_id_to_number, conveyor_number_to_id
 
 
 def move_command(move_function):
@@ -123,11 +124,6 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
                                                                queue_size=1)
         # - Conveyor
         self.__conveyors_feedback_ntv = NiryoTopicValue('/niryo_robot/conveyor/feedback', ConveyorFeedbackArray)
-
-        self.__conveyor_id_to_number = {}
-        for conveyor_protocol_enum in [ConveyorTTL, ConveyorCan]:
-            self.__conveyor_id_to_number[conveyor_protocol_enum.ID_1.value] = ConveyorID.ID_1
-            self.__conveyor_id_to_number[conveyor_protocol_enum.ID_2.value] = ConveyorID.ID_2
 
         # Software
         self.__software_version_ntv = NiryoTopicValue('/niryo_robot_hardware_interface/software_version',
@@ -2241,7 +2237,8 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
 
         real_conveyor_id = self.__conveyor_number_to_conveyor_id(conveyor_id)
         if real_conveyor_id == ConveyorID.NONE.value:
-            raise NiryoRosWrapperException(f'Unable to retrieve the conveyor corresponding to {conveyor_id}')
+            raise NiryoRosWrapperException(f'Unable to retrieve the conveyor corresponding to {conveyor_id}. '
+                                           f'Connected conveyors: {self.get_conveyors_number()}')
         req = SetConveyorRequest(cmd=SetConveyorRequest.REMOVE, id=real_conveyor_id)
         result = self._call_service('/niryo_robot/conveyor/ping_and_set_conveyor', SetConveyor, req)
         return self._classic_return_w_check(result)
@@ -2266,7 +2263,8 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
 
         real_conveyor_id = self.__conveyor_number_to_conveyor_id(conveyor_id)
         if real_conveyor_id == ConveyorID.NONE.value:
-            raise NiryoRosWrapperException(f'Unable to retrieve the conveyor corresponding to {conveyor_id}')
+            raise NiryoRosWrapperException(f'Unable to retrieve the conveyor corresponding to {conveyor_id}. '
+                                           f'Connected conveyors: {self.get_conveyors_number()}')
         req = ControlConveyorRequest(id=real_conveyor_id, control_on=bool_control_on, speed=speed, direction=direction)
         result = self._call_service('/niryo_robot/conveyor/control_conveyor', ControlConveyor, req)
         return self._classic_return_w_check(result)
@@ -2294,10 +2292,12 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
 
     def __conveyor_number_to_conveyor_id(self, conveyor_number):
         """
-        Returns the conveyor ID associated to the conveyor number (an enum member)
+        Returns the hardware id driven by a conveyor number (an enum member), among the connected conveyors.
+        The correspondence is a fixed table (see conveyor_numbering): it does not depend on the
+        order of the feedback list.
         :param conveyor_number: a conveyor number
         :type conveyor_number: ConveyorID
-        :return: the conveyor ID
+        :return: the conveyor ID, or ConveyorID.NONE.value if this number is not connected
         :rtype: int
 
         Example: ::
@@ -2305,14 +2305,11 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
             self.__conveyor_number_to_conveyor_id(ConveyorID.ID_1) -> 9
 
         """
-        ids = [conveyor.conveyor_id for conveyor in self.__conveyors_feedback_ntv.value.conveyors]
-        try:
-            conveyor_id = dict(zip([ConveyorID.ID_1, ConveyorID.ID_2], ids))[conveyor_number]
-        except KeyError:
-            conveyor_id = ConveyorID.NONE.value
-        return conveyor_id
+        connected_ids = [conveyor.conveyor_id for conveyor in self.__conveyors_feedback_ntv.value.conveyors]
+        return conveyor_number_to_id(conveyor_number, connected_ids)
 
-    def __conveyor_id_to_conveyor_number(self, conveyor_id):
+    @staticmethod
+    def __conveyor_id_to_conveyor_number(conveyor_id):
         """
         Returns the conveyor number (an enum member) associated to the conveyor ID
         :param conveyor_id: a conveyor ID
@@ -2324,9 +2321,7 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
 
                 self.__conveyor_id_to_conveyor_number(9) -> ConveyorID.ID_1
         """
-        if conveyor_id not in self.__conveyor_id_to_number:
-            raise ValueError(f'Conveyor ID {conveyor_id} is not a valid conveyor ID')
-        return self.__conveyor_id_to_number[conveyor_id]
+        return conveyor_id_to_number(conveyor_id)
 
     # - Vision
 
