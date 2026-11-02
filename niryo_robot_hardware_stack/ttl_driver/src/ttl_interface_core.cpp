@@ -790,6 +790,11 @@ void TtlInterfaceCore::unsetConveyor(uint8_t motor_id, uint8_t default_conveyor_
   ROS_DEBUG("TtlInterfaceCore::unsetConveyor - unsetConveyor: id %d", motor_id);
 
   auto state = getJointState(motor_id);
+  if (!state)
+  {
+    ROS_DEBUG("TtlInterfaceCore::unsetConveyor - no conveyor registered on id %d, nothing to unset", motor_id);
+    return;
+  }
   if (niryo_robot_msgs::CommandStatus::SUCCESS == changeId(state->getHardwareType(), motor_id, default_conveyor_id))
   {
     // block control loop to avoid control loop called when removing conveyor is not finished yet

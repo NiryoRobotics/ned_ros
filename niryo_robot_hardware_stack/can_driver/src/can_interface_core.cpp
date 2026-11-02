@@ -527,6 +527,11 @@ void CanInterfaceCore::unsetConveyor(uint8_t motor_id, uint8_t default_conveyor_
 {
   ROS_DEBUG("CanInterfaceCore::unsetConveyor - unsetConveyor: id %d", motor_id);
   auto state = getJointState(motor_id);
+  if (!state)
+  {
+    ROS_DEBUG("CanInterfaceCore::unsetConveyor - no conveyor registered on id %d, nothing to unset", motor_id);
+    return;
+  }
 
   int res;
   {

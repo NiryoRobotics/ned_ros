@@ -108,6 +108,7 @@ include_directories(
 ## Declare libs and execs
 add_library(${PROJECT_NAME}
   src/${PROJECT_NAME}_core.cpp
+  src/conveyor_candidates.cpp
 )
 
 add_executable(${PROJECT_NAME}_node
@@ -179,6 +180,15 @@ if(CATKIN_ENABLE_TESTING)
         test/service_client_ned2.cpp
       )
     endif()
+  endif()
+
+  catkin_add_gtest(${PROJECT_NAME}_unit_tests
+    test/unit_tests.cpp
+  )
+  if(TARGET ${PROJECT_NAME}_unit_tests)
+    target_link_libraries(${PROJECT_NAME}_unit_tests
+      ${PROJECT_NAME}
+    )
   endif()
 
   if(TARGET ${PROJECT_NAME}_integration_tests)

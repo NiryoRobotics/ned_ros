@@ -34,6 +34,7 @@
 #include "common/model/single_motor_cmd.hpp"
 #include "common/model/stepper_command_type_enum.hpp"
 #include "conveyor_interface/conveyor_interface_core.hpp"
+#include "conveyor_interface/conveyor_candidates.hpp"
 #include "niryo_robot_msgs/CommandStatus.h"
 
 using ::std::shared_ptr;
@@ -214,15 +215,12 @@ void ConveyorInterfaceCore::startSubscribers(ros::NodeHandle & /*nh*/)
 }
 
 /**
- * @brief ConveyorInterfaceCore::CheckConveyor
- * @return
- * scans hw on its interfaces to try to find configured conveyors
+ * @brief ConveyorInterfaceCore::checkConveyor
+ * looks for conveyors already configured on the ids of the pool (typically after a reboot that kept
+ * the conveyor powered) and registers them without changing their id
  */
 void ConveyorInterfaceCore::checkConveyor()
 {
-  auto constexpr CONVEYOR_V2_HWID = "niryo/conveyor2";
-  auto constexpr CONVEYOR_V3_HWID = "niryo/conveyor3";
-
   for (auto &[protocol, bus] : _bus_config_map)
   {
     if (!bus.isValid())
@@ -230,47 +228,21 @@ void ConveyorInterfaceCore::checkConveyor()
       continue;
     }
 
-    EHardwareType default_hw_type =
-        _use_simu_conveyor ? EHardwareType::FAKE_STEPPER_MOTOR : EHardwareType::NED3PRO_STEPPER;
-
     for (auto it = bus.pool_id_list.begin(); it != bus.pool_id_list.end();)
     {
-      uint8_t conveyor_id = *it;
-      auto conveyor_state =
-          std::make_shared<ConveyorState>(default_hw_type, protocol, conveyor_id, bus.default_id, CONVEYOR_V3_HWID,
-                                          static_cast<int8_t>(bus.direction));
-
-      int result = niryo_robot_msgs::CommandStatus::FAILURE;
-
-      conveyor_state->setStrictModelNumber(true);
-
-      // Try 3 times
-      for (int tries = 0; tries < 3; tries++)
+      ConveyorRegistration registration;
+      for (int tries = 0; tries < MAX_REGISTRATION_TRIES; tries++)
       {
-        ROS_INFO("ConveyorInterfaceCore::checkConveyor - Try %d for id %d", tries, conveyor_id);
-
-        result = bus.interface->setConveyor(conveyor_state);
-
-        if (result == niryo_robot_msgs::CommandStatus::HARDWARE_NOT_SUPPORTED)
+        registration = registerConveyor(protocol, bus, *it);
+        if (registration.state || !isTransientFailure(registration.status))
         {
-          ROS_INFO("ConveyorInterfaceCore::checkConveyor - Retrying with older stepper on id %d", conveyor_id);
-          conveyor_state = std::make_shared<ConveyorState>(EHardwareType::STEPPER, protocol, conveyor_id,
-                                                           bus.default_id, CONVEYOR_V2_HWID,
-                                                           static_cast<int8_t>(bus.direction));
-
-          bus.type = EHardwareType::STEPPER;
-          result = bus.interface->setConveyor(conveyor_state);
-        }
-
-        if (result == niryo_robot_msgs::CommandStatus::SUCCESS)
-        {
-          _conveyor_state_list.emplace_back(conveyor_state);
           break;
         }
       }
 
-      if (result == niryo_robot_msgs::CommandStatus::SUCCESS)
+      if (registration.state)
       {
+        _conveyor_state_list.emplace_back(registration.state);
         it = bus.pool_id_list.erase(it);
       }
       else
@@ -282,109 +254,135 @@ void ConveyorInterfaceCore::checkConveyor()
 }
 
 /**
+ * @brief ConveyorInterfaceCore::isTransientFailure
+ * @param status a status returned by the bus interface or by initHardware
+ * @return true if the failure may be due to the bus and the attempt is worth repeating
+ * "nothing answered" and "the motor is not of this family" are definitive answers, not failures.
+ */
+bool ConveyorInterfaceCore::isTransientFailure(int status)
+{
+  return status != niryo_robot_msgs::CommandStatus::SUCCESS &&
+         status != niryo_robot_msgs::CommandStatus::NO_CONVEYOR_FOUND &&
+         status != niryo_robot_msgs::CommandStatus::HARDWARE_NOT_SUPPORTED;
+}
+
+/**
+ * @brief ConveyorInterfaceCore::registerConveyor
+ * @param protocol bus to look on
+ * @param bus configuration of that bus
+ * @param id id to look for on the bus
+ * @return the registered state, or the status explaining why none was registered
+ * One pass over the candidate types, in order: stops at once when nothing answers on the id, moves to
+ * the next candidate when the motor answers but is not of the candidate's family, stops on any other
+ * failure (the caller decides whether to retry).
+ */
+ConveyorInterfaceCore::ConveyorRegistration ConveyorInterfaceCore::registerConveyor(EBusProtocol protocol,
+                                                                                    BusConfig &bus, uint8_t id)
+{
+  const char *bus_name = (EBusProtocol::CAN == protocol) ? "CAN" : "TTL";
+  ConveyorRegistration registration;
+
+  for (const auto &candidate : conveyorCandidates(protocol, _use_simu_conveyor))
+  {
+    auto conveyor_state = std::make_shared<ConveyorState>(candidate.type, protocol, id, bus.default_id,
+                                                          candidate.hardware_id, static_cast<int8_t>(bus.direction));
+    // the candidate driver must check that the motor is of the expected family
+    conveyor_state->setStrictModelNumber(true);
+
+    registration.status = bus.interface->setConveyor(conveyor_state);
+
+    if (niryo_robot_msgs::CommandStatus::SUCCESS == registration.status)
+    {
+      ROS_INFO("ConveyorInterfaceCore::registerConveyor - Conveyor %s registered on id %d (%s bus)",
+               candidate.hardware_id.c_str(), id, bus_name);
+      registration.state = conveyor_state;
+      return registration;
+    }
+
+    if (niryo_robot_msgs::CommandStatus::NO_CONVEYOR_FOUND == registration.status)
+    {
+      ROS_INFO("ConveyorInterfaceCore::registerConveyor - No conveyor found on id %d (%s bus)", id, bus_name);
+      return registration;
+    }
+
+    if (niryo_robot_msgs::CommandStatus::HARDWARE_NOT_SUPPORTED != registration.status)
+    {
+      // bus error: release whatever may have been registered, the caller may retry
+      bus.interface->unsetConveyor(conveyor_state->getId(), bus.default_id);
+      ROS_WARN("ConveyorInterfaceCore::registerConveyor - Conveyor on id %d (%s bus) failed to register, status %d",
+               id, bus_name, registration.status);
+      return registration;
+    }
+    // the motor answered but it is not of this candidate's family: try the next candidate
+  }
+
+  ROS_WARN("ConveyorInterfaceCore::registerConveyor - Conveyor on id %d (%s bus) answered but no driver supports it",
+           id, bus_name);
+  return registration;
+}
+
+/**
  * @brief ConveyorInterfaceCore::addConveyor
  * @return
- * scans hw on its interfaces to try to find conveyors
- * If it find one, it changes its id using the available ids in the pool
+ * scans hw on its interfaces to try to find a new conveyor on the default id
+ * If it finds one, it changes its id using the available ids in the pool
  */
 conveyor_interface::SetConveyor::Response ConveyorInterfaceCore::addConveyor()
 {
-  auto constexpr CONVEYOR_V2_HWID = "niryo/conveyor2";
-  auto constexpr CONVEYOR_V3_HWID = "niryo/conveyor3";
-
   conveyor_interface::SetConveyor::Response res;
   res.status = niryo_robot_msgs::CommandStatus::FAILURE;
   res.id = 0;
 
   for (auto &[protocol, bus] : _bus_config_map)
   {
-    // if we still have available ids in the pool of ids
-    if (bus.isValid())
-    {
-      // take first
-      uint8_t conveyor_id = *bus.pool_id_list.begin();
-
-      EHardwareType hw_type = _use_simu_conveyor ? EHardwareType::FAKE_STEPPER_MOTOR : EHardwareType::NED3PRO_STEPPER;
-      auto conveyor_state =
-          std::make_shared<ConveyorState>(hw_type, protocol, bus.default_id, bus.default_id, CONVEYOR_V3_HWID,
-                                          static_cast<int8_t>(bus.direction));
-
-      // we want to check the model number for this conveyor
-      // if it fails, we will recover with the old stepper hardware without checking the model number
-      conveyor_state->setStrictModelNumber(true);
-
-      int result = niryo_robot_msgs::CommandStatus::FAILURE;
-      // Try 3 times
-      for (int tries = 0; tries < 3; tries++)
-      {
-        ROS_INFO("ConveyorInterfaceCore::addConveyor - Try %d", tries);
-        // add conveyor to interface management
-        result = bus.interface->setConveyor(conveyor_state);
-        ROS_INFO("ConveyorInterfaceCore::addConveyor - Set conveyor on id %d", conveyor_id);
-        if (result == niryo_robot_msgs::CommandStatus::HARDWARE_NOT_SUPPORTED)
-        {
-          // retry with the old stepper
-          conveyor_state = std::make_shared<ConveyorState>(EHardwareType::STEPPER, protocol, bus.default_id,
-                                                           bus.default_id, CONVEYOR_V2_HWID,
-                                                           static_cast<int8_t>(bus.direction));
-          ROS_INFO("ConveyorInterfaceCore::addConveyor - Set NED3PRO conveyor on id %d", conveyor_id);
-
-          bus.type = EHardwareType::STEPPER;
-          result = bus.interface->setConveyor(conveyor_state);
-          ROS_INFO("ConveyorInterfaceCore::addConveyor - result %d", result);
-        }
-
-        // on success, we initialize the conveyor and go out of loop
-        if (niryo_robot_msgs::CommandStatus::SUCCESS == result &&
-            niryo_robot_msgs::CommandStatus::SUCCESS == initHardware(conveyor_state))
-        {
-          res.message = "Set new conveyor on id ";
-          res.message += to_string(conveyor_id);
-          res.message += " OK";
-          res.id = conveyor_id;
-          res.hardware_id = conveyor_state->getHardwareId();
-          res.status = static_cast<int16_t>(result);
-
-          ros::Duration(0.05).sleep();
-          ROS_INFO("ConveyorInterfaceCore::addConveyor - Set conveyor success");
-          break;
-        }
-
-        if (result != niryo_robot_msgs::CommandStatus::NO_CONVEYOR_FOUND)
-        {
-          bus.interface->unsetConveyor(conveyor_state->getId(), bus.default_id);
-        }
-
-        ROS_DEBUG_COND(niryo_robot_msgs::CommandStatus::SUCCESS != result,
-                       "ConveyorInterfaceCore::addConveyor - "
-                       "Set conveyor failure, return : %d. Retrying (%d)...",
-                       result, tries);
-      }
-
-      // on success we leave
-      if (niryo_robot_msgs::CommandStatus::SUCCESS == res.status)
-      {
-        return res;
-      }
-      res.status = niryo_robot_msgs::CommandStatus::NO_CONVEYOR_FOUND;
-      res.message = "no conveyor found";
-    }
-    else
+    // if we have no id left in the pool of ids, nothing can be added on this bus
+    if (!bus.isValid())
     {
       res.message = "no conveyor available";
       res.status = niryo_robot_msgs::CommandStatus::NO_CONVEYOR_LEFT;
+      continue;
+    }
+
+    // a new conveyor answers on the default id; it will get the first id of the pool
+    uint8_t new_id = *bus.pool_id_list.begin();
+    res.status = niryo_robot_msgs::CommandStatus::NO_CONVEYOR_FOUND;
+    res.message = "no conveyor found";
+
+    // retried only on a transient failure of the bus, during registration or configuration
+    for (int tries = 0; tries < MAX_REGISTRATION_TRIES; tries++)
+    {
+      auto registration = registerConveyor(protocol, bus, bus.default_id);
+      if (!registration.state)
+      {
+        if (isTransientFailure(registration.status))
+        {
+          continue;
+        }
+        break;
+      }
+
+      if (niryo_robot_msgs::CommandStatus::SUCCESS == initHardware(registration.state))
+      {
+        res.message = "Set new conveyor on id ";
+        res.message += to_string(new_id);
+        res.message += " OK";
+        res.id = new_id;
+        res.hardware_id = registration.state->getHardwareId();
+        res.status = niryo_robot_msgs::CommandStatus::SUCCESS;
+
+        ROS_INFO("ConveyorInterfaceCore::addConveyor - Conveyor %s set on id %d", res.hardware_id.c_str(), new_id);
+        ros::Duration(0.05).sleep();
+        return res;
+      }
+
+      // registered but not configured: release it and retry
+      bus.interface->unsetConveyor(registration.state->getId(), bus.default_id);
+      ROS_WARN("ConveyorInterfaceCore::addConveyor - Conveyor found but its configuration on id %d failed, retrying (%d)",
+               new_id, tries);
     }
   }
 
-  // on failure after three tries for both buses
-  if (niryo_robot_msgs::CommandStatus::SUCCESS != res.status)
-  {
-    ROS_WARN("ConveyorInterfaceCore::addConveyor - Fail to set conveyor, message : %s, return : %d",
-             res.message.c_str(), res.status);
-
-    res.id = 0;
-  }
-
+  res.id = 0;
   return res;
 }
 

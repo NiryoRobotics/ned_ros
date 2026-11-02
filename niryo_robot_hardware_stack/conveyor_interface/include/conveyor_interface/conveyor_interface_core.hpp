@@ -111,6 +111,18 @@ private:
     int direction{ 0 };
   };
 
+  /**
+   * @brief Result of one registration attempt: the registered state, or the status explaining why none
+   */
+  struct ConveyorRegistration
+  {
+    std::shared_ptr<common::model::ConveyorState> state;
+    int status{ niryo_robot_msgs::CommandStatus::FAILURE };
+  };
+
+  ConveyorRegistration registerConveyor(common::model::EBusProtocol protocol, BusConfig &bus, uint8_t id);
+  static bool isTransientFailure(int status);
+
   int initHardware(std::shared_ptr<common::model::ConveyorState> conveyor_state);
 
   std::mutex _state_map_mutex;
@@ -132,6 +144,7 @@ private:
   std::shared_ptr<ttl_driver::TtlInterfaceCore> _ttl_interface;
   std::shared_ptr<can_driver::CanInterfaceCore> _can_interface;
 
+  static constexpr int MAX_REGISTRATION_TRIES{ 3 };
   static constexpr int TTL_DEFAULT_ID{ 8 };
   static constexpr int CAN_DEFAULT_ID{ 6 };
 
