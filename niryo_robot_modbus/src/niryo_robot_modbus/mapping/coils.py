@@ -96,12 +96,13 @@ class TCPEnabledEntry(ABCRegisterEntry):
 class ConveyorAttachedEntries(ABCConveyorRegisterEntries):
 
     def get(self) -> bool:
-        return self._safe_conveyor_feedback()['conveyor_id'] != ConveyorID.NONE
+        return self._conveyor_attached
 
     def set(self, value: bool) -> None:
-        if value and self._conveyor_number == ConveyorID.NONE:
+        attached = self._conveyor_attached
+        if value and not attached:
             self._ros_wrapper.set_conveyor()
-        elif not value:
+        elif not value and attached:
             self._ros_wrapper.unset_conveyor(self._conveyor_number)
 
 

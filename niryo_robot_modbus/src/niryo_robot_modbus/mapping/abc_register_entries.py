@@ -8,6 +8,7 @@ import rospy
 
 from niryo_robot_python_ros_wrapper.ros_wrapper import NiryoRosWrapper
 from niryo_robot_python_ros_wrapper.ros_wrapper_enums import ConveyorID, ConveyorDirection
+from niryo_robot_python_ros_wrapper.conveyor_numbering import CONVEYOR_NUMBERS
 
 from ..CommonStore import CommonStore
 from ..util import (SupportedType,
@@ -220,49 +221,62 @@ class ABCConveyorRegisterEntries(ABCRegisterEntries, ABC):
         """
         super().__init__(ros_wrapper, ix)
 
+    NOT_ATTACHED_FEEDBACK: ConveyorFeedback = {
+        'conveyor_id': ConveyorID.NONE,
+        'connection_state': False,
+        'running': False,
+        'speed': 0,
+        'direction': ConveyorDirection.NONE,
+    }
+
     @property
     def _conveyor_number(self) -> ConveyorID:
         """
-        Returns the ros wrapper conveyor number
+        Returns the logical conveyor number bound to this register index.
+        Index 0 is always ConveyorID.ID_1 and index 1 is always ConveyorID.ID_2, whatever the
+        order of the feedback list. An index beyond the known numbers gives ConveyorID.NONE.
         :return: The conveyor number
         """
         try:
-            return self._ros_wrapper.get_conveyors_number()[self._index]
+            return CONVEYOR_NUMBERS[self._index]
         except IndexError:
             return ConveyorID.NONE
 
+    @property
+    def _conveyor_attached(self) -> bool:
+        """
+        :return: True if a conveyor with this register's logical number is currently connected.
+        """
+        return self._safe_conveyor_feedback()['conveyor_id'] != ConveyorID.NONE
+
     def _safe_conveyor_feedback(self) -> ConveyorFeedback:
         """
-        Safely retrieves conveyor feedback information.
+        Safely retrieves the feedback of the conveyor bound to this register's logical number.
 
-        :return: Conveyor feedback information.
+        :return: Conveyor feedback information, or a "not attached" feedback if the number is not connected.
         :rtype: ConveyorFeedback
         """
-        feedback = self._ros_wrapper.get_conveyors_feedback()
-        try:
-            return feedback[self._index]
-        except (IndexError, KeyError):
-            return {
-                'conveyor_id': ConveyorID.NONE,
-                'connection_state': False,
-                'running': False,
-                'speed': 0,
-                'direction': ConveyorDirection.NONE,
-            }
+        number = self._conveyor_number
+        if number == ConveyorID.NONE:
+            return dict(self.NOT_ATTACHED_FEEDBACK)
+        for feedback in self._ros_wrapper.get_conveyors_feedback():
+            if feedback['conveyor_id'] == number:
+                return feedback
+        return dict(self.NOT_ATTACHED_FEEDBACK)
 
     def _safe_control_conveyor(self, bool_control_on=None, speed=None, direction=None):
         """
-        Safely controls the conveyor.
+        Safely controls the conveyor bound to this register's logical number.
+        Does nothing if that conveyor is not connected.
 
         :param bool bool_control_on: Control status of the conveyor (True if on, False if off).
         :param float speed: Conveyor speed.
         :param float direction: Conveyor direction.
         """
-        conveyors_id = self._ros_wrapper.get_conveyors_number()
-        if len(conveyors_id) <= self._index:
+        feedback = self._safe_conveyor_feedback()
+        if feedback['conveyor_id'] == ConveyorID.NONE:
             return
 
-        feedback = self._ros_wrapper.get_conveyors_feedback()[self._index]
         if bool_control_on is None:
             bool_control_on = feedback['running']
         if speed is None:
@@ -270,7 +284,7 @@ class ABCConveyorRegisterEntries(ABCRegisterEntries, ABC):
         if direction is None:
             direction = feedback['direction']
 
-        self._ros_wrapper.control_conveyor(conveyors_id[self._index], bool_control_on, speed, direction)
+        self._ros_wrapper.control_conveyor(feedback['conveyor_id'], bool_control_on, speed, direction)
 
 
 class ABCVisionRegisterEntries(ABCRegisterEntries, ABC):
