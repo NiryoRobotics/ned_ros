@@ -19,6 +19,9 @@
 
 #include "conveyor_interface/conveyor_candidates.hpp"
 
+#include <string>
+#include <vector>
+
 namespace conveyor_interface
 {
 namespace
