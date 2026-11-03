@@ -9,6 +9,17 @@ ___________
 
 * Supports multithreading and asynchronous modes when using PyNiryo
 
+**Improvements**
+
+* lower conveyor driver log levels
+
+**Bugfixes**
+
+* Address modbus conveyor registers by logical number
+* Apply conveyor assembly direction on every registration path
+* Map conveyor numbers to hardware ids with a fixed table
+
+
 v5.8.3
 ___________
 
