@@ -91,7 +91,8 @@ int AbstractStepperDriver::writeSingleCmd(const std::unique_ptr<common::model::A
         // normal warning : we need to put an int32 inside an uint32_t
         uint32_t speed =
             static_cast<uint32_t>(dir * static_cast<int>(speed_percent * MAX_CONVEYOR_RPM / (100 * velocityUnit())));
-        ROS_INFO("AbstractStepperDriver::writeSingleCmd: speed = %d", speed);
+        ROS_DEBUG("AbstractStepperDriver::writeSingleCmd: conveyor %d speed = %d", cmd->getId(),
+                  static_cast<int32_t>(speed));
         return writeVelocityGoal(cmd->getId(), speed);
       }
       case EStepperCommandType::CMD_TYPE_VELOCITY_PROFILE:
@@ -260,7 +261,9 @@ int AbstractStepperDriver::readConveyorVelocity(uint8_t id, int32_t &velocity_pe
   auto res = readVelocity(id, unsigned_present_velocity);
   if (res != COMM_SUCCESS)
   {
-    ROS_ERROR("AbstractStepperDriver::readConveyorVelocity: readVelocity failed with error %d", res);
+    // a conveyor that stops answering (unplugged) is a normal event, not a robot error: WARN, throttled
+    ROS_WARN_THROTTLE(1.0, "AbstractStepperDriver::readConveyorVelocity: readVelocity failed on id %d with error %d",
+                      id, res);
     return res;
   }
 

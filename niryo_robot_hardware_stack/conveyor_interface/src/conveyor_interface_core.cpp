@@ -377,7 +377,8 @@ conveyor_interface::SetConveyor::Response ConveyorInterfaceCore::addConveyor()
 
       // registered but not configured: release it and retry
       bus.interface->unsetConveyor(registration.state->getId(), bus.default_id);
-      ROS_WARN("ConveyorInterfaceCore::addConveyor - Conveyor found but its configuration on id %d failed, retrying (%d)",
+      ROS_WARN("ConveyorInterfaceCore::addConveyor - Conveyor found but its configuration on id %d failed, "
+               "retrying (%d)",
                new_id, tries);
     }
   }
