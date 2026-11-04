@@ -83,9 +83,11 @@ TEST(ToolTestConfigSuite, compabilityConfig)
   for (int i = 0; i < filters.size(); i++)
   {
     int id = static_cast<int>(filters[i]["id"]);
-    if (id == 0)
+    std::string type = static_cast<std::string>(filters[i]["type"]);
+    // "No Tool" and the electromagnet (GPIO tool, never on the TTL bus) are not in the tools_interface list
+    if (id == 0 || type == "electromagnet")
       continue;
-    EXPECT_TRUE(std::find(idList.begin(), idList.end(), id) != idList.end());
+    EXPECT_TRUE(std::find(idList.begin(), idList.end(), id) != idList.end()) << "tool id " << id << " (" << type << ")";
   }
 }
 
