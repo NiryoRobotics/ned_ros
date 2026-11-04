@@ -95,11 +95,13 @@ bool ToolsInterfaceCore::init(ros::NodeHandle &nh)
  */
 bool ToolsInterfaceCore::rebootHardware(bool torque_on)
 {
+  lock_guard<mutex> lck(_tool_mutex);
+
   bool res = true;
   if (_toolState && _toolState->isValid())
   {
     // reboot
-    bool res = _ttl_interface->rebootHardware(_toolState);
+    res = _ttl_interface->rebootHardware(_toolState);
 
     // re init
     if (res)
@@ -435,7 +437,11 @@ bool ToolsInterfaceCore::_callbackToolReboot(niryo_robot_msgs::Trigger::Request 
 {
   bool success = false;
 
-  if (_toolState && _toolState->isValid())
+  std::unique_lock<mutex> lck(_tool_mutex);
+  bool has_tool = _toolState && _toolState->isValid();
+  lck.unlock();
+
+  if (has_tool)
   {
     success = rebootHardware(true);
     res.status = (success) ? niryo_robot_msgs::CommandStatus::SUCCESS : niryo_robot_msgs::CommandStatus::TOOL_FAILURE;

@@ -20,10 +20,12 @@
 #include "common/model/tool_state.hpp"
 #include <gtest/gtest.h>
 #include <ros/ros.h>
+#include <ros/topic.h>
 #include <ros/service_client.h>
 #include <vector>
 
 #include "tools_interface/tools_interface_core.hpp"
+#include "tools_interface/Tool.h"
 
 #include "ttl_driver/ttl_interface_core.hpp"
 
@@ -140,7 +142,19 @@ protected:
     int res = common::model::ToolState::TOOL_STATE_PING_OK;
     ASSERT_EQ(srv_ping.response.state, res);
 
-    id = srv_ping.response.tool.id;
+    // the ping response does not carry the tool id: read it from the latched tool topic (published at 2 Hz)
+    id = -1;
+    ros::Time deadline = ros::Time::now() + ros::Duration(3.0);
+    while (ros::Time::now() < deadline)
+    {
+      auto msg =
+          ros::topic::waitForMessage<tools_interface::Tool>("/niryo_robot_hardware/tools/motor", ros::Duration(1.0));
+      if (msg && msg->id > 0)
+      {
+        id = msg->id;
+        break;
+      }
+    }
   }
 
   static int id;
