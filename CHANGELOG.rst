@@ -17,6 +17,7 @@ ___________
 
 * Address modbus conveyor registers by logical number
 * Apply conveyor assembly direction on every registration path
+* Fixed a race in the tool scan that could log "Fail to write single command" for the tool and put the robot in Motor Error (red led ring) when a vacuum pump or gripper was scanned twice or right after a tool command
 * Map conveyor numbers to hardware ids with a fixed table
 
 
