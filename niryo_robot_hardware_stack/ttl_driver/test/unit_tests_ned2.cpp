@@ -482,7 +482,9 @@ protected:
 
   static void TearDownTestCase()
   {
+    // stop ROS first: the control loop only exits when ros::ok() is false and the destructor joins it.
     ros::shutdown();
+    ttl_interface.reset();
   }
 
   static std::shared_ptr<ttl_driver::TtlInterfaceCore> ttl_interface;
@@ -652,6 +654,18 @@ protected:
         return false;
     }
     return true;
+  }
+
+  static void TearDownTestCase()
+  {
+    // release the fixtures here, not at process exit: by then the ROS internals they use are already destroyed
+    ttl_drv.reset();
+    state_motor_2.reset();
+    state_motor_3.reset();
+    state_motor_4.reset();
+    state_motor_5.reset();
+    state_motor_6.reset();
+    state_motor_7.reset();
   }
 
   static std::shared_ptr<ttl_driver::TtlManager> ttl_drv;
