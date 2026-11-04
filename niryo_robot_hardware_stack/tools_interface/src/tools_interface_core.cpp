@@ -421,7 +421,10 @@ bool ToolsInterfaceCore::_callbackPingAndSetTool(tools_interface::PingDxlTool::R
       ros::Duration(0.05).sleep();
     }
 
-    res.state = _toolState->getState();
+    res.tool = _toolMsg();
+    if (!_toolState->isValid())
+      res.tool.id = -1;  // documented "no tool" value of this service
+    res.state = res.tool.state;
   }
 
   return true;
@@ -638,8 +641,6 @@ void ToolsInterfaceCore::_publishToolConnection(const ros::TimerEvent &)
 
   ROS_DEBUG("ToolsInterfaceCore::_publishToolConnection : publishing");
 
-  tools_interface::Tool msg;
-
   if (_toolState)
   {
     // check that current managed tool is still connected
@@ -665,13 +666,24 @@ void ToolsInterfaceCore::_publishToolConnection(const ros::TimerEvent &)
         _tool_ping_failed_cnt = 0;
       }
     }
+  }
 
-    // publish message
+  _tool_connection_publisher.publish(_toolMsg());
+}
 
-    int id = _toolState->getId();
+/**
+ * @brief ToolsInterfaceCore::_toolMsg
+ * @return the Tool message describing the current tool (default message when there is no tool state)
+ */
+tools_interface::Tool ToolsInterfaceCore::_toolMsg() const
+{
+  tools_interface::Tool msg;
+
+  if (_toolState)
+  {
     EHardwareType motor_type = _toolState->getHardwareType();
 
-    msg.id = static_cast<int8_t>(id);
+    msg.id = static_cast<int8_t>(_toolState->getId());
     msg.position = _toolState->getPosition();
     msg.state = _toolState->getState();
 
@@ -707,6 +719,6 @@ void ToolsInterfaceCore::_publishToolConnection(const ros::TimerEvent &)
     }
   }
 
-  _tool_connection_publisher.publish(msg);
+  return msg;
 }
 }  // namespace tools_interface
