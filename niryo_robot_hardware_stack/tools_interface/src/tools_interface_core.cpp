@@ -96,7 +96,16 @@ bool ToolsInterfaceCore::init(ros::NodeHandle &nh)
 bool ToolsInterfaceCore::rebootHardware(bool torque_on)
 {
   lock_guard<mutex> lck(_tool_mutex);
+  return _rebootHardwareLocked(torque_on);
+}
 
+/**
+ * @brief ToolsInterfaceCore::_rebootHardwareLocked
+ * @param torque_on
+ * @return
+ */
+bool ToolsInterfaceCore::_rebootHardwareLocked(bool torque_on)
+{
   bool res = true;
   if (_toolState && _toolState->isValid())
   {
@@ -440,13 +449,12 @@ bool ToolsInterfaceCore::_callbackToolReboot(niryo_robot_msgs::Trigger::Request 
 {
   bool success = false;
 
-  std::unique_lock<mutex> lck(_tool_mutex);
-  bool has_tool = _toolState && _toolState->isValid();
-  lck.unlock();
+  // keep the lock from the check to the end of the reboot so a scan cannot unset the tool in between
+  lock_guard<mutex> lck(_tool_mutex);
 
-  if (has_tool)
+  if (_toolState && _toolState->isValid())
   {
-    success = rebootHardware(true);
+    success = _rebootHardwareLocked(true);
     res.status = (success) ? niryo_robot_msgs::CommandStatus::SUCCESS : niryo_robot_msgs::CommandStatus::TOOL_FAILURE;
     res.message = (success) ? "Tool reboot succeeded" : "Tool reboot failed";
   }

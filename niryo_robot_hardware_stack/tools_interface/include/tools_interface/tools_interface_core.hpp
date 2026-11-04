@@ -108,6 +108,8 @@ private:
 
   bool _callbackChangeTool(niryo_robot_msgs::SetInt::Request &req, niryo_robot_msgs::SetInt::Response &res);
 
+  // reboot and re-init the current tool. The caller must hold _tool_mutex.
+  bool _rebootHardwareLocked(bool torque_on);
   void _toolCommand(uint32_t position, int torque, uint32_t velocity);
   void _publishToolConnection(const ros::TimerEvent &);
   // build the Tool message describing the current tool state. The caller must hold _tool_mutex.

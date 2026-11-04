@@ -35,6 +35,7 @@
 #include <cstdlib>
 #include <functional>
 #include <memory>
+#include <queue>
 #include <sstream>
 #include <string>
 #include <tuple>
