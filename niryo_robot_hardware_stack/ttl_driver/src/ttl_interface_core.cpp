@@ -730,7 +730,37 @@ int TtlInterfaceCore::setTool(const std::shared_ptr<common::model::ToolState> &t
 void TtlInterfaceCore::unsetTool(uint8_t motor_id)
 {
   ROS_DEBUG("TtlInterfaceCore::unsetTool - UnsetTool: id %d", motor_id);
+
+  // block the control loop: it reads the state map while writing commands
+  lock_guard<mutex> lck(_control_loop_mutex);
+
+  // commands still queued for this tool would be written to an unknown id and fail
+  {
+    std::lock_guard<std::mutex> lock(_single_cmd_queue_mutex);
+    removeCommandsForId(_single_cmds_queue, motor_id);
+  }
+
   _ttl_manager->removeHardwareComponent(motor_id);
+}
+
+/**
+ * @brief TtlInterfaceCore::removeCommandsForId
+ * @param queue
+ * @param motor_id
+ */
+void TtlInterfaceCore::removeCommandsForId(std::queue<std::unique_ptr<common::model::AbstractTtlSingleMotorCmd>> &queue,
+                                           uint8_t motor_id)
+{
+  std::queue<std::unique_ptr<common::model::AbstractTtlSingleMotorCmd>> kept;
+
+  while (!queue.empty())
+  {
+    if (queue.front()->getId() != motor_id)
+      kept.push(std::move(queue.front()));
+    queue.pop();
+  }
+
+  queue.swap(kept);
 }
 
 /**
@@ -1006,6 +1036,16 @@ void TtlInterfaceCore::waitSyncQueueFree()
   {
     ros::Duration(0.2).sleep();
   }
+}
+
+/**
+ * @brief TtlInterfaceCore::getSingleQueueSize
+ * @return number of single commands still waiting to be written on the bus
+ */
+size_t TtlInterfaceCore::getSingleQueueSize() const
+{
+  std::lock_guard<std::mutex> lock(_single_cmd_queue_mutex);
+  return _single_cmds_queue.size();
 }
 
 /**

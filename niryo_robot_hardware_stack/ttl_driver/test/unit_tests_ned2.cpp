@@ -25,6 +25,7 @@
 #include "common/model/stepper_command_type_enum.hpp"
 #include "common/model/stepper_motor_state.hpp"
 #include "common/model/synchronize_motor_cmd.hpp"
+#include "common/model/tool_state.hpp"
 #include "dynamixel_sdk/dynamixel_sdk.h"
 #include "ros/node_handle.h"
 #include "ttl_driver/ttl_interface_core.hpp"
@@ -40,10 +41,13 @@
 
 using ::common::model::BusProtocolEnum;
 using ::common::model::DxlMotorState;
+using ::common::model::DxlSingleCmd;
 using ::common::model::EBusProtocol;
+using ::common::model::EDxlCommandType;
 using ::common::model::EHardwareType;
 using ::common::model::HardwareTypeEnum;
 using ::common::model::StepperMotorState;
+using ::common::model::ToolState;
 using ::std::string;
 using ::std::to_string;
 
@@ -495,6 +499,32 @@ TEST_F(TtlInterfaceTestSuite, testRebootMotorsWrongID)
   bool result;
   result = ttl_interface->rebootHardware(std::make_shared<common::model::StepperMotorState>());
   EXPECT_FALSE(result);
+}
+
+// Unsetting a tool must drop its pending commands and keep the others
+TEST_F(TtlInterfaceTestSuite, unsetToolPurgesOnlyThatToolCommands)
+{
+  // the fake gripper (id 11) is on the simulated bus thanks to simu_gripper in the .test file
+  auto tool = std::make_shared<ToolState>("Standard Gripper", EHardwareType::FAKE_DXL_MOTOR, 11);
+  ASSERT_EQ(ttl_interface->setTool(tool), niryo_robot_msgs::CommandStatus::SUCCESS);
+
+  for (int i = 0; i < 10; ++i)
+  {
+    ttl_interface->addSingleCommandToQueue(
+        std::make_unique<DxlSingleCmd>(EDxlCommandType::CMD_TYPE_TORQUE, 11, std::initializer_list<uint32_t>{ 1 }));
+    ttl_interface->addSingleCommandToQueue(
+        std::make_unique<DxlSingleCmd>(EDxlCommandType::CMD_TYPE_TORQUE, 7, std::initializer_list<uint32_t>{ 1 }));
+  }
+  // control loop runs at 120 Hz: at most one or two commands consumed since the pushes
+  EXPECT_GE(ttl_interface->getSingleQueueSize(), 18u);
+
+  ttl_interface->unsetTool(11);
+
+  size_t remaining = ttl_interface->getSingleQueueSize();
+  EXPECT_LE(remaining, 10u);  // all tool commands gone
+  EXPECT_GE(remaining, 8u);   // joint commands kept
+
+  ttl_interface->waitSingleQueueFree();
 }
 
 /**

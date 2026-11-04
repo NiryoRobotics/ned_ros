@@ -149,6 +149,7 @@ public:
   bool getCollisionStatus() const;
   void waitSyncQueueFree();
   void waitSingleQueueFree();
+  size_t getSingleQueueSize() const;
 
   bool changeTool(int value, std::string &message, int &status);
 
@@ -224,6 +225,11 @@ private:
   // TODO(CC) it seems like having two queues can lead to pbs if a sync is launched before the sincle queue is finished
   // and vice versa. So having a unique queue would be preferable (see calibration)
   std::queue<std::unique_ptr<common::model::AbstractTtlSynchronizeMotorCmd>> _sync_cmds_queue;
+  // drop every command of the queue addressed to motor_id, keeping the order of the others.
+  // The caller must hold the mutex protecting the queue.
+  static void removeCommandsForId(std::queue<std::unique_ptr<common::model::AbstractTtlSingleMotorCmd>> &queue,
+                                  uint8_t motor_id);
+
   std::queue<std::unique_ptr<common::model::AbstractTtlSingleMotorCmd>> _single_cmds_queue;
   std::queue<std::unique_ptr<common::model::AbstractTtlSingleMotorCmd>> _conveyor_cmds_queue;
 
