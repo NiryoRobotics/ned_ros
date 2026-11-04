@@ -151,6 +151,7 @@ public:
   void waitSingleQueueFree();
   size_t getSingleQueueSize() const;
   size_t getConveyorQueueSize() const;
+  size_t getSyncQueueSize() const;
 
   bool changeTool(int value, std::string &message, int &status);
 

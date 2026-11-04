@@ -1038,10 +1038,20 @@ niryo_robot_msgs::BusState TtlInterfaceCore::getBusState() const
  */
 void TtlInterfaceCore::waitSyncQueueFree()
 {
-  while (!_sync_cmds_queue.empty())
+  while (getSyncQueueSize() > 0)
   {
     ros::Duration(0.2).sleep();
   }
+}
+
+/**
+ * @brief TtlInterfaceCore::getSyncQueueSize
+ * @return number of synchronize commands still waiting to be written on the bus
+ */
+size_t TtlInterfaceCore::getSyncQueueSize() const
+{
+  std::lock_guard<std::mutex> lock(_sync_cmd_queue_mutex);
+  return _sync_cmds_queue.size();
 }
 
 /**
@@ -1069,7 +1079,7 @@ size_t TtlInterfaceCore::getConveyorQueueSize() const
  */
 void TtlInterfaceCore::waitSingleQueueFree()
 {
-  while (!_single_cmds_queue.empty())
+  while (getSingleQueueSize() > 0)
   {
     ros::Duration(0.2).sleep();
   }
