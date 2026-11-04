@@ -15,6 +15,7 @@
         <arg name="hardware_version" value="$(arg hardware_version)" />
         <arg name="simulation_mode" value="$(arg simulation_mode)" />
         <arg name="simu_gripper" value="true" />
+        <arg name="simu_conveyor" value="true" />
     </include>
     
     <test test-name="ttl_driver_unit_tests" pkg="ttl_driver" type="ttl_driver_unit_tests" time-limit="1000.0">

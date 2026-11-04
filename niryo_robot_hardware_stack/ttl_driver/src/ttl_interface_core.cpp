@@ -825,12 +825,17 @@ void TtlInterfaceCore::unsetConveyor(uint8_t motor_id, uint8_t default_conveyor_
     ROS_DEBUG("TtlInterfaceCore::unsetConveyor - no conveyor registered on id %d, nothing to unset", motor_id);
     return;
   }
-  if (niryo_robot_msgs::CommandStatus::SUCCESS == changeId(state->getHardwareType(), motor_id, default_conveyor_id))
+
+  lock_guard<mutex> lck(_control_loop_mutex);
+
   {
-    // block control loop to avoid control loop called when removing conveyor is not finished yet
-    lock_guard<mutex> lck(_control_loop_mutex);
-    _ttl_manager->removeHardwareComponent(default_conveyor_id);
+    std::lock_guard<std::mutex> lock(_conveyor_cmd_queue_mutex);
+    removeCommandsForId(_conveyor_cmds_queue, motor_id);
+    removeCommandsForId(_conveyor_cmds_queue, default_conveyor_id);
   }
+
+  if (COMM_SUCCESS == _ttl_manager->changeId(state->getHardwareType(), motor_id, default_conveyor_id))
+    _ttl_manager->removeHardwareComponent(default_conveyor_id);
   else
     ROS_ERROR("TtlInterfaceCore::unsetConveyor : unable to change conveyor ID");
 }
@@ -1046,6 +1051,16 @@ size_t TtlInterfaceCore::getSingleQueueSize() const
 {
   std::lock_guard<std::mutex> lock(_single_cmd_queue_mutex);
   return _single_cmds_queue.size();
+}
+
+/**
+ * @brief TtlInterfaceCore::getConveyorQueueSize
+ * @return number of conveyor commands still waiting to be written on the bus
+ */
+size_t TtlInterfaceCore::getConveyorQueueSize() const
+{
+  std::lock_guard<std::mutex> lock(_conveyor_cmd_queue_mutex);
+  return _conveyor_cmds_queue.size();
 }
 
 /**

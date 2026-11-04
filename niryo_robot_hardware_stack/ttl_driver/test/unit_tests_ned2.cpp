@@ -17,6 +17,7 @@
 // Bring in my package's API, which is what I'm testing
 #include "common/model/abstract_motor_state.hpp"
 #include "common/model/bus_protocol_enum.hpp"
+#include "common/model/conveyor_state.hpp"
 #include "common/model/dxl_command_type_enum.hpp"
 #include "common/model/dxl_motor_state.hpp"
 #include "common/model/hardware_type_enum.hpp"
@@ -40,13 +41,16 @@
 #include <utility>
 
 using ::common::model::BusProtocolEnum;
+using ::common::model::ConveyorState;
 using ::common::model::DxlMotorState;
 using ::common::model::DxlSingleCmd;
 using ::common::model::EBusProtocol;
 using ::common::model::EDxlCommandType;
 using ::common::model::EHardwareType;
+using ::common::model::EStepperCommandType;
 using ::common::model::HardwareTypeEnum;
 using ::common::model::StepperMotorState;
+using ::common::model::StepperTtlSingleCmd;
 using ::common::model::ToolState;
 using ::std::string;
 using ::std::to_string;
@@ -508,6 +512,8 @@ TEST_F(TtlInterfaceTestSuite, unsetToolPurgesOnlyThatToolCommands)
   auto tool = std::make_shared<ToolState>("Standard Gripper", EHardwareType::FAKE_DXL_MOTOR, 11);
   ASSERT_EQ(ttl_interface->setTool(tool), niryo_robot_msgs::CommandStatus::SUCCESS);
 
+  // freeze the control loop so the queue content is exact (estop never holds the control loop mutex)
+  ttl_interface->setEstopFlag(true);
   for (int i = 0; i < 10; ++i)
   {
     ttl_interface->addSingleCommandToQueue(
@@ -515,15 +521,40 @@ TEST_F(TtlInterfaceTestSuite, unsetToolPurgesOnlyThatToolCommands)
     ttl_interface->addSingleCommandToQueue(
         std::make_unique<DxlSingleCmd>(EDxlCommandType::CMD_TYPE_TORQUE, 7, std::initializer_list<uint32_t>{ 1 }));
   }
-  // control loop runs at 120 Hz: at most one or two commands consumed since the pushes
-  EXPECT_GE(ttl_interface->getSingleQueueSize(), 18u);
+  EXPECT_EQ(ttl_interface->getSingleQueueSize(), 20u);
 
   ttl_interface->unsetTool(11);
 
-  size_t remaining = ttl_interface->getSingleQueueSize();
-  EXPECT_LE(remaining, 10u);  // all tool commands gone
-  EXPECT_GE(remaining, 8u);   // joint commands kept
+  EXPECT_EQ(ttl_interface->getSingleQueueSize(), 10u);  // all tool commands gone, joint commands kept
 
+  ttl_interface->setEstopFlag(false);
+  ttl_interface->waitSingleQueueFree();
+}
+
+// Unsetting a conveyor must drop its pending commands and keep the others
+TEST_F(TtlInterfaceTestSuite, unsetConveyorPurgesOnlyThatConveyorCommands)
+{
+  auto conveyor = std::make_shared<ConveyorState>(EHardwareType::FAKE_STEPPER_MOTOR, EBusProtocol::TTL, 8, 8, "", 1);
+  ASSERT_EQ(ttl_interface->setConveyor(conveyor), niryo_robot_msgs::CommandStatus::SUCCESS);
+
+  // freeze the control loop so the queue content is exact (estop never holds the control loop mutex)
+  ttl_interface->setEstopFlag(true);
+  for (int i = 0; i < 10; ++i)
+  {
+    ttl_interface->addSingleCommandToQueue(std::make_unique<StepperTtlSingleCmd>(
+        EStepperCommandType::CMD_TYPE_CONVEYOR, 8, std::initializer_list<uint32_t>{ 1, 50, 1 }));
+    ttl_interface->addSingleCommandToQueue(
+        std::make_unique<DxlSingleCmd>(EDxlCommandType::CMD_TYPE_TORQUE, 7, std::initializer_list<uint32_t>{ 1 }));
+  }
+  EXPECT_EQ(ttl_interface->getConveyorQueueSize(), 10u);
+  EXPECT_EQ(ttl_interface->getSingleQueueSize(), 10u);
+
+  ttl_interface->unsetConveyor(8, 8);
+
+  EXPECT_EQ(ttl_interface->getConveyorQueueSize(), 0u);  // all conveyor commands gone
+  EXPECT_EQ(ttl_interface->getSingleQueueSize(), 10u);   // joint commands kept
+
+  ttl_interface->setEstopFlag(false);
   ttl_interface->waitSingleQueueFree();
 }
 
