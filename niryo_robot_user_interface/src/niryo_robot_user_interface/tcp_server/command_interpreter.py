@@ -1073,6 +1073,15 @@ class CommandInterpreter:
     def __get_workspace_list(self):
         return self.__send_answer(self.__niryo_robot.get_workspace_list())
 
+    @check_nb_args(1)
+    def __get_workspace_poses(self, workspace_name):
+        poses = self.__niryo_robot.get_workspace_poses(workspace_name)
+        return self.__send_answer([p.to_dict() for p in poses])
+
+    @check_nb_args(1)
+    def __get_workspace_points(self, workspace_name):
+        return self.__send_answer(self.__niryo_robot.get_workspace_points(workspace_name))
+
     @check_nb_args(0)
     def __get_camera_intrinsics(self):
         mat_k, mat_d = self.__niryo_robot.get_camera_intrinsics()

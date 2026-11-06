@@ -8,6 +8,7 @@ ___________
 **Features**
 
 * Supports multithreading and asynchronous modes when using PyNiryo
+* Add ``get_workspace_points`` to the ros_wrapper API, and add both ``get_workspace_points`` and ``get_workspace_poses`` to the TCP server
 
 **Improvements**
 

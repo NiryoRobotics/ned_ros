@@ -2734,7 +2734,7 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
         :param name: workspace name
         :type name: str
         :return: List of the 4 workspace poses
-        :rtype: list[list]
+        :rtype: list[Pose]
         """
         from niryo_robot_poses_handlers.srv import GetWorkspaceRobotPoses
 
@@ -2742,6 +2742,22 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
         self._check_result_status(result)
 
         list_p_raw = [self.pose_from_msg(p) for p in result.poses]
+        return list_p_raw
+
+    def get_workspace_points(self, name):
+        """
+        Gets the 4 workspace points of the workspace called 'name'
+
+        :param name: workspace name
+        :type name: str
+        :return: List of the 4 workspace poses
+        :rtype: list[list[float]]
+        """
+        from niryo_robot_poses_handlers.srv import GetWorkspacePoints
+
+        result = self._call_service('/niryo_robot_poses_handlers/get_workspace_points', GetWorkspacePoints, name)
+        self._check_result_status(result)
+        list_p_raw = [[p.x, p.y, p.z] for p in result.points]
         return list_p_raw
 
     def get_workspace_ratio(self, name):
