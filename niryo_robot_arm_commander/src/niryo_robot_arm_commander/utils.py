@@ -145,6 +145,23 @@ def poses_too_close(p1, p2):
     return dist < 0.001
 
 
+def is_identity_pose(pose):
+    """
+    Check if a pose is the identity. MoveIt answers the identity pose, without any error, when it cannot
+    fetch the current robot state (joint states missing or too old). The end effector can never be there:
+    the origin is inside the robot base.
+
+    :param pose:
+    :type pose: Pose
+
+    :return: True if the pose is at the origin with no rotation
+    :rtype: bool
+    """
+    position = (pose.position.x, pose.position.y, pose.position.z)
+    orientation = (pose.orientation.x, pose.orientation.y, pose.orientation.z, pose.orientation.w)
+    return position == (0.0, 0.0, 0.0) and orientation == (0.0, 0.0, 0.0, 1.0)
+
+
 def joints_too_close_to_optimize(joints1, joints2, threshold=0.0015 * 3):
     """
     Check that distance between joints1 and joints2 is bigger than the minimal required distance for a optimization.

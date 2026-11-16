@@ -18,6 +18,7 @@ from .utils import (
     dist_2_points,
     poses_too_close,
     angle_between_2_points,
+    is_identity_pose,
 )
 
 # Command Status
@@ -179,6 +180,21 @@ class ArmCommander:
         self.__arm.set_pose_target(ee_pose, self.__end_effector_link)
         return self.__traj_executor.compute_and_execute_plan_to_target()
 
+    def __get_current_pose(self):
+        """
+        Get the current pose of the end effector from MoveIt
+        :raises ArmCommanderException: if MoveIt cannot fetch the current robot state
+        :return: the current pose of the end effector
+        :rtype: Pose
+        """
+        pose = self.__arm.get_current_pose().pose
+        if is_identity_pose(pose):
+            raise ArmCommanderException(
+                CommandStatus.ARM_COMMANDER_FAILURE,
+                "The current robot state is not available: the joint states are missing or too old",
+            )
+        return pose
+
     # - Shift Trajectory
     def set_shift_pose_target(self, arm_cmd):
         """
@@ -206,7 +222,7 @@ class ArmCommander:
         shift_value = arm_cmd.shift.value
 
         # Get current end effector pose
-        actual_pose = self.__arm.get_current_pose().pose
+        actual_pose = self.__get_current_pose()
 
         # Get list [x, y, z, roll, pitch, yaw] from pose stamped
         pose_list = pose_to_list(actual_pose)
@@ -272,14 +288,14 @@ class ArmCommander:
         min_radius = 0.003
         radius, angle_step, total_steps, plan = [float(arg) for arg in arm_cmd.args]
 
-        center_position = self.__arm.get_current_pose().pose.position
-        target_pose = self.__arm.get_current_pose().pose
+        target_pose = self.__get_current_pose()
+        center_position = copy.deepcopy(target_pose.position)
 
         waypoints = []
         angle_step_rad = math.radians(angle_step)
         angle = 0
         for i in range(2):
-            for dist_from_center in np.linspace(0, float(radius), num=total_steps):
+            for dist_from_center in np.linspace(0, float(radius), num=int(total_steps)):
                 if i == 1:
                     dist_from_center = radius - dist_from_center
                 dist_from_center += min_radius
@@ -322,7 +338,7 @@ class ArmCommander:
         :type : ArmMoveCommand
         :return: status, message
         """
-        target_pose = self.__arm.get_current_pose().pose
+        target_pose = self.__get_current_pose()
         center_point = arm_cmd.position
         dist_from_center = dist_2_points(target_pose.position, center_point)
 
