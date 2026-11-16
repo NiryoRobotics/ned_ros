@@ -704,9 +704,6 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
         action_client = self.__follow_joint_traj_nac.action_server
         action_client.wait_for_server()
 
-        # A zero stamp starts the trajectory when the controller receives it. The controller time
-        # may differ from the system clock, so a stamp taken from rospy.Time.now() could be
-        # refused as a past goal or held as a future one.
         goal.trajectory.header.stamp = rospy.Time(0)
         action_client.send_goal(goal)
         if not action_client.wait_for_result(timeout=rospy.Duration(2 * duration + 0.1)):
