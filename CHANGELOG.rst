@@ -19,7 +19,11 @@ ___________
 * Address modbus conveyor registers by logical number
 * Apply conveyor assembly direction on every registration path
 * Fixed a race in the tool scan that could log "Fail to write single command" for the tool and put the robot in Motor Error (red led ring) when a vacuum pump or gripper was scanned twice or right after a tool command
+* Fixed the demo program failing at the spiral when a gripper is mounted: the TCP is now disabled outside the pick and place and restored when the program ends
+* Keep the time of the ros_control controllers on the system clock, so a clock re-sync by NTP after boot no longer makes spiral, circle and shifted linear moves fail with "Linear trajectory not found" nor ``move_without_moveit`` time out
 * Map conveyor numbers to hardware ids with a fixed table
+* ``move_without_moveit`` no longer depends on the system clock, cancels its goal on timeout and raises an exception when the controller does not execute the goal instead of returning an error code
+* Spiral, circle and shifted linear moves are refused with an explicit message when the current robot state is not available, instead of being planned from a wrong pose
 
 
 v5.8.3
