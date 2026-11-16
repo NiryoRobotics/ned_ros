@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<launch>
+    <arg name="gui" default="true"/>
+
+    <include file="$(find niryo_robot_bringup)/launch/desktop_rviz_simulation.launch">
+        <arg name="gui" value="$(arg gui)"/>
+    </include>
+
+    <test test-name="move_without_moveit" pkg="niryo_robot_python_ros_wrapper" type="test_move_without_moveit.py" time-limit="180.0"/>
+</launch>

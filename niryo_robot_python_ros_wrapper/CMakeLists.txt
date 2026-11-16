@@ -65,6 +65,7 @@ if(CATKIN_ENABLE_TESTING)
   else()
       add_rostest(test/simu_gazebo_python_wrapper.test)
       add_rostest(test/simu_rviz_python_wrapper.test)
+      add_rostest(test/simu_rviz_move_without_moveit.test)
   endif()
 
   ##########################

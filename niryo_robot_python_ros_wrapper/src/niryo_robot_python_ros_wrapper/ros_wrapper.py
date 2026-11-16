@@ -701,17 +701,21 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
 
     def move_without_moveit(self, joints_target, duration):
         goal = self._create_goal(joints_target, duration)
-        self.__follow_joint_traj_nac.action_server.wait_for_server()
+        action_client = self.__follow_joint_traj_nac.action_server
+        action_client.wait_for_server()
 
-        # When to start the trajectory: 0.1s from now
-        goal.trajectory.header.stamp = rospy.Time.now() + rospy.Duration.from_sec(0.1)
-        self.__follow_joint_traj_nac.action_server.send_goal(goal)
-        self.__follow_joint_traj_nac.action_server.wait_for_result(timeout=rospy.Duration(2 * duration + 0.1))
-
-        result = self.__follow_joint_traj_nac.action_server.get_result()
-        if not result:
+        # A zero stamp starts the trajectory when the controller receives it. The controller time
+        # may differ from the system clock, so a stamp taken from rospy.Time.now() could be
+        # refused as a past goal or held as a future one.
+        goal.trajectory.header.stamp = rospy.Time(0)
+        action_client.send_goal(goal)
+        if not action_client.wait_for_result(timeout=rospy.Duration(2 * duration + 0.1)):
+            # do not leave the goal active in the controller: it would move the robot later
+            action_client.cancel_goal()
+            action_client.stop_tracking_goal()
             raise NiryoRosWrapperException("Follow joint trajectory goal has reached timeout limit")
 
+        result = action_client.get_result()
         msg_dict = {
             result.SUCCESSFUL: "Successful",
             result.INVALID_GOAL: "Invalid goal",
@@ -720,8 +724,12 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
             result.PATH_TOLERANCE_VIOLATED: "Path tolerance violated",
             result.GOAL_TOLERANCE_VIOLATED: "Goal tolerance violated"
         }
+        message = msg_dict.get(result.error_code, "Unknown error")
+        if result.error_code != result.SUCCESSFUL:
+            raise NiryoRosWrapperException("Follow joint trajectory goal failed: {} ({})".format(
+                message, result.error_code))
 
-        return result.error_code, msg_dict[result.error_code]
+        return result.error_code, message
 
     def _create_goal(self, joints_position, duration):
         trajectory_point = JointTrajectoryPoint(positions=joints_position,
