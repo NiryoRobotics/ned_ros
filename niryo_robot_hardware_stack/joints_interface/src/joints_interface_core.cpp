@@ -18,6 +18,7 @@
 */
 
 // C++
+#include "common/util/controller_clock.hpp"
 #include "common/util/steady_rate.hpp"
 #include <functional>
 #include <memory>
@@ -241,6 +242,9 @@ void JointsInterfaceCore::rosControlLoop()
   const double max_elapsed = 5.0 * expected_period;
   common::SteadyRate steady_rate(1.0 / expected_period);
 
+  ros::Time cm_time = ros::Time::now();
+  ros::SteadyTime last_steady = ros::SteadyTime::now();
+
   while (ros::ok())
   {
     while (ros::ok() && (!_enable_control_loop || _estop_flag))
@@ -249,9 +253,10 @@ void JointsInterfaceCore::rosControlLoop()
     if (!ros::ok())
       break;
 
-    // Re-sync time variables to prevent them from drifting
-    ros::Time cm_time = ros::Time::now();
-    ros::SteadyTime last_steady = ros::SteadyTime::now();
+    // Re-sync the controller time after the pause
+    const ros::SteadyTime loop_start = ros::SteadyTime::now();
+    cm_time = common::nextControllerTime(cm_time, ros::Time::now(), (loop_start - last_steady).toSec()).time;
+    last_steady = loop_start;
     ros::Duration elapsed_time;
 
     while (ros::ok() && _enable_control_loop && !_estop_flag)
@@ -269,7 +274,8 @@ void JointsInterfaceCore::rosControlLoop()
       else
         _lock_write_cnt = -1;
 
-      double elapsed_sec = (cycle_start - last_steady).toSec();
+      const double steady_elapsed = (cycle_start - last_steady).toSec();
+      double elapsed_sec = steady_elapsed;
       last_steady = cycle_start;
 
       if (elapsed_sec < 0.0)
@@ -286,7 +292,25 @@ void JointsInterfaceCore::rosControlLoop()
       }
       elapsed_time = ros::Duration(elapsed_sec);
 
-      cm_time += elapsed_time;
+      // The controller time follows the system clock, which NTP may re-sync long after boot,
+      // while the period stays on the steady clock. A forward jump does not alter a motion in
+      // progress: joint_trajectory_controller samples its trajectories in its own uptime.
+      const common::ControllerTime controller_time =
+          common::nextControllerTime(cm_time, ros::Time::now(), steady_elapsed);
+      cm_time = controller_time.time;
+      if (controller_time.clock_jump > 1.0)
+      {
+        ROS_WARN(
+            "JointsInterfaceCore::rosControlLoop - System clock jumped forward by %.1f s, controller time re-synced",
+            controller_time.clock_jump);
+      }
+      else if (controller_time.held && controller_time.clock_jump < -1.0)
+      {
+        ROS_WARN_THROTTLE(60.0,
+                          "JointsInterfaceCore::rosControlLoop - System clock is %.1f s behind the controller time, "
+                          "joint_states stamps stay ahead of it",
+                          -controller_time.clock_jump);
+      }
 
       if (_reset_controller)
       {

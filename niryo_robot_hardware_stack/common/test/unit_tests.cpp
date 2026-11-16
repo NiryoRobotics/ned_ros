@@ -19,6 +19,7 @@
 #include "common/model/single_motor_cmd.hpp"
 #include "common/model/stepper_motor_state.hpp"
 #include "common/model/conveyor_state.hpp"
+#include "common/util/controller_clock.hpp"
 
 #include <cmath>
 #include <string>
@@ -338,6 +339,115 @@ TEST(ConveyorStateTest, resetKeepsAssemblyDirection)
   EXPECT_EQ(state.getDirection(), -1);
   EXPECT_EQ(state.getSpeed(), 0);
   EXPECT_FALSE(state.getState());
+}
+
+// nextControllerTime: the time given to the ros_control controllers must follow the system clock
+// (joint_states stamps are compared with it by MoveIt and tf) without ever going backward
+// (joint_state_controller stops publishing when its time does).
+constexpr double CONTROL_PERIOD = 1.0 / 60.0;
+constexpr double TIME_TOLERANCE = 1e-6;
+const ros::Time WALL_START(1792482125.0);
+
+TEST(ControllerClockTest, followsTheSystemClockOnANominalCycle)
+{
+  const ros::Time wall_now = WALL_START + ros::Duration(CONTROL_PERIOD);
+
+  const auto next = common::nextControllerTime(WALL_START, wall_now, CONTROL_PERIOD);
+
+  EXPECT_EQ(next.time, wall_now);
+  EXPECT_NEAR(next.clock_jump, 0.0, TIME_TOLERANCE);
+  EXPECT_FALSE(next.held);
+}
+
+TEST(ControllerClockTest, resyncsWhenTheSystemClockJumpsForward)
+{
+  const double ntp_jump = 350251.65;
+  const ros::Time wall_now = WALL_START + ros::Duration(ntp_jump + CONTROL_PERIOD);
+
+  const auto next = common::nextControllerTime(WALL_START, wall_now, CONTROL_PERIOD);
+
+  EXPECT_EQ(next.time, wall_now);
+  EXPECT_NEAR(next.clock_jump, ntp_jump, TIME_TOLERANCE);
+  EXPECT_FALSE(next.held);
+}
+
+TEST(ControllerClockTest, absorbsALagLeftByClampedCycles)
+{
+  const double lag = 0.4;
+  const ros::Time wall_now = WALL_START + ros::Duration(lag + CONTROL_PERIOD);
+
+  const auto next = common::nextControllerTime(WALL_START, wall_now, CONTROL_PERIOD);
+
+  EXPECT_EQ(next.time, wall_now);
+  EXPECT_FALSE(next.held);
+}
+
+TEST(ControllerClockTest, reportsNoClockJumpAfterALongCycle)
+{
+  const double stalled_cycle = 2.0;
+  const ros::Time wall_now = WALL_START + ros::Duration(stalled_cycle);
+
+  const auto next = common::nextControllerTime(WALL_START, wall_now, stalled_cycle);
+
+  EXPECT_EQ(next.time, wall_now);
+  EXPECT_NEAR(next.clock_jump, 0.0, TIME_TOLERANCE);
+  EXPECT_FALSE(next.held);
+}
+
+TEST(ControllerClockTest, keepsAdvancingWhenTheSystemClockJumpsBackward)
+{
+  const ros::Time wall_now = WALL_START - ros::Duration(3600.0) + ros::Duration(CONTROL_PERIOD);
+
+  const auto next = common::nextControllerTime(WALL_START, wall_now, CONTROL_PERIOD);
+
+  EXPECT_EQ(next.time, WALL_START + ros::Duration(CONTROL_PERIOD));
+  EXPECT_NEAR(next.clock_jump, -3600.0, TIME_TOLERANCE);
+  EXPECT_TRUE(next.held);
+}
+
+TEST(ControllerClockTest, neverGoesBackwardOnASmallBackwardStep)
+{
+  const ros::Time wall_now = WALL_START - ros::Duration(0.2) + ros::Duration(CONTROL_PERIOD);
+
+  const auto next = common::nextControllerTime(WALL_START, wall_now, CONTROL_PERIOD);
+
+  EXPECT_EQ(next.time, WALL_START + ros::Duration(CONTROL_PERIOD));
+  EXPECT_TRUE(next.held);
+}
+
+TEST(ControllerClockTest, staysHeldWhileTheSystemClockIsBehind)
+{
+  const ros::Time held_time = WALL_START + ros::Duration(3600.0);
+  const ros::Time wall_now = WALL_START + ros::Duration(CONTROL_PERIOD);
+
+  const auto next = common::nextControllerTime(held_time, wall_now, CONTROL_PERIOD);
+
+  EXPECT_EQ(next.time, held_time + ros::Duration(CONTROL_PERIOD));
+  EXPECT_NEAR(next.clock_jump, -3600.0, TIME_TOLERANCE);
+  EXPECT_TRUE(next.held);
+}
+
+TEST(ControllerClockTest, advancesByTheWholePauseWhenTheSystemClockIsBehind)
+{
+  const double control_loop_pause = 16.7;
+  const ros::Time held_time = WALL_START + ros::Duration(3600.0);
+  const ros::Time wall_now = WALL_START + ros::Duration(control_loop_pause);
+
+  const auto next = common::nextControllerTime(held_time, wall_now, control_loop_pause);
+
+  EXPECT_EQ(next.time, held_time + ros::Duration(control_loop_pause));
+  EXPECT_TRUE(next.held);
+}
+
+TEST(ControllerClockTest, followsTheSystemClockAgainOnceItPassesTheHeldTime)
+{
+  const ros::Time held_time = WALL_START + ros::Duration(3600.0);
+  const ros::Time wall_now = held_time + ros::Duration(5.0);
+
+  const auto next = common::nextControllerTime(held_time, wall_now, CONTROL_PERIOD);
+
+  EXPECT_EQ(next.time, wall_now);
+  EXPECT_FALSE(next.held);
 }
 }  // namespace
 
