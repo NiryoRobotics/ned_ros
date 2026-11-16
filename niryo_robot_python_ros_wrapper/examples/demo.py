@@ -19,10 +19,7 @@ def say(robot: NiryoRosWrapper, text):
         rospy.logwarn('Text To Speech is not available')
 
 
-if __name__ == '__main__':
-    rospy.init_node('niryo_demo_ros_wrapper')
-    robot = NiryoRosWrapper()
-
+def run_demo(robot: NiryoRosWrapper):
     say(robot, "Programme demo")
 
     robot.request_new_calibration()
@@ -98,6 +95,7 @@ if __name__ == '__main__':
 
     robot.move(JointsPosition(0, 0, 0, 0, 0, 0))
 
+    # The pick and place heights are given for the tip of the tool
     robot.update_tool()
     robot.enable_tcp(True)
 
@@ -135,11 +133,21 @@ if __name__ == '__main__':
 
     robot.move(home_pose)
 
-    robot.enable_tcp(False)
-
     say(robot, "Fin de la demo")
 
     robot.led_ring.solid(BLUE)
     robot.move_to_sleep_pose()
     robot.set_arm_max_velocity(100)
     robot.set_arm_max_acceleration(100)
+
+
+if __name__ == '__main__':
+    rospy.init_node('niryo_demo_ros_wrapper')
+    robot = NiryoRosWrapper()
+
+    tcp_was_enabled = robot.get_tcp().enabled
+    robot.enable_tcp(False)
+    try:
+        run_demo(robot)
+    finally:
+        robot.enable_tcp(tcp_was_enabled)
