@@ -13,6 +13,7 @@ ___________
 **Improvements**
 
 * lower conveyor driver log levels
+* Ned2 and Ned3pro grippers now move and hold at 400 mA (200 or 300 mA before), and the temperature limit of the tools goes from 50 to 60 degrees
 
 **Bugfixes**
 
@@ -20,6 +21,10 @@ ___________
 * Apply conveyor assembly direction on every registration path
 * Fixed a race in the tool scan that could log "Fail to write single command" for the tool and put the robot in Motor Error (red led ring) when a vacuum pump or gripper was scanned twice or right after a tool command
 * Fixed the demo program failing at the spiral when a gripper is mounted: the TCP is now disabled outside the pick and place and restored when the program ends
+* Gripper commands now fail with an explicit message when the gripper is still moving after the timeout or when its motor is in error (overheating, overload), instead of reporting a success. The tools state list has a new ``hardware_error`` state (0x05)
+* Gripper torque percentages above 100 are refused with an explicit message. The Modbus default hold torque percentages (20% to open, 50% to close) are now 100%, like the ROS wrapper
+* Grippers keep pushing on the object while they hold it: the hold command targets the requested position again instead of the position where the gripper stopped, so the hold torque is really applied
+* Grippers use the move and hold torques of their configuration (``open_max_torque``, ``open_hold_torque``, ``close_max_torque``, ``close_hold_torque``) instead of ``torque_limit`` for both.
 * Keep the time of the ros_control controllers on the system clock, so a clock re-sync by NTP after boot no longer makes spiral, circle and shifted linear moves fail with "Linear trajectory not found" nor ``move_without_moveit`` time out
 * Map conveyor numbers to hardware ids with a fixed table
 * ``move_without_moveit`` no longer depends on the system clock, cancels its goal on timeout and raises an exception when the controller does not execute the goal instead of returning an error code
