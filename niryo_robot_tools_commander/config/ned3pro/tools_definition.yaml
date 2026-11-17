@@ -19,7 +19,7 @@ tool_list:
       - open_gripper
       - close_gripper
     specs:
-      open_position: 2300
+      open_position: 2000
       open_hold_torque: 400
       open_max_torque: 400
       close_position: 800
@@ -40,10 +40,10 @@ tool_list:
       - open_gripper
       - close_gripper
     specs:
-      open_position: 2380
+      open_position: 2300
       open_hold_torque: 400
       open_max_torque: 400
-      close_position: 1350
+      close_position: 1500
       close_hold_torque: -400
       close_max_torque: -400
       open_speed: 300
