@@ -121,7 +121,6 @@ class Gripper(Tool):
 
         self.open_speed_limits = specs.get("limit_open_speed", {'min': 0, 'max': 1000})
         self.close_speed_limits = specs.get("limit_close_speed", {'min': 0, 'max': 1000})
-        self.torque_limits = specs.get("torque_limit", {'min': -1000, 'max': 1000})
 
         self._functions_dict = {
             "open_gripper": self.open_gripper,
@@ -161,27 +160,26 @@ class Gripper(Tool):
             raise ValueError(f'Unknown gripper state: {state}')
 
     def open_gripper(self, cmd):
-        # Remap percentage to real torque value
-        return self.__control_gripper(
-            self.open_position,
-            cmd.speed,
-            cmd.hold_torque_percentage,
-            cmd.max_torque_percentage,
-            self.torque_limits["max"],
-        )
+        return self.__control_gripper(self.open_position,
+                                      cmd.speed,
+                                      cmd.hold_torque_percentage,
+                                      cmd.max_torque_percentage,
+                                      self.open_hold_torque,
+                                      self.open_max_torque)
 
     def close_gripper(self, cmd):
-        # Remap percentage to real torque value
         return self.__control_gripper(self.close_position,
                                       cmd.speed,
                                       cmd.hold_torque_percentage,
                                       cmd.max_torque_percentage,
-                                      self.torque_limits["min"])
+                                      self.close_hold_torque,
+                                      self.close_max_torque)
 
-    def __control_gripper(self, position, speed, hold_torque_percentage, max_torque_percentage, torque_limit):
-        # Remap percentage to real torque value
-        hold_torque = int(torque_limit * (hold_torque_percentage / 100))
-        max_torque = int(torque_limit * (max_torque_percentage / 100))
+    def __control_gripper(self, position, speed, hold_torque_percentage, max_torque_percentage, hold_torque,
+                          max_torque):
+        # The percentages scale the torque used to move and the torque used to hold, each one has its own reference
+        hold_torque = int(hold_torque * (hold_torque_percentage / 100))
+        max_torque = int(max_torque * (max_torque_percentage / 100))
 
         state = self.ros_command_interface.control_gripper(self._id, position, speed, hold_torque, max_torque)
         return self.return_gripper_status(state)

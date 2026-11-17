@@ -71,6 +71,8 @@ endif()
 #############
 
 if(CATKIN_ENABLE_TESTING)
+  catkin_add_nosetests(test/test_gripper_torques.py)
+
   ##########################
   ## Static code analysis ##
   ##########################
@@ -83,7 +85,6 @@ if(CATKIN_ENABLE_TESTING)
       message(WARNING "roslint not found. Skipping roslint target building")
   endif()
 endif()
-# no testings : external lib
 
 #############
 ## Install ##
