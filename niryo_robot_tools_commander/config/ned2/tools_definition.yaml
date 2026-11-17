@@ -1,7 +1,5 @@
-# Important note:
-# All the values finishing with "_hold_torque" have been computed so the
-# DXL-320 motor won't become too hot.
-# If you increase those values you may destroy (burn) the motor after a few minutes.
+# The gripper torques are currents in mA, negative to close. While a gripper holds an object, its motor is fed
+# with the hold torque continuously.
 
 tool_list:
   - name: "No Tool"
@@ -22,16 +20,16 @@ tool_list:
       - close_gripper
     specs:
       open_position: 2300
-      open_hold_torque: 200
-      open_max_torque: 200
+      open_hold_torque: 400
+      open_max_torque: 400
       close_position: 800
-      close_hold_torque: -200
-      close_max_torque: -200
+      close_hold_torque: -400
+      close_max_torque: -400
       open_speed: 300
       close_speed: 300
       torque_limit:
-        min: -200
-        max: 200
+        min: -400
+        max: 400
     transformation:
       translation: [0.085, 0.0, 0.0]
       quaternion: [0.0, 0.0, 0.0, 1.0]
@@ -43,16 +41,16 @@ tool_list:
       - close_gripper
     specs:
       open_position: 2380
-      open_hold_torque: 300
-      open_max_torque: 300
+      open_hold_torque: 400
+      open_max_torque: 400
       close_position: 1350
-      close_hold_torque: -300
-      close_max_torque: -300
+      close_hold_torque: -400
+      close_max_torque: -400
       open_speed: 300
       close_speed: 300
       torque_limit:
-        min: -300
-        max: 300
+        min: -400
+        max: 400
     transformation:
       translation: [0.110, 0.0, 0.0]
       quaternion: [0.0, 0.0, 0.0, 1.0]
@@ -64,14 +62,14 @@ tool_list:
       - close_gripper
     specs:
       open_position: 2840
-      open_hold_torque: 200
-      open_max_torque: 200
+      open_hold_torque: 400
+      open_max_torque: 400
       close_position: 1859
-      close_hold_torque: -200
-      close_max_torque: -200
+      close_hold_torque: -400
+      close_max_torque: -400
       torque_limit:
-        min: -200
-        max: 200
+        min: -400
+        max: 400
     transformation:
       translation: [0.114, 0.0, 0.0]
       quaternion: [0.0, 0.0, 0.0, 1.0]

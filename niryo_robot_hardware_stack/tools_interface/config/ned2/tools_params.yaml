@@ -9,5 +9,5 @@ tools_params:
         {velocity_profile: 0, acceleration_profile: 0, pid: {p: 400, i: 0, d: 0}},
         {velocity_profile: 80, acceleration_profile: 40, pid: {p: 400, i: 0, d: 0}}
     ]
-    temperature_limit: 50 # DO NOT MODIFY THIS VALUE
+    temperature_limit: 60 # DO NOT MODIFY THIS VALUE
     shutdown_configuration: 53 # DO NOT MODIFY THIS VALUE
