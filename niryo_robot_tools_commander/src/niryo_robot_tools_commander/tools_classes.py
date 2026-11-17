@@ -157,6 +157,8 @@ class Gripper(Tool):
             return False, "Gripper not detected"
         elif state == self._tools_state.TIMEOUT:
             return False, "Gripper action - Timeout"
+        elif state == self._tools_state.HARDWARE_ERROR:
+            return False, "Gripper motor error, the motor has stopped. Let it cool down then reboot the tool"
         elif state == self._tools_state.WRONG_ID:
             return False, "This gripper is not the one attached"
         elif state == self._tools_state.ROS_COMMUNICATION_PROBLEM:
