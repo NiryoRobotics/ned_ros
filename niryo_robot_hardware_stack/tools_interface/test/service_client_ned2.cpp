@@ -120,6 +120,32 @@ TEST(ToolTestSetTool, addTool)
   EXPECT_NE(static_cast<int>(srv.response.tool.motor_type), static_cast<int>(common::model::EHardwareType::UNKNOWN));
 }
 
+TEST(ToolTestGripperCommandState, okWhenTheGripperStoppedWithoutMotorError)
+{
+  EXPECT_EQ(tools_interface::ToolsInterfaceCore::gripperCommandState(true, 0),
+            common::model::ToolState::GRIPPER_STATE_OK + 0);
+}
+
+TEST(ToolTestGripperCommandState, timeoutWhenTheGripperIsStillMoving)
+{
+  EXPECT_EQ(tools_interface::ToolsInterfaceCore::gripperCommandState(false, 0),
+            common::model::ToolState::TOOL_STATE_TIMEOUT + 0);
+}
+
+/**
+ * @brief A motor in error (overheating, overload...) has cut its torque: the command must not be reported as done,
+ * and the cause is the motor error whether the motion stopped or not
+ */
+TEST(ToolTestGripperCommandState, hardwareErrorWhenTheMotorIsInError)
+{
+  const uint32_t overheating = 4;
+
+  EXPECT_EQ(tools_interface::ToolsInterfaceCore::gripperCommandState(true, overheating),
+            common::model::ToolState::TOOL_STATE_HARDWARE_ERROR + 0);
+  EXPECT_EQ(tools_interface::ToolsInterfaceCore::gripperCommandState(false, overheating),
+            common::model::ToolState::TOOL_STATE_HARDWARE_ERROR + 0);
+}
+
 class ToolTestControlSuite : public ::testing::Test
 {
 protected:

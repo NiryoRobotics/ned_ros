@@ -70,6 +70,8 @@ public:
   // getters
   std::shared_ptr<common::model::ToolState> getToolState() const;
 
+  static int gripperCommandState(bool motion_stopped, uint32_t hardware_error);
+
 private:
   struct ToolParams
   {
@@ -115,7 +117,7 @@ private:
   // build the Tool message describing the current tool state. The caller must hold _tool_mutex.
   tools_interface::Tool _toolMsg() const;
 
-  void _waitForToolStop(int id, int timeout);
+  bool _waitForToolStop(int id, int timeout);
 
 private:
   int _temperature_limit{ 60 };

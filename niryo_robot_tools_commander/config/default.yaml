@@ -18,6 +18,7 @@ state_dict:
   ping_error: 0x02
   wrong_id: 0x03
   timeout: 0x04
+  hardware_error: 0x05
 
   gripper_ok: 0x12
 

@@ -483,19 +483,40 @@ bool ToolsInterfaceCore::_callbackControlGripper(tools_interface::ToolCommand::R
   {
     _toolCommand(req.position, req.max_torque, req.speed);
 
-    _waitForToolStop(req.id, _gripper_timeout);
+    bool motion_stopped = _waitForToolStop(req.id, _gripper_timeout);
 
     // Keep the requested position as goal and only lower the torque: the motor keeps pushing on the object with
     // the hold torque. Without object the gripper reaches the goal and stops pushing by itself.
     _toolCommand(req.position, req.hold_torque, req.speed);
 
-    _toolState->setState(ToolState::GRIPPER_STATE_OK);
+    _toolState->setState(gripperCommandState(motion_stopped, _toolState->getHardwareError()));
+    if (ToolState::GRIPPER_STATE_OK != _toolState->getState())
+      ROS_WARN("ToolsInterfaceCore::_callbackControlGripper - gripper command failed: %s",
+               ToolState::TOOL_STATE_TIMEOUT == _toolState->getState() ? "still moving after the timeout" :
+                                                                         _toolState->getHardwareErrorMessage().c_str());
 
-    ROS_DEBUG("ToolsInterfaceCore::_callbackControlGripper : OK !");
     res.state = _toolState->getState();
   }
 
   return true;
+}
+
+/**
+ * @brief ToolsInterfaceCore::gripperCommandState
+ * @param motion_stopped : false if the gripper was still moving at the end of the timeout
+ * @param hardware_error : hardware error status of the gripper motor
+ * @return the state to return for a gripper command
+ */
+int ToolsInterfaceCore::gripperCommandState(bool motion_stopped, uint32_t hardware_error)
+{
+  // a motor in error has cut its torque, it is the cause to report whether the motion stopped or not
+  if (hardware_error != 0)
+    return ToolState::TOOL_STATE_HARDWARE_ERROR;
+
+  if (!motion_stopped)
+    return ToolState::TOOL_STATE_TIMEOUT;
+
+  return ToolState::GRIPPER_STATE_OK;
 }
 
 /**
@@ -583,8 +604,9 @@ bool ToolsInterfaceCore::_callbackPushAirVacuumPump(tools_interface::ToolCommand
  * @brief ToolsInterfaceCore::_waitForToolStop
  * @param id
  * @param timeout
+ * @return true if the tool has stopped moving, false if it was still moving at the end of the timeout
  */
-void ToolsInterfaceCore::_waitForToolStop(int id, int timeout)
+bool ToolsInterfaceCore::_waitForToolStop(int id, int timeout)
 {
   // Wait for moving status to acknowledge that the motion has stopped or return if timeout
   std::chrono::steady_clock::time_point start_time = std::chrono::steady_clock::now();
@@ -593,11 +615,12 @@ void ToolsInterfaceCore::_waitForToolStop(int id, int timeout)
   while (std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - start_time).count() <
          timeout)
   {
-    uint8_t moving_status;
-    _ttl_interface->readMoving(id, moving_status);
+    uint8_t moving_status{ 1 };
+    bool read_ok = (COMM_SUCCESS == _ttl_interface->readMoving(id, moving_status));
 
-    // Count the number of times the tool has been detected as not moving consecutively
-    if (moving_status == 0)
+    // Count the number of times the tool has been detected as not moving consecutively.
+    // A failed read tells nothing about the motion, it does not count as stopped
+    if (read_ok && moving_status == 0)
     {
       moving_counter--;
     }
@@ -606,15 +629,17 @@ void ToolsInterfaceCore::_waitForToolStop(int id, int timeout)
       moving_counter = 10;
     }
 
-    // If the tool has been detected as not moving 10 times in a row, we consider that the vacuum pump cannot move
+    // If the tool has been detected as not moving 10 times in a row, we consider that the tool cannot move
     // anymore
     if (moving_counter <= 0)
     {
-      break;
+      return true;
     }
 
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
   }
+
+  return false;
 }
 
 /**

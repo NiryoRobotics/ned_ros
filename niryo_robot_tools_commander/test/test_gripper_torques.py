@@ -5,7 +5,16 @@ from collections import namedtuple
 
 from niryo_robot_tools_commander.tools_classes import Gripper, ToolValidationException
 
-ToolsState = namedtuple('ToolsState', ['GRIPPER_OK'])
+ToolsState = namedtuple(
+    'ToolsState',
+    ['PING_OK', 'PING_ERROR', 'WRONG_ID', 'TIMEOUT', 'HARDWARE_ERROR', 'GRIPPER_OK', 'ROS_COMMUNICATION_PROBLEM'])
+TOOLS_STATE = ToolsState(PING_OK=0x01,
+                         PING_ERROR=0x02,
+                         WRONG_ID=0x03,
+                         TIMEOUT=0x04,
+                         HARDWARE_ERROR=0x05,
+                         GRIPPER_OK=0x12,
+                         ROS_COMMUNICATION_PROBLEM=0xA0)
 Command = namedtuple('Command', ['speed', 'max_torque_percentage', 'hold_torque_percentage'])
 
 # Values are all different to tell which one is used. Torques are in mA, negative to close (Ned2, Ned3pro)
@@ -34,23 +43,18 @@ LOAD_BASED_SPECS = {
 
 class FakeRosCommandInterface:
 
-    def __init__(self):
+    def __init__(self, state):
         self.calls = []
+        self.state = state
 
     def control_gripper(self, gripper_id, position, speed, hold_torque, max_torque):
         self.calls.append({'position': position, 'hold_torque': hold_torque, 'max_torque': max_torque})
-        return ToolsState.GRIPPER_OK
+        return self.state
 
 
-def make_gripper(specs):
-    ros_command_interface = FakeRosCommandInterface()
-    gripper = Gripper(11,
-                      'Gripper 1',
-                      None,
-                      ToolsState(GRIPPER_OK=ToolsState.GRIPPER_OK),
-                      ros_command_interface,
-                      specs,
-                      'ned2')
+def make_gripper(specs, state=TOOLS_STATE.GRIPPER_OK):
+    ros_command_interface = FakeRosCommandInterface(state)
+    gripper = Gripper(11, 'Gripper 1', None, TOOLS_STATE, ros_command_interface, specs, 'ned2')
     return gripper, ros_command_interface
 
 
@@ -104,6 +108,33 @@ class TestGripperCommandValidation(unittest.TestCase):
 
         with self.assertRaises(ToolValidationException):
             gripper.validate_command(Command(speed=500, max_torque_percentage=100, hold_torque_percentage=255))
+
+
+class TestGripperCommandResult(unittest.TestCase):
+    COMMAND = Command(speed=500, max_torque_percentage=100, hold_torque_percentage=100)
+
+    def test_command_succeeds_when_the_gripper_is_ok(self):
+        gripper, _ = make_gripper(CURRENT_BASED_SPECS, TOOLS_STATE.GRIPPER_OK)
+
+        success, _ = gripper.close_gripper(self.COMMAND)
+
+        self.assertTrue(success)
+
+    def test_command_fails_when_the_gripper_did_not_stop_in_time(self):
+        gripper, _ = make_gripper(CURRENT_BASED_SPECS, TOOLS_STATE.TIMEOUT)
+
+        success, message = gripper.close_gripper(self.COMMAND)
+
+        self.assertFalse(success)
+        self.assertIn('Timeout', message)
+
+    def test_command_fails_when_the_gripper_motor_is_in_error(self):
+        gripper, _ = make_gripper(CURRENT_BASED_SPECS, TOOLS_STATE.HARDWARE_ERROR)
+
+        success, message = gripper.close_gripper(self.COMMAND)
+
+        self.assertFalse(success)
+        self.assertIn('motor error', message)
 
 
 if __name__ == '__main__':

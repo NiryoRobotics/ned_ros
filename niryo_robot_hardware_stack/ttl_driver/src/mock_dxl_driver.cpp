@@ -937,11 +937,12 @@ int MockDxlDriver::readLoad(uint8_t id, uint16_t &present_load)
  */
 int MockDxlDriver::readMoving(uint8_t id, uint8_t &status)
 {
-  (void)status;  // unused
+  if (!_fake_data->dxl_registers.count(id))
+    return COMM_RX_FAIL;
 
-  if (_fake_data->dxl_registers.count(id))
-    return COMM_SUCCESS;
-  return COMM_RX_FAIL;
+  // the fake motor reaches its goal position instantly
+  status = 0;
+  return COMM_SUCCESS;
 }
 
 /**

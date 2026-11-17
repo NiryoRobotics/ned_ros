@@ -60,6 +60,7 @@ public:
   static constexpr int TOOL_STATE_PING_ERROR = 0x02;
   static constexpr int TOOL_STATE_WRONG_ID = 0x03;
   static constexpr int TOOL_STATE_TIMEOUT = 0x04;
+  static constexpr int TOOL_STATE_HARDWARE_ERROR = 0x05;
 
   static constexpr int GRIPPER_STATE_OK = 0x12;
 

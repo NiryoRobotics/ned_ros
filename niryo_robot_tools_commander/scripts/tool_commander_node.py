@@ -39,6 +39,7 @@ class ToolsState:
         self.PING_ERROR = state_dict["ping_error"]
         self.WRONG_ID = state_dict["wrong_id"]
         self.TIMEOUT = state_dict["timeout"]
+        self.HARDWARE_ERROR = state_dict["hardware_error"]
 
         self.GRIPPER_OK = state_dict["gripper_ok"]
 
