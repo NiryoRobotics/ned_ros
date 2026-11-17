@@ -485,8 +485,9 @@ bool ToolsInterfaceCore::_callbackControlGripper(tools_interface::ToolCommand::R
 
     _waitForToolStop(req.id, _gripper_timeout);
 
-    // set hold torque
-    _toolCommand(_toolState->getPosition(), req.hold_torque, req.speed);
+    // Keep the requested position as goal and only lower the torque: the motor keeps pushing on the object with
+    // the hold torque. Without object the gripper reaches the goal and stops pushing by itself.
+    _toolCommand(req.position, req.hold_torque, req.speed);
 
     _toolState->setState(ToolState::GRIPPER_STATE_OK);
 
