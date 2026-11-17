@@ -172,7 +172,7 @@ class ToolsRosWrapper(AbstractNiryoRosWrapper):
         :type speed: int
         :param max_torque_percentage: Default -> 100
         :type max_torque_percentage: int
-        :param hold_torque_percentage: Default -> 20
+        :param hold_torque_percentage: Default -> 100
         :type hold_torque_percentage: int
         :return: status, message
         :rtype: (int, str)
@@ -187,7 +187,7 @@ class ToolsRosWrapper(AbstractNiryoRosWrapper):
         :type speed: int
         :param max_torque_percentage: Default -> 100
         :type max_torque_percentage: int
-        :param hold_torque_percentage: Default -> 20
+        :param hold_torque_percentage: Default -> 100
         :type hold_torque_percentage: int
         :return: status, message
         :rtype: (int, str)

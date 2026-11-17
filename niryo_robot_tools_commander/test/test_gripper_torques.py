@@ -3,7 +3,7 @@
 import unittest
 from collections import namedtuple
 
-from niryo_robot_tools_commander.tools_classes import Gripper
+from niryo_robot_tools_commander.tools_classes import Gripper, ToolValidationException
 
 ToolsState = namedtuple('ToolsState', ['GRIPPER_OK'])
 Command = namedtuple('Command', ['speed', 'max_torque_percentage', 'hold_torque_percentage'])
@@ -83,6 +83,27 @@ class TestGripperTorques(unittest.TestCase):
         gripper.close_gripper(Command(speed=500, max_torque_percentage=100, hold_torque_percentage=100))
 
         self.assertEqual(ros_command_interface.calls, [{'position': 230, 'hold_torque': 160, 'max_torque': 1000}])
+
+
+class TestGripperCommandValidation(unittest.TestCase):
+
+    def test_percentages_up_to_100_are_accepted(self):
+        gripper, _ = make_gripper(CURRENT_BASED_SPECS)
+
+        gripper.validate_command(Command(speed=500, max_torque_percentage=100, hold_torque_percentage=100))
+        gripper.validate_command(Command(speed=500, max_torque_percentage=0, hold_torque_percentage=0))
+
+    def test_max_torque_percentage_above_100_is_refused(self):
+        gripper, _ = make_gripper(CURRENT_BASED_SPECS)
+
+        with self.assertRaises(ToolValidationException):
+            gripper.validate_command(Command(speed=500, max_torque_percentage=101, hold_torque_percentage=100))
+
+    def test_hold_torque_percentage_above_100_is_refused(self):
+        gripper, _ = make_gripper(CURRENT_BASED_SPECS)
+
+        with self.assertRaises(ToolValidationException):
+            gripper.validate_command(Command(speed=500, max_torque_percentage=100, hold_torque_percentage=255))
 
 
 if __name__ == '__main__':

@@ -139,6 +139,11 @@ class Gripper(Tool):
             raise ToolValidationException("Gripper close speed must be in ( {}, {})".format(
                 self.close_speed_limits["min"], self.close_speed_limits["max"]))
 
+        for name, percentage in (("max", cmd.max_torque_percentage), ("hold", cmd.hold_torque_percentage)):
+            if not 0 <= percentage <= 100:
+                raise ToolValidationException("Gripper {} torque percentage must be in [0, 100], got {}".format(
+                    name, percentage))
+
     def is_connected(self):
         state, id_ = self.ros_command_interface.ping_dxl_tool()
         return state == self._tools_state.PING_OK and id_ == self._id

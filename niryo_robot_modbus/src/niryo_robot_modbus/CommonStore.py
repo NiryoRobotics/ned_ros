@@ -15,10 +15,10 @@ class CommonStore:
     # gripper
     gripper_open_speed = 500
     gripper_open_max_torque = 100
-    gripper_open_hold_torque = 20
+    gripper_open_hold_torque = 100
     gripper_close_speed = 500
     gripper_close_max_torque = 100
-    gripper_close_hold_torque = 50
+    gripper_close_hold_torque = 100
 
     # vision
     workspace_name = ''
