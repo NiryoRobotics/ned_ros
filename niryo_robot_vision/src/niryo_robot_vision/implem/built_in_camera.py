@@ -1,7 +1,7 @@
 import time
 from dataclasses import dataclass
 from threading import Thread, Event
-from typing import Callable, Tuple
+from typing import Callable, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -69,17 +69,39 @@ class Undistorter:
 
 
 class Rate:
+    """
+    Paces a loop at a fixed frequency.
 
-    def __init__(self, hz: int):
+    It uses the monotonic clock: the system clock can jump (NTP sync after boot), which would freeze the loop or make
+    it burst.
+    """
+
+    def __init__(self,
+                 hz: int,
+                 time_fn: Optional[Callable[[], float]] = None,
+                 sleep_fn: Optional[Callable[[float], None]] = None):
+        """
+        :param hz: Frequency of the loop
+        :param time_fn: Clock to use, time.monotonic by default
+        :param sleep_fn: Sleep function to use, time.sleep by default
+        """
         self.__interval = 1.0 / hz
-        self.__last_time = time.time()
+        self.__time_fn = time.monotonic if time_fn is None else time_fn
+        self.__sleep_fn = time.sleep if sleep_fn is None else sleep_fn
+        self.__next_time = self.__time_fn()
+
+    def reset(self):
+        """Restarts the pace from now. To call when the loop starts again after a pause."""
+        self.__next_time = self.__time_fn()
 
     def sleep(self):
-        now = time.time()
-        elapsed = now - self.__last_time
-        if elapsed < self.__interval:
-            time.sleep(self.__interval - elapsed)
-        self.__last_time = now
+        """Sleeps until the next deadline. If the loop is late, it restarts from now without catching up."""
+        self.__next_time += self.__interval
+        delay = self.__next_time - self.__time_fn()
+        if delay > 0:
+            self.__sleep_fn(delay)
+        else:
+            self.__next_time = self.__time_fn()
 
 
 class Stream(AbstractStream):
@@ -125,6 +147,7 @@ class Stream(AbstractStream):
             raise RuntimeError("Video stream is already started")
 
         self.__stop_acquisition.clear()
+        self.__rate.reset()
         self.__acquisition_thread = Thread(target=self.__loop, daemon=True)
         self.__acquisition_thread.start()
 

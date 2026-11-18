@@ -31,6 +31,7 @@ ___________
 * Spiral, circle and shifted linear moves are refused with an explicit message when the current robot state is not available, instead of being planned from a wrong pose
 * Vision: OpenCV is limited to a single thread in the vision node to reduce unecessary CPU usage
 * Vision: the camera undistortion map is computed once instead of on every frame, which saves computation time per frame.
+* Vision: the camera stream is published at the configured ``frame_rate`` (15 images per second by default).
 
 
 v5.8.3
