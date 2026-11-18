@@ -27,12 +27,12 @@ along with this program.  If not, see <http:// www.gnu.org/licenses/>.
 // stl
 #include <array>
 #include <chrono>  // NOLINT
-#include <map>
 #include <memory>
 #include <thread>  // NOLINT
 #include <string>
 
 // niryo
+#include "niryo_robot_program_player/program_list.hpp"
 #include "niryo_robot_program_player/program_player_enums.hpp"
 #include "niryo_robot_system_api_client/GetSettings.h"
 #include "niryo_robot_programs_manager_v2/ExecuteProgramAction.h"
@@ -59,7 +59,7 @@ public:
 
   ProgramExecutionState getProgramState() const;
   std::string getRobotName();
-  std::map<std::string, std::string> const& getProgramList() const;
+  ProgramList const& getProgramList() const;
   std::chrono::time_point<std::chrono::system_clock> getNiryoStudioTimeStamp();
   std::chrono::seconds getNiryoStudioTimeOut() const;
   std::chrono::seconds getTimeBeforeButtonLocking() const;
@@ -162,7 +162,7 @@ private:
   std::chrono::seconds _time_before_button_locking_chrono;
 
   // programs manager
-  std::map<std::string, std::string> _program_list;
+  ProgramList _program_list;
 
   // program status
   ProgramExecutionState _program_state;

@@ -32,6 +32,7 @@ along with this program.  If not, see <http:// www.gnu.org/licenses/>.
 #include <utility>
 
 // niryo
+#include "niryo_robot_program_player/program_list.hpp"
 #include "niryo_robot_program_player/program_player_enums.hpp"
 #include "niryo_robot_program_player/program_player_states.hpp"
 #include "common/model/action_type_enum.hpp"
@@ -70,8 +71,8 @@ public:
   common::model::EActionType getCustomStatus();
 
   std::string getRobotName();
-  std::pair<const std::string, std::string> getCurrentProgram();
-  std::map<std::string, std::string> const& getProgramList() const;
+  std::pair<std::string, std::string> getCurrentProgram();
+  ProgramList const& getProgramList() const;
   ProgramExecutionState getProgramState() const;
   ProgramPlayerState getProgramPlayerState() const;
   std::chrono::duration<double> getNSTimeoutParam() const;
@@ -82,7 +83,7 @@ public:
   ProgramPlayerAdapter& getAdapter();
 
   // setter
-  void setCurrentProgram(const std::pair<const std::string, std::string>& program);
+  void setCurrentProgram(const std::pair<std::string, std::string>& program);
   void setDisplayMessage(const std::string& line1, const std::string& line2);
   void setLockButtons(bool value) { _buttons_locked = value; }
   void hasError(const Error& error_type, bool value);
@@ -450,7 +451,7 @@ std::string ProgramPlayer<ProgramPlayerAdapter, ProgramPlayerDriver>::getRobotNa
 }
 
 template <typename ProgramPlayerAdapter, typename ProgramPlayerDriver>
-std::pair<const std::string, std::string> ProgramPlayer<ProgramPlayerAdapter, ProgramPlayerDriver>::getCurrentProgram()
+std::pair<std::string, std::string> ProgramPlayer<ProgramPlayerAdapter, ProgramPlayerDriver>::getCurrentProgram()
 {
   // Initialize _current_program value when list of programs is retrived
   auto program_list = _program_player_adapter.getProgramList();
@@ -459,7 +460,7 @@ std::pair<const std::string, std::string> ProgramPlayer<ProgramPlayerAdapter, Pr
     _current_program = *program_list.begin();
 
   // current program has been deleted
-  else if (program_list.find(_current_program.first) == program_list.end() && !program_list.empty())
+  else if (findProgram(program_list, _current_program.first) == program_list.cend() && !program_list.empty())
     _current_program.second = "Program deleted";
 
   // no program available reset current program
@@ -470,8 +471,7 @@ std::pair<const std::string, std::string> ProgramPlayer<ProgramPlayerAdapter, Pr
 }
 
 template <typename ProgramPlayerAdapter, typename ProgramPlayerDriver>
-std::map<std::string, std::string> const&
-ProgramPlayer<ProgramPlayerAdapter, ProgramPlayerDriver>::getProgramList() const
+ProgramList const& ProgramPlayer<ProgramPlayerAdapter, ProgramPlayerDriver>::getProgramList() const
 {
   return _program_player_adapter.getProgramList();
 }
@@ -521,10 +521,10 @@ ProgramPlayerAdapter& ProgramPlayer<ProgramPlayerAdapter, ProgramPlayerDriver>::
 
 // setter
 template <typename ProgramPlayerAdapter, typename ProgramPlayerDriver>
-void ProgramPlayer<ProgramPlayerAdapter, ProgramPlayerDriver>::setCurrentProgram(const std::pair<const std::string, std::string>& program)
+void ProgramPlayer<ProgramPlayerAdapter, ProgramPlayerDriver>::setCurrentProgram(const std::pair<std::string, std::string>& program)
 {
   auto program_list = _program_player_adapter.getProgramList();
-  auto program_list_iterator = program_list.find(program.first);
+  auto program_list_iterator = findProgram(program_list, program.first);
   if (program_list_iterator != program_list.cend())
   {
     _current_program = *program_list_iterator;

@@ -19,7 +19,6 @@ along with this program.  If not, see <http:// www.gnu.org/licenses/>.
 // STL
 #include <vector>
 #include <filesystem>
-#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -196,7 +195,7 @@ ProgramExecutionState ProgramPlayerROSAdapter::getProgramState() const
   return _program_state;
 }
 
-std::map<std::string, std::string> const& ProgramPlayerROSAdapter::getProgramList() const
+ProgramList const& ProgramPlayerROSAdapter::getProgramList() const
 {
   return _program_list;
 }
@@ -270,12 +269,14 @@ void ProgramPlayerROSAdapter::_programListCallback(const niryo_robot_programs_ma
 {
   ROS_DEBUG("ProgramPlayerROSAdapter::_programListCallback");
 
-  _program_list.clear();
+  std::vector<ProgramEntry> programs;
+  programs.reserve(msg.programs.size());
   for (const auto& program : msg.programs)
   {
-    _program_list.insert(std::make_pair(program.program_id, program.name));
+    programs.push_back({ program.program_id, program.name, program.saved_at });
     ROS_DEBUG("ProgramPlayerROSAdapter::_programListCallback - %s", program.name.c_str());
   }
+  _program_list = sortProgramsByName(std::move(programs));
 }
 
 void ProgramPlayerROSAdapter::_niryoStudioConnectionCallback(const std_msgs::Empty& msg)

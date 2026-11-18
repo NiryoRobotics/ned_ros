@@ -28,6 +28,7 @@ along with this program.  If not, see <http:// www.gnu.org/licenses/>.
 #include <string>
 
 // niryo
+#include "niryo_robot_program_player/program_list.hpp"
 #include "niryo_robot_program_player/program_player_enums.hpp"
 #include "niryo_robot_program_player/program_player_states_interface.hpp"
 #include "common/model/action_type_enum.hpp"
@@ -441,7 +442,7 @@ void UpState<ProgramPlayerAdapter, ProgramPlayerDriver>::execute(
   }
 
   auto current_program = program_player->getCurrentProgram();
-  auto program_list_iterator = program_list.find(current_program.first);
+  auto program_list_iterator = findProgram(program_list, current_program.first);
 
   if (program_list_iterator == program_list.cend() || program_list_iterator == --program_list.cend())
   {
@@ -483,7 +484,7 @@ void DownState<ProgramPlayerAdapter, ProgramPlayerDriver>::execute(
   if (!program_list.empty())
   {
     auto current_program = program_player->getCurrentProgram();
-    auto program_list_iterator = program_list.find(current_program.first);
+    auto program_list_iterator = findProgram(program_list, current_program.first);
 
     if (program_list_iterator == program_list.cend() || program_list_iterator == program_list.cbegin())
       program_player->setCurrentProgram(*(--program_list.end()));
