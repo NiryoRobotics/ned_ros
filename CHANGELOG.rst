@@ -14,6 +14,7 @@ ___________
 
 * lower conveyor driver log levels
 * Ned2 and Ned3pro grippers now move and hold at 400 mA (200 or 300 mA before), and the temperature limit of the tools goes from 50 to 60 degrees
+* The Player One lists the programs by name instead of by internal id: case and accents are ignored, numbers are compared by value, uppercase comes first among identical letters and the most recently saved program comes first among identical names
 
 **Bugfixes**
 
