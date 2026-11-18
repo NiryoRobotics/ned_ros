@@ -62,6 +62,8 @@ endif()
 #############
 
 if(CATKIN_ENABLE_TESTING)
+  catkin_add_nosetests(test/test_built_in_camera.py)
+
   ##########################
   ## Static code analysis ##
   ##########################

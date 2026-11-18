@@ -1,7 +1,7 @@
 import time
 from dataclasses import dataclass
 from threading import Thread, Event
-from typing import Callable
+from typing import Callable, Tuple
 
 import cv2
 import numpy as np
@@ -28,6 +28,44 @@ class CameraConfig:
         msg.K = self.mtx.flatten().tolist()
         msg.D = self.dist.flatten().tolist()
         return msg
+
+
+class Undistorter:
+    """
+    Corrects the lens distortion of the camera frames.
+    Compute the undistortion map only once per frame size, and apply it on every frame.
+    """
+
+    def __init__(self, mtx: np.ndarray, dist: np.ndarray, calibrated_size: Tuple[int, int]):
+        """
+        :param mtx: Camera matrix
+        :param dist: Distortion coefficients
+        :param calibrated_size: (width, height) of the frames the camera matrix was calibrated for
+        """
+        self.__mtx = mtx
+        self.__dist = dist
+        self.__calibrated_size = tuple(calibrated_size)
+        self.__maps = None
+        self.__maps_size = None  # (width, height) of the frames the maps were computed for
+
+    def apply(self, src: np.ndarray, dst: np.ndarray) -> np.ndarray:
+        """
+        Undistorts src into dst.
+        :param src: The frame to undistort
+        :param dst: The array to write into. It is only used if it has the shape of src.
+        :return: The undistorted frame: dst, or a new array if dst does not have the shape of src
+        """
+        size = src.shape[1::-1]
+        if size != self.__maps_size:
+            if size != self.__calibrated_size:
+                rospy.logwarn(f'Camera frame size {size} differs from the calibrated size {self.__calibrated_size}, '
+                              'the undistortion may be inaccurate')
+            self.__maps = cv2.initUndistortRectifyMap(self.__mtx, self.__dist, None, self.__mtx, size, cv2.CV_16SC2)
+            self.__maps_size = size
+
+        if dst.shape != src.shape:
+            dst = np.empty_like(src)
+        return cv2.remap(src, *self.__maps, cv2.INTER_LINEAR, dst=dst, borderMode=cv2.BORDER_CONSTANT)
 
 
 class Rate:
@@ -61,6 +99,7 @@ class Stream(AbstractStream):
         self.__acquisition_thread = None
         self.__stop_acquisition = Event()
         self.__rate = Rate(config.acquisition_rate)
+        self.__undistorter = Undistorter(config.mtx, config.dist, (int(config.width_img), int(config.height_img)))
 
     def __del__(self):
         try:
@@ -103,7 +142,7 @@ class Stream(AbstractStream):
         if self.__config.flip:
             cv2.flip(frame, -1, dst=frame)
 
-        cv2.undistort(src=frame, cameraMatrix=self.__config.mtx, distCoeffs=self.__config.dist, dst=self._frame)
+        self._frame = self.__undistorter.apply(frame, self._frame)
         self._post_process()
 
     def __loop(self):
