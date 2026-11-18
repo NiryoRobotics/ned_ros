@@ -31,6 +31,8 @@ from niryo_robot_vision.business import image_processing, markers, colors
 from niryo_robot_vision.implem.abstract_stream import AbstractStream
 from niryo_robot_vision.implem import built_in_camera, client_stream
 
+cv2.setNumThreads(1)
+
 
 class VisionNode:
 

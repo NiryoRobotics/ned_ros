@@ -29,6 +29,7 @@ ___________
 * Map conveyor numbers to hardware ids with a fixed table
 * ``move_without_moveit`` no longer depends on the system clock, cancels its goal on timeout and raises an exception when the controller does not execute the goal instead of returning an error code
 * Spiral, circle and shifted linear moves are refused with an explicit message when the current robot state is not available, instead of being planned from a wrong pose
+* Vision: OpenCV is limited to a single thread in the vision node to reduce unecessary CPU usage
 
 
 v5.8.3
