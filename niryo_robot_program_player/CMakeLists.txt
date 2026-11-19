@@ -44,6 +44,8 @@ find_package(catkin REQUIRED
       std_msgs
 )
 
+find_package(ICU REQUIRED COMPONENTS uc i18n)
+
 if(CATKIN_ENABLE_TESTING AND ENABLE_COVERAGE_TESTING)
   find_package(code_coverage REQUIRED)
   # Add compiler flags for coverage instrumentation before defining any targets
@@ -90,6 +92,8 @@ catkin_package(
         niryo_robot_system_api_client
         roscpp
         std_msgs
+    DEPENDS
+        ICU
 )
 
 ###########
@@ -102,6 +106,7 @@ catkin_package(
 include_directories(
     include
     ${catkin_INCLUDE_DIRS}
+    ${ICU_INCLUDE_DIRS}
 )
 
 
@@ -122,6 +127,7 @@ add_dependencies(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME}
     ${catkin_LIBRARIES}
+    ${ICU_LIBRARIES}
 )
 
 target_link_libraries(${PROJECT_NAME}_node
@@ -151,6 +157,9 @@ if(CATKIN_ENABLE_TESTING)
 
   catkin_add_gtest(${PROJECT_NAME}_unit_tests
     test/unit_tests.cpp
+  )
+  target_link_libraries(${PROJECT_NAME}_unit_tests
+    ${ICU_LIBRARIES}
   )
     
 
