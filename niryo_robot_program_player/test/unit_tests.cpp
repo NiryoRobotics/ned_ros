@@ -894,7 +894,7 @@ TEST(ProgramListTestSuite, accents_ignored_unaccented_first)
   auto programs = entriesFromNames({ "ecrire", "\u00e9cole", "ecole", "Ecole", "\u00c9cole", "eclair" });
 
   ASSERT_EQ(sortedNames(programs),
-            (std::vector<std::string>{ "eclair", "Ecole", "ecole", "\u00c9cole", "\u00e9cole", "ecrire" }));
+            (std::vector<std::string>{ "eclair", "Ecole", "\u00c9cole", "ecole", "\u00e9cole", "ecrire" }));
 }
 
 TEST(ProgramListTestSuite, numbers_by_value)
@@ -902,6 +902,13 @@ TEST(ProgramListTestSuite, numbers_by_value)
   auto programs = entriesFromNames({ "Prog 10", "Prog 2", "Prog 1", "Prog 100" });
 
   ASSERT_EQ(sortedNames(programs), (std::vector<std::string>{ "Prog 1", "Prog 2", "Prog 10", "Prog 100" }));
+}
+
+TEST(ProgramListTestSuite, fewer_leading_zeros_first)
+{
+  auto programs = entriesFromNames({ "Prog 02", "Prog 2", "Prog 1", "Prog 002" });
+
+  ASSERT_EQ(sortedNames(programs), (std::vector<std::string>{ "Prog 1", "Prog 2", "Prog 02", "Prog 002" }));
 }
 
 TEST(ProgramListTestSuite, numbers_before_letters)
@@ -944,6 +951,14 @@ TEST(ProgramListTestSuite, full_example)
   for (const auto& program : program_list)
     ids.push_back(program.first);
   ASSERT_EQ(ids, (std::vector<std::string>{ "id-7", "id-4", "id-9", "id-5", "id-3", "id-8", "id-2", "id-6", "id-1" }));
+}
+
+TEST(ProgramListTestSuite, invalid_utf8_bytes_read_as_code_points)
+{
+  auto programs = entriesFromNames({ "b", std::string("\xC3"), std::string("a\xE9"), "a" });
+
+  ASSERT_EQ(sortedNames(programs),
+            (std::vector<std::string>{ std::string("\xC3"), "a", std::string("a\xE9"), "b" }));
 }
 
 TEST(ProgramListTestSuite, find_program_by_id)
