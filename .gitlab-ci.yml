@@ -193,7 +193,7 @@ trigger_job:
   image: curlimages/curl
   stage: .post
   script:
-    - curl --fail --show-error 
+    - curl --fail-with-body --show-error 
       --form "token=$CI_JOB_TOKEN"
       --form "ref=master"
       --form variables[INCOMING_BRANCH]="$CI_COMMIT_BRANCH"
