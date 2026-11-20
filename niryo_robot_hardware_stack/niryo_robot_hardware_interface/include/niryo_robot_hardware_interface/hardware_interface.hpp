@@ -21,7 +21,9 @@ along with this program.  If not, see <http:// www.gnu.org/licenses/>.
 #define HARDWARE_INTERFACE_HPP
 
 #include <ros/ros.h>
+#include <filesystem>
 #include <memory>
+#include <string>
 
 #include "common/util/i_interface_core.hpp"
 
@@ -68,6 +70,10 @@ private:
   void startSubscribers(ros::NodeHandle &nh) override;
 
   void initNodes(ros::NodeHandle &nh);
+  bool isFirmwareUpdatePending(ros::NodeHandle &nh);
+  void readBoardFirmware(const std::string &name, int id, const std::string &type, uint16_t &model_number,
+                         std::string &version);
+  bool isBoardOutdated(const std::string &name, const std::string &version, const std::filesystem::path &images_dir);
 
   int rebootMotors(int32_t &status, std::string &message);
 
@@ -119,6 +125,14 @@ private:
   std::string _rpi_image_version;
   std::string _ros_niryo_robot_version;
   std::string _hardware_version;
+
+  // Boards are not initialized while their firmware is older than the images the system software flashes
+  std::string _firmware_images_dir;
+  bool _firmware_update_pending{ false };
+  // Versions read before the boards are initialized, published while the update is pending
+  niryo_robot_msgs::SoftwareVersion _boards_firmware;
+  // Outdated boards, reported as the hardware error message while the update is pending
+  std::string _firmware_update_message;
 
   int32_t _previous_robot_status{ niryo_robot_status::RobotStatus::UNKNOWN };
 };

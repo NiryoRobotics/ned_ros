@@ -89,6 +89,7 @@ include_directories(
 
 ## Declare libs and execs
 add_library(${PROJECT_NAME}
+  src/firmware_images.cpp
   src/hardware_interface.cpp
 )
 
@@ -151,6 +152,13 @@ if(CATKIN_ENABLE_TESTING)
       test/hardware_interface_service_client_simu.test
       test/hardware_interface_service_client.cpp
   )
+  endif()
+
+  catkin_add_gtest(${PROJECT_NAME}_firmware_images_tests
+    test/firmware_images_test.cpp
+  )
+  if(TARGET ${PROJECT_NAME}_firmware_images_tests)
+    target_link_libraries(${PROJECT_NAME}_firmware_images_tests ${PROJECT_NAME})
   endif()
 
   if(TARGET ${PROJECT_NAME}_integration_tests)

@@ -101,6 +101,8 @@ public:
 
   // joints control
   int addJoint(const std::shared_ptr<common::model::JointState> &jointState);
+  int readFirmwareInfo(uint8_t id, common::model::EHardwareType hardware_type, uint16_t &model_number,
+                       std::string &version);
   int initMotor(const std::shared_ptr<common::model::AbstractMotorState> &motor_state);
 
   // Tool control

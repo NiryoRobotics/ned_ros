@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "niryo_robot_hardware_interface/hardware_interface.hpp"
+#include "niryo_robot_hardware_interface/firmware_images.hpp"
 
 #include "common/model/hardware_type_enum.hpp"
 
@@ -100,6 +101,7 @@ void HardwareInterface::initParameters(ros::NodeHandle &nh)
   nh.getParam("/niryo_robot/info/image_version", _rpi_image_version);
   nh.getParam("/niryo_robot/info/ros_version", _ros_niryo_robot_version);
   nh.getParam("hardware_version", _hardware_version);
+  nh.getParam("firmware_images_dir", _firmware_images_dir);
 
   nh.getParam("gazebo", _gazebo);
 
@@ -151,6 +153,13 @@ void HardwareInterface::initNodes(ros::NodeHandle &nh)
     _ttl_interface = std::make_shared<ttl_driver::TtlInterfaceCore>(nh_ttl);
     ros::Duration(0.25).sleep();
 
+    if (isFirmwareUpdatePending(nh))
+    {
+      _firmware_update_pending = true;
+      ROS_WARN("HardwareInterface::initNodes - Waiting for the firmware update, the boards are not initialized");
+      return;
+    }
+
     ROS_DEBUG("HardwareInterface::initNodes - Start Tools Interface Node");
     ros::NodeHandle nh_tool(nh, "tools_interface");
     _tools_interface = std::make_shared<tools_interface::ToolsInterfaceCore>(nh_tool, _ttl_interface);
@@ -193,6 +202,105 @@ void HardwareInterface::initNodes(ros::NodeHandle &nh)
   _conveyor_interface =
       std::make_shared<conveyor_interface::ConveyorInterfaceCore>(nh_conveyor, _ttl_interface, _can_interface);
   ros::Duration(0.25).sleep();
+}
+
+/**
+ * @brief HardwareInterface::isFirmwareUpdatePending reads the firmware of the TTL boards and compares the steppers and
+ * the end effector with the latest images of their directories, as the system software does before flashing them
+ * @return true if a board is older than its latest image. Never blocks if no image directory is configured
+ */
+bool HardwareInterface::isFirmwareUpdatePending(ros::NodeHandle &nh)
+{
+  const std::filesystem::path images_dir(_firmware_images_dir);
+  std::error_code error;
+  if (_firmware_images_dir.empty() || !std::filesystem::is_directory(images_dir, error))
+    return false;
+
+  bool pending = false;
+
+  _boards_firmware.rpi_image_version = _rpi_image_version;
+  _boards_firmware.ros_niryo_robot_version = _ros_niryo_robot_version;
+  _boards_firmware.robot_version = _hardware_version;
+
+  // joints first, in their configuration order, then the end effector, as published once initialized
+  for (int j = 1; nh.hasParam("joints_interface/joint_" + std::to_string(j) + "/id"); ++j)
+  {
+    const std::string prefix = "joints_interface/joint_" + std::to_string(j) + "/";
+    int id = 0;
+    std::string name, type, bus;
+    nh.getParam(prefix + "id", id);
+    nh.getParam(prefix + "name", name);
+    nh.getParam(prefix + "type", type);
+    nh.getParam(prefix + "bus", bus);
+    if ("ttl" != bus)
+      continue;
+
+    uint16_t model_number = 0;
+    std::string version;
+    readBoardFirmware(name, id, type, model_number, version);
+
+    const common::model::EHardwareType hw_type = common::model::HardwareTypeEnum(type.c_str());
+    if (common::model::EHardwareType::STEPPER == hw_type || common::model::EHardwareType::NED3PRO_STEPPER == hw_type)
+    {
+      const auto stepper_dir = images_dir / ("stepper_" + _hardware_version + "." + std::to_string(model_number));
+      pending = isBoardOutdated(name, version, stepper_dir) || pending;
+    }
+  }
+
+  if (_end_effector_enabled)
+  {
+    int id = 0;
+    std::string type;
+    nh.getParam("end_effector_interface/end_effector_id", id);
+    nh.getParam("end_effector_interface/hardware_type", type);
+
+    uint16_t model_number = 0;
+    std::string version;
+    readBoardFirmware("End Effector", id, type, model_number, version);
+    pending = isBoardOutdated("End Effector", version, images_dir / ("end_effector_" + _hardware_version)) || pending;
+  }
+
+  return pending;
+}
+
+/**
+ * @brief HardwareInterface::readBoardFirmware reads a board without registering it and keeps its version for the
+ * software version topic. The version stays empty if the board does not answer
+ */
+void HardwareInterface::readBoardFirmware(const std::string &name, int id, const std::string &type,
+                                          uint16_t &model_number, std::string &version)
+{
+  if (COMM_SUCCESS != _ttl_interface->readFirmwareInfo(static_cast<uint8_t>(id),
+                                                       common::model::HardwareTypeEnum(type.c_str()), model_number,
+                                                       version))
+  {
+    ROS_WARN("HardwareInterface::readBoardFirmware - Unable to read the firmware of %s (id %d)", name.c_str(), id);
+    model_number = 0;
+    version.clear();
+  }
+
+  _boards_firmware.motor_names.emplace_back(name);
+  _boards_firmware.stepper_firmware_versions.emplace_back(version);
+  _boards_firmware.model_numbers.emplace_back(model_number);
+}
+
+/**
+ * @brief HardwareInterface::isBoardOutdated
+ * @return true if the board version is older than the latest image of images_dir. False if either is unknown
+ */
+bool HardwareInterface::isBoardOutdated(const std::string &name, const std::string &version,
+                                        const std::filesystem::path &images_dir)
+{
+  const auto board_version = parseFirmwareVersion(version);
+  const auto latest_image = latestFirmwareImage(images_dir);
+  if (!board_version || !latest_image || !(*board_version < *latest_image))
+    return false;
+
+  ROS_WARN("HardwareInterface::isBoardOutdated - %s has firmware %s, older than the image %s in %s", name.c_str(),
+           version.c_str(), toString(*latest_image).c_str(), images_dir.c_str());
+  _firmware_update_message +=
+      "Waiting for the firmware update: " + name + " " + version + " -> " + toString(*latest_image) + "\n";
+  return true;
 }
 
 /**
@@ -252,6 +360,10 @@ void HardwareInterface::startSubscribers(ros::NodeHandle &nh)
 
 void HardwareInterface::_callbackRobotStatus(const niryo_robot_status::RobotStatus::ConstPtr &msg)
 {
+  // no joints to stop nor reboot while the boards wait for their update
+  if (_firmware_update_pending)
+    return;
+
   if (msg->robot_status == niryo_robot_status::RobotStatus::ESTOP)
   {
     // Cancel all action goals
@@ -557,6 +669,9 @@ void HardwareInterface::_publishHardwareStatus(const ros::TimerEvent &)
     error_message += ttl_bus_state.error;
   }
 
+  if (_firmware_update_pending)
+    error_message += _firmware_update_message;
+
   msg.error_message = error_message;
   msg.hardware_state = _hardware_state;
 
@@ -580,6 +695,12 @@ void HardwareInterface::_publishHardwareStatus(const ros::TimerEvent &)
  */
 void HardwareInterface::_publishSoftwareVersion(const ros::TimerEvent &)
 {
+  if (_firmware_update_pending)
+  {
+    _sw_version_publisher.publish(_boards_firmware);
+    return;
+  }
+
   std::vector<std::string> motor_names;
   std::vector<std::string> firmware_versions;
   std::vector<uint16_t> model_numbers;

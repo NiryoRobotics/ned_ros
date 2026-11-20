@@ -700,6 +700,18 @@ int TtlInterfaceCore::addJoint(const std::shared_ptr<common::model::JointState> 
 }
 
 /**
+ * @brief TtlInterfaceCore::readFirmwareInfo reads the model number and firmware version of a board without
+ * registering it
+ * @return COMM_SUCCESS if both reads succeeded
+ */
+int TtlInterfaceCore::readFirmwareInfo(uint8_t id, common::model::EHardwareType hardware_type, uint16_t &model_number,
+                                       std::string &version)
+{
+  lock_guard<mutex> lck(_control_loop_mutex);
+  return _ttl_manager->readFirmwareInfo(id, hardware_type, model_number, version);
+}
+
+/**
  * @brief TtlInterfaceCore::setTool
  * @param toolState
  * @return

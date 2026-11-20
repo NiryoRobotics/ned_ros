@@ -1,2 +1,6 @@
 publish_hw_status_frequency:             2.0
 publish_software_version_frequency:      2.0
+
+# Boards older than the latest image of this directory are not initialized until the system software flashes them.
+# Empty or missing directory: no check.
+firmware_images_dir: "/home/niryo/niryo_robot_saved_files/niryo_robot_versions/firmware/images"

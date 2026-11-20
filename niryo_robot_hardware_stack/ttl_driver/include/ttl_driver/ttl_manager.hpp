@@ -157,6 +157,8 @@ public:
 
   // getters
   int getAllIdsOnBus(std::vector<uint8_t> &id_list);
+  int readFirmwareInfo(uint8_t id, common::model::EHardwareType hardware_type, uint16_t &model_number,
+                       std::string &version);
 
   uint32_t getPosition(const common::model::JointState &motor_state);
   int getLedState() const;

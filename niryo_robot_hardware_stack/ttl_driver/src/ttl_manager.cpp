@@ -567,6 +567,28 @@ bool TtlManager::ping(uint8_t id)
 }
 
 /**
+ * @brief TtlManager::readFirmwareInfo reads the model number and firmware version of a board without registering it,
+ * so the control loop never reads nor writes it
+ * @return COMM_SUCCESS if both reads succeeded
+ */
+int TtlManager::readFirmwareInfo(uint8_t id, EHardwareType hardware_type, uint16_t &model_number, std::string &version)
+{
+  if (_simulation_mode)
+    return COMM_NOT_AVAILABLE;
+
+  addHardwareDriver(hardware_type);
+  auto driver_it = _driver_map.find(hardware_type);
+  if (driver_it == _driver_map.end() || !driver_it->second)
+    return COMM_NOT_AVAILABLE;
+
+  int res = driver_it->second->getModelNumber(id, model_number);
+  if (COMM_SUCCESS == res)
+    res = driver_it->second->readFirmwareVersion(id, version);
+
+  return res;
+}
+
+/**
  * @brief TtlManager::rebootHardware
  * @param hw_id
  * @return
