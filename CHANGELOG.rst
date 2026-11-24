@@ -23,6 +23,7 @@ ___________
 * Dynamic frames: editing the orientation of a frame no longer changes it after a restart, and ``get_dynamic_frame`` returns the orientation sent
 * Fixed a race in the tool scan that could log "Fail to write single command" for the tool and put the robot in Motor Error (red led ring) when a vacuum pump or gripper was scanned twice or right after a tool command
 * Fixed the demo program failing at the spiral when a gripper is mounted: the TCP is now disabled outside the pick and place and restored when the program ends
+* Fixed the demo program stopping on a Ned3pro: its joint targets now come from the URDF limits of the robot and its waypoints stay inside the Ned2 and Ned3pro limits
 * Gripper commands now fail with an explicit message when the gripper is still moving after the timeout or when its motor is in error (overheating, overload), instead of reporting a success. The tools state list has a new ``hardware_error`` state (0x05)
 * Gripper torque percentages above 100 are refused with an explicit message. The Modbus default hold torque percentages (20% to open, 50% to close) are now 100%, like the ROS wrapper
 * Grippers keep pushing on the object while they hold it: the hold command targets the requested position again instead of the position where the gripper stopped, so the hold torque is really applied
