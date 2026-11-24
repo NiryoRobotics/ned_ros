@@ -174,7 +174,7 @@ class DynamicFrameManager(FileManager):
         # we set everything to 0 as we are not able to calculate the points from the transform
         dynamic_frame.points = [[0] * 3] * 3
         dynamic_frame.static_transform_stamped = [[position.x, position.y, position.z],
-                                                  [quaternion.x, quaternion.y, quaternion.z, quaternion.z]]
+                                                  list(normalized_quaterion)]
         self._write(name, dynamic_frame)
 
     def remove(self, name, belong_to_workspace=False):
