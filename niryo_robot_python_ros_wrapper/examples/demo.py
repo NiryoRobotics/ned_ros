@@ -33,39 +33,20 @@ def run_demo(robot: NiryoRosWrapper):
 
     default_joint_pose = [0, 0, 0, 0, 0, 0]
 
-    if robot.get_hardware_version() == 'ned2':
-        j_limit_1m = -2.86
-        j_limit_1M = 2.86
-        j_limit_2m = -1.57
-        j_limit_2M = 0.54
-        j_limit_3m = -1.29
-        j_limit_3M = 1.50
-        j_limit_4m = -2.02
-        j_limit_4M = 2.02
-        j_limit_5m = -1.83
-        j_limit_5M = 1.83
-        j_limit_6m = -2.51
-        j_limit_6M = 2.51
-    elif robot.get_hardware_version() == 'ned3pro':
-        j_limit_1m = -2.96
-        j_limit_1M = 2.95
-        j_limit_2m = -1.75
-        j_limit_2M = 0.44
-        j_limit_3m = -1.22
-        j_limit_3M = 1.57
-        j_limit_4m = -2.09
-        j_limit_4M = 2.09
-        j_limit_5m = -1.92
-        j_limit_5M = 1.92
-        j_limit_6m = -3.14
-        j_limit_6M = 3.14
-    else:
+    if robot.get_hardware_version() not in ('ned2', 'ned3pro'):
         raise ValueError(f"Unsupported hardware version: {robot.get_hardware_version()}")
 
-    first_target = [j_limit_1m, 0, 0, j_limit_4m, j_limit_5m, j_limit_6m]
-    second_target = [0, j_limit_2M, j_limit_3m, 0, 0, 0]
-    third_target = [j_limit_1M, 0, 0, j_limit_4M, j_limit_5M, j_limit_6M]
-    last_target = [0, 0, j_limit_3M, 0, j_limit_5m, 0]
+    # Joint limits of the URDF loaded on the robot
+    found, axis_limits = robot.get_axis_limits()
+    if not found:
+        raise RuntimeError(f"Joint limits not available: {axis_limits}")
+    joint_min = [axis_limits['joint_limits'][f'joint_{i}']['min'] for i in range(1, 7)]
+    joint_max = [axis_limits['joint_limits'][f'joint_{i}']['max'] for i in range(1, 7)]
+
+    first_target = [joint_min[0], 0, 0, joint_min[3], joint_min[4], joint_min[5]]
+    second_target = [0, joint_max[1], joint_min[2], 0, 0, 0]
+    third_target = [joint_max[0], 0, 0, joint_max[3], joint_max[4], joint_max[5]]
+    last_target = [0, 0, joint_max[2], 0, joint_min[4], 0]
 
     poses = [
         (default_joint_pose, 1, 3),
@@ -86,7 +67,7 @@ def run_demo(robot: NiryoRosWrapper):
         [0.16, 0.00, -0.75, -0.56, 0.60, -2.26],
         [2.25, -0.25, -0.90, 1.54, -1.70, 1.70],
         [1.40, 0.35, -0.34, -1.24, -1.23, -0.10],
-        [0.00, 0.60, 0.46, -1.55, -0.15, 2.50],
+        [0.00, 0.40, 0.46, -1.55, -0.15, 2.50],
         [-1.0, 0.00, -1.00, -1.70, -1.35, -0.14],
     ]
 
