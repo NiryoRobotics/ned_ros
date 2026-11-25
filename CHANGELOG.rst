@@ -20,6 +20,7 @@ ___________
 
 * Address modbus conveyor registers by logical number
 * Apply conveyor assembly direction on every registration path
+* Boards whose firmware is older than the images of the robot are no longer initialized: on a Ned2 and a Ned3pro, the stack asks the system software to flash them during the same boot, so a Ned3pro end effector in 1.0.0 is no longer left in error by registers its firmware does not support
 * Dynamic frames: editing the orientation of a frame no longer changes it after a restart, and ``get_dynamic_frame`` returns the orientation sent
 * Fixed a race in the tool scan that could log "Fail to write single command" for the tool and put the robot in Motor Error (red led ring) when a vacuum pump or gripper was scanned twice or right after a tool command
 * Fixed the demo program failing at the spiral when a gripper is mounted: the TCP is now disabled outside the pick and place and restored when the program ends
