@@ -27,6 +27,7 @@ along with this program.  If not, see <http:// www.gnu.org/licenses/>.
 #include "niryo_robot_hardware_interface/firmware_images.hpp"
 
 using niryo_robot_hardware_interface::FirmwareVersion;
+using niryo_robot_hardware_interface::isFirmwareGateEnabled;
 using niryo_robot_hardware_interface::latestFirmwareImage;
 using niryo_robot_hardware_interface::parseFirmwareVersion;
 
@@ -97,6 +98,18 @@ TEST_F(FirmwareImagesTest, emptyDirectoryHasNoImage)
 TEST_F(FirmwareImagesTest, missingDirectoryHasNoImage)
 {
   EXPECT_FALSE(latestFirmwareImage(_dir / "missing"));
+}
+
+TEST(IsFirmwareGateEnabled, disabledOnNiryoOneAndNed)
+{
+  EXPECT_FALSE(isFirmwareGateEnabled("one"));
+  EXPECT_FALSE(isFirmwareGateEnabled("ned"));
+}
+
+TEST(IsFirmwareGateEnabled, enabledOnNed2AndNed3pro)
+{
+  EXPECT_TRUE(isFirmwareGateEnabled("ned2"));
+  EXPECT_TRUE(isFirmwareGateEnabled("ned3pro"));
 }
 
 int main(int argc, char **argv)

@@ -207,13 +207,15 @@ void HardwareInterface::initNodes(ros::NodeHandle &nh)
 /**
  * @brief HardwareInterface::isFirmwareUpdatePending reads the firmware of the TTL boards and compares the steppers and
  * the end effector with the latest images of their directories, as the system software does before flashing them
- * @return true if a board is older than its latest image. Never blocks if no image directory is configured
+ * @return true if a board is older than its latest image. Never blocks if no image directory is configured, nor on
+ * the robots excluded by isFirmwareGateEnabled
  */
 bool HardwareInterface::isFirmwareUpdatePending(ros::NodeHandle &nh)
 {
   const std::filesystem::path images_dir(_firmware_images_dir);
   std::error_code error;
-  if (_firmware_images_dir.empty() || !std::filesystem::is_directory(images_dir, error))
+  if (!isFirmwareGateEnabled(_hardware_version) || _firmware_images_dir.empty() ||
+      !std::filesystem::is_directory(images_dir, error))
     return false;
 
   bool pending = false;

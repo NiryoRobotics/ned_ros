@@ -43,5 +43,11 @@ std::optional<FirmwareVersion> latestFirmwareImage(const std::filesystem::path &
 
 std::string toString(const FirmwareVersion &version);
 
+/**
+ * @brief The firmware gate applies to the robots whose boards the system software flashes
+ * @return false for the Niryo One and the Ned ("one", "ned")
+ */
+bool isFirmwareGateEnabled(const std::string &hardware_version);
+
 }  // namespace niryo_robot_hardware_interface
 #endif

@@ -29,3 +29,4 @@ class SystemApiEndpoint(Enum):
     GET_FILE_PATHS = '/getFilePaths'
     ADD_FILE_PATH = '/addFilePath'
     RM_FILE_PATH = '/rmFilePath'
+    FIRMWARE_UPDATE = '/firmware/update'

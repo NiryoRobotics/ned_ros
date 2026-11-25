@@ -19,8 +19,9 @@ along with this program.  If not, see <http:// www.gnu.org/licenses/>.
 
 #include "niryo_robot_hardware_interface/firmware_images.hpp"
 
-#include <regex>
-#include <system_error>
+#include <regex>  // NOLINT [build/c++11]
+#include <string>
+#include <system_error>  // NOLINT [build/c++11]
 
 namespace niryo_robot_hardware_interface
 {
@@ -72,6 +73,11 @@ std::optional<FirmwareVersion> latestFirmwareImage(const std::filesystem::path &
 std::string toString(const FirmwareVersion &version)
 {
   return std::to_string(version[0]) + "." + std::to_string(version[1]) + "." + std::to_string(version[2]);
+}
+
+bool isFirmwareGateEnabled(const std::string &hardware_version)
+{
+  return "one" != hardware_version && "ned" != hardware_version;
 }
 
 }  // namespace niryo_robot_hardware_interface

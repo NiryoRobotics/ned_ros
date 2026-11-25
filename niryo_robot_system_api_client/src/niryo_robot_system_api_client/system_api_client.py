@@ -111,6 +111,10 @@ def set_version(name, version) -> SystemApiResponse:
     return __request('POST', SystemApiEndpoint.SET_VERSION, body_params={'name': name, 'version': version})
 
 
+def firmware_update() -> SystemApiResponse:
+    return __request('POST', SystemApiEndpoint.FIRMWARE_UPDATE)
+
+
 def get_programs() -> SystemApiResponse:
     return __request('GET', SystemApiEndpoint.GET_PROGRAMS)
 

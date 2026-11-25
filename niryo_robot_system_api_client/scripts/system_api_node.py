@@ -18,6 +18,11 @@ from niryo_robot_system_api_client.srv import (SetSettings,
                                                GetSettingsRequest,
                                                GetSettingsResponse)
 
+RETRY_PERIOD = 1.0  # s
+NO_CONNECTION = -1  # status code of system_api_client when the API does not answer
+NOT_FOUND = 404
+CONFLICT = 409
+
 
 def _get_setting_callback(req: GetSettingsRequest) -> GetSettingsResponse:
     resp = system_api_client.get_setting(req.name)
@@ -30,6 +35,20 @@ def _set_setting_callback(req: SetSettingsRequest) -> SetSettingsResponse:
     resp = system_api_client.set_setting(req.name, req.value)
     status = CommandStatus.SUCCESS if resp.success else CommandStatus.SYSTEM_API_CLIENT_REQUEST_FAILED
     return SetSettingsResponse(status=status, message=resp.detail)
+
+
+def _request_until(request, retry_if):
+    """
+    Sends the request again every RETRY_PERIOD seconds while retry_if(response) is true
+    :return: the last response, or None if ROS shuts down first
+    """
+    while not rospy.is_shutdown():
+        resp = request()
+        if not retry_if(resp):
+            return resp
+        rospy.logwarn(f"System API Node - Request failed ({resp.status_code}: {resp.detail}), sent again")
+        rospy.sleep(RETRY_PERIOD)
+    return None
 
 
 def _declare_aliases():
@@ -63,14 +82,29 @@ class SystemApiNode:
         rospy.logdebug("System API Node - Node Started")
 
     def __sw_callback(self, msg):
+        self.__sw_version_subscriber.unregister()
+
         motors_names = ['motor_1', 'motor_2', 'motor_3', 'motor_4', 'motor_5', 'motor_6', 'end_effector']
         for (motor_name, motor_version, model_number) in zip(motors_names,
                                                              msg.stepper_firmware_versions,
                                                              msg.model_numbers):
-            system_api_client.set_version(motor_name, motor_version)
-            system_api_client.set_version(motor_name + "_mn", str(model_number))
+            for (name, version) in ((motor_name, motor_version), (motor_name + "_mn", str(model_number))):
+                if _request_until(lambda: system_api_client.set_version(name, version),
+                                  lambda resp: not resp.success) is None:
+                    return
 
-        self.__sw_version_subscriber.unregister()
+        # the API flashes the out-of-date boards found in the database and restarts ROS if needed
+        resp = _request_until(system_api_client.firmware_update,
+                              lambda resp: resp.status_code in (CONFLICT, NO_CONNECTION))
+        if resp is None:
+            return
+        if resp.status_code == NOT_FOUND:
+            rospy.logwarn("System API Node - The system API has no firmware update endpoint, "
+                          "the boards are updated at the next boot")
+        elif not resp.success:
+            rospy.logerr(f"System API Node - Firmware update failed: {resp.detail}")
+        else:
+            rospy.loginfo(f"System API Node - Firmware update: {resp.detail}")
 
 
 if __name__ == "__main__":
