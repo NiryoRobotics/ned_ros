@@ -27,7 +27,11 @@ namespace niryo_robot_hardware_interface
 {
 namespace
 {
-// Same naming as the images flashed by the system software
+// A firmware image is recognized only if its file name is <model>-<board>-stm_<X>.<Y>.<Z>.img,
+// for example "ned3pro-ef-stm_1.0.1.img":
+//   <model>: ned3, ned3pro, ned or lcdbox
+//   <board>: stepper or ef (end effector)
+// Files with any other name are ignored. The system software uses the same naming.
 const std::regex
     IMAGE_NAME_REGEX(R"(^(ned3(pro)?|ned|lcdbox)-(stepper|ef)-stm_v?([0-9]{1,2})\.([0-9]{1,2})\.([0-9]{1,2}))");
 const std::regex BOARD_VERSION_REGEX(R"(^v?([0-9]+)\.([0-9]+)\.([0-9]+)$)");
