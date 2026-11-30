@@ -1,0 +1,2641 @@
+# ROS interfaces of the robot, served by the system API at GET /api/v2/ros-interfaces.
+#
+# <section>:              services | topics | actions | params
+#   <MODULE>:             functional group (ARM, JOINTS, TOOLS, ...)
+#     <KEY>:              stable name used by clients; never renamed once published
+#       namespace:        absolute ROS name
+#       type:             message, service or action type (<package>/<Name>Action); not on params
+#       only:             optional, where the interface exists; without it, it exists on every robot.
+#                         A condition ({hardware_version: [ned2, ned3pro], simulation: true|false}) or a list of
+#                         conditions (any of them). A condition matches when all its fields match.
+#       deprecated:       optional, MODULE.KEY that replaces this entry
+#
+# New entries: MODULE from the functional group, KEY from the ROS name without the module's namespace, in UPPER_SNAKE_CASE.
+# The API returns only the entries that exist on the robot that answers.
+
+services:
+  ARM:
+    ACTIVATE:
+      namespace: /niryo_robot/learning_mode/activate
+      type: niryo_robot_msgs/SetBool
+    COMPUTE_WAYPOINTED_TRAJECTORY:
+      namespace: /niryo_robot_arm_commander/compute_waypointed_trajectory
+      type: niryo_robot_arm_commander/ComputeTrajectory
+    ENABLE:
+      namespace: /niryo_robot/jog_interface/enable
+      type: niryo_robot_msgs/SetBool
+    FORWARD:
+      namespace: /niryo_robot/kinematics/forward
+      type: niryo_robot_arm_commander/GetFK
+    GET_JOINTS_LIMIT:
+      namespace: /niryo_robot_arm_commander/get_joints_limit
+      type: niryo_robot_arm_commander/GetJointLimits
+    GET_TRAJECTORY:
+      namespace: /niryo_robot_arm_commander/get_trajectory
+      type: niryo_robot_arm_commander/GetTrajectory
+    GET_TRAJECTORY_LIST:
+      namespace: /niryo_robot_arm_commander/get_trajectory_list
+      type: niryo_robot_msgs/GetNameDescriptionList
+    INVERSE:
+      namespace: /niryo_robot/kinematics/inverse
+      type: niryo_robot_arm_commander/GetIK
+    IS_ACTIVE:
+      namespace: /niryo_robot_arm_commander/is_active
+      type: niryo_robot_msgs/GetBool
+    JOG_SHIFT_COMMANDER:
+      namespace: /niryo_robot/jog_interface/jog_shift_commander
+      type: niryo_robot_arm_commander/JogShift
+    MANAGE_TRAJECTORY:
+      namespace: /niryo_robot_arm_commander/manage_trajectory
+      type: niryo_robot_arm_commander/ManageTrajectory
+    SET_ACCELERATION_FACTOR:
+      namespace: /niryo_robot_arm_commander/set_acceleration_factor
+      type: niryo_robot_msgs/SetInt
+    SET_MAX_VELOCITY_SCALING_FACTOR:
+      namespace: /niryo_robot_arm_commander/set_max_velocity_scaling_factor
+      type: niryo_robot_msgs/SetInt
+    STOP_COMMAND:
+      namespace: /niryo_robot_arm_commander/stop_command
+      type: niryo_robot_msgs/Trigger
+    TF2_FRAMES:
+      namespace: /niryo_robot_arm_commander/tf2_frames
+      type: tf2_msgs/FrameGraph
+  JOINTS:
+    CALIBRATE_MOTORS:
+      namespace: /niryo_robot/joints_interface/calibrate_motors
+      type: niryo_robot_msgs/SetInt
+    FACTORY_CALIBRATE_MOTORS:
+      namespace: /niryo_robot/joints_interface/factory_calibrate_motors
+      type: joints_interface/FactoryCalibration
+    GET_HOME_POSITION:
+      namespace: /niryo_robot_joints_interface/get_home_position
+      type: niryo_robot_msgs/GetFloatList
+    REQUEST_NEW_CALIBRATION:
+      namespace: /niryo_robot/joints_interface/request_new_calibration
+      type: niryo_robot_msgs/Trigger
+    RESET_HOME_POSITION:
+      namespace: /niryo_robot_joints_interface/reset_home_position
+      type: niryo_robot_msgs/Trigger
+    SET_HOME_POSITION:
+      namespace: /niryo_robot_joints_interface/set_home_position
+      type: niryo_robot_msgs/SetFloatList
+    STEPPERS_RESET_CONTROLLER:
+      namespace: /niryo_robot/joints_interface/steppers_reset_controller
+      type: niryo_robot_msgs/Trigger
+  HARDWARE:
+    LAUNCH_MOTORS_REPORT:
+      namespace: /niryo_robot_hardware_interface/launch_motors_report
+      type: niryo_robot_msgs/Trigger
+    LIST_CONTROLLERS:
+      namespace: /controller_manager/list_controllers
+      type: controller_manager_msgs/ListControllers
+    LIST_CONTROLLER_TYPES:
+      namespace: /controller_manager/list_controller_types
+      type: controller_manager_msgs/ListControllerTypes
+    LOAD_CONTROLLER:
+      namespace: /controller_manager/load_controller
+      type: controller_manager_msgs/LoadController
+    QUERY_STATE:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/query_state
+      type: control_msgs/QueryTrajectoryState
+    READ_CUSTOM_VALUE:
+      namespace: /niryo_robot/ttl_driver/read_custom_value
+      type: ttl_driver/ReadCustomValue
+    READ_PID_VALUE:
+      namespace: /niryo_robot/ttl_driver/read_pid_value
+      type: ttl_driver/ReadPIDValue
+    READ_VELOCITY_PROFILE:
+      namespace: /niryo_robot/ttl_driver/read_velocity_profile
+      type: ttl_driver/ReadVelocityProfile
+    REBOOT_MOTORS:
+      namespace: /niryo_robot_hardware_interface/reboot_motors
+      type: niryo_robot_msgs/Trigger
+    RELOAD_CONTROLLER_LIBRARIES:
+      namespace: /controller_manager/reload_controller_libraries
+      type: controller_manager_msgs/ReloadControllerLibraries
+    SEND_CUSTOM_VALUE:
+      namespace: /niryo_robot/ttl_driver/send_custom_value
+      type: ttl_driver/WriteCustomValue
+    SET_DXL_LEDS:
+      namespace: /niryo_robot/ttl_driver/set_dxl_leds
+      type: niryo_robot_msgs/SetInt
+    STOP_MOTORS_REPORT:
+      namespace: /niryo_robot_hardware_interface/stop_motors_report
+      type: niryo_robot_msgs/Trigger
+    SWITCH_CONTROLLER:
+      namespace: /controller_manager/switch_controller
+      type: controller_manager_msgs/SwitchController
+    UNLOAD_CONTROLLER:
+      namespace: /controller_manager/unload_controller
+      type: controller_manager_msgs/UnloadController
+    WRITE_PID_VALUE:
+      namespace: /niryo_robot/ttl_driver/write_pid_value
+      type: ttl_driver/WritePIDValue
+    WRITE_VELOCITY_PROFILE:
+      namespace: /niryo_robot/ttl_driver/write_velocity_profile
+      type: ttl_driver/WriteVelocityProfile
+  END_EFFECTOR:
+    SET_EE_DI_STATE:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state
+      type: niryo_robot_msgs/SetBool
+    SET_EE_IO_STATE:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/set_ee_io_state
+      type: end_effector_interface/SetEEDigitalOut
+  TOOLS:
+    CHANGE:
+      namespace: /niryo_robot/tools/change
+      type: niryo_robot_msgs/SetInt
+      only: {simulation: true}
+    CLOSE_GRIPPER:
+      namespace: /niryo_robot/tools/close_gripper
+      type: tools_interface/ToolCommand
+    CONTROL_GRIPPER:
+      namespace: /niryo_robot/tools/control_gripper
+      type: tools_interface/ToolCommand
+    ENABLE_TCP:
+      namespace: /niryo_robot_tools_commander/enable_tcp
+      type: niryo_robot_msgs/SetBool
+    EQUIP_ELECTROMAGNET:
+      namespace: /niryo_robot_tools_commander/equip_electromagnet
+      type: niryo_robot_msgs/SetInt
+    OPEN_GRIPPER:
+      namespace: /niryo_robot/tools/open_gripper
+      type: tools_interface/ToolCommand
+    PING_AND_SET_DXL_TOOL:
+      namespace: /niryo_robot/tools/ping_and_set_dxl_tool
+      type: tools_interface/PingDxlTool
+    PULL_AIR_VACUUM_PUMP:
+      namespace: /niryo_robot/tools/pull_air_vacuum_pump
+      type: tools_interface/ToolCommand
+    PUSH_AIR_VACUUM_PUMP:
+      namespace: /niryo_robot/tools/push_air_vacuum_pump
+      type: tools_interface/ToolCommand
+    REBOOT:
+      namespace: /niryo_robot/tools/reboot
+      type: niryo_robot_msgs/Trigger
+    RESET_TCP:
+      namespace: /niryo_robot_tools_commander/reset_tcp
+      type: niryo_robot_msgs/Trigger
+    SET_TCP:
+      namespace: /niryo_robot_tools_commander/set_tcp
+      type: niryo_robot_tools_commander/SetTCP
+    TF2_FRAMES:
+      namespace: /niryo_robot_tools_commander/tf2_frames
+      type: tf2_msgs/FrameGraph
+    UPDATE_TOOL:
+      namespace: /niryo_robot_tools_commander/update_tool
+      type: niryo_robot_msgs/Trigger
+  CONVEYOR:
+    CONTROL_CONVEYOR:
+      namespace: /niryo_robot/conveyor/control_conveyor
+      type: conveyor_interface/ControlConveyor
+    GET_HARDWARE_ID:
+      namespace: /niryo_robot/conveyor/get_hardware_id
+      type: conveyor_interface/GetHardwareId
+    PING_AND_SET_CONVEYOR:
+      namespace: /niryo_robot/conveyor/ping_and_set_conveyor
+      type: conveyor_interface/SetConveyor
+  IO:
+    CHANGE_BUTTON_MODE:
+      namespace: /niryo_robot/rpi/change_button_mode
+      type: niryo_robot_msgs/SetInt
+      only: {simulation: false}
+    GET_ANALOG_IO:
+      namespace: /niryo_robot_rpi/get_analog_io
+      type: niryo_robot_rpi/GetAnalogIO
+    GET_DIGITAL_IO:
+      namespace: /niryo_robot_rpi/get_digital_io
+      type: niryo_robot_rpi/GetDigitalIO
+    PURGE_ROS_LOGS:
+      namespace: /niryo_robot_rpi/purge_ros_logs
+      type: niryo_robot_msgs/SetInt
+      only: {simulation: false}
+    SCAN_I2C_BUS:
+      namespace: /niryo_robot_rpi/scan_i2c_bus
+      type: niryo_robot_rpi/ScanI2CBus
+      only: {simulation: false}
+    SET_ANALOG_IO:
+      namespace: /niryo_robot_rpi/set_analog_io
+      type: niryo_robot_rpi/SetAnalogIO
+    SET_DIGITAL_IO:
+      namespace: /niryo_robot_rpi/set_digital_io
+      type: niryo_robot_rpi/SetDigitalIO
+    SET_DIGITAL_IO_MODE:
+      namespace: /niryo_robot_rpi/set_digital_io_mode
+      type: niryo_robot_rpi/SetIOMode
+    SET_PURGE_ROS_LOG_ON_STARTUP:
+      namespace: /niryo_robot_rpi/set_purge_ros_log_on_startup
+      type: niryo_robot_msgs/SetInt
+      only: {simulation: false}
+    SHUTDOWN_RPI:
+      namespace: /niryo_robot_rpi/shutdown_rpi
+      type: niryo_robot_msgs/AdvertiseShutdown
+  VISION:
+    DEBUG_ACTIVATE:
+      namespace: /niryo_robot_vision/debug/activate
+      type: niryo_robot_vision/ActivateDebugTopics
+    DEBUG_COLORS:
+      namespace: /niryo_robot_vision/debug_colors
+      type: niryo_robot_vision/DebugColorDetection
+    DEBUG_MARKERS:
+      namespace: /niryo_robot_vision/debug_markers
+      type: niryo_robot_vision/DebugMarkers
+    OBJ_DETECTION_REL:
+      namespace: /niryo_robot_vision/obj_detection_rel
+      type: niryo_robot_vision/ObjDetection
+    SET_BRIGHTNESS:
+      namespace: /niryo_robot_vision/set_brightness
+      type: niryo_robot_vision/SetImageParameter
+    SET_CONTRAST:
+      namespace: /niryo_robot_vision/set_contrast
+      type: niryo_robot_vision/SetImageParameter
+    SET_SATURATION:
+      namespace: /niryo_robot_vision/set_saturation
+      type: niryo_robot_vision/SetImageParameter
+    SET_SOURCE:
+      namespace: /niryo_robot_vision/set_source
+      type: niryo_robot_msgs/SetString
+    START_STOP_VIDEO_STREAMING:
+      namespace: /niryo_robot_vision/start_stop_video_streaming
+      type: niryo_robot_msgs/SetBool
+  POSES:
+    GET_DYNAMIC_FRAME:
+      namespace: /niryo_robot_poses_handlers/get_dynamic_frame
+      type: niryo_robot_poses_handlers/GetDynamicFrame
+    GET_DYNAMIC_FRAME_LIST:
+      namespace: /niryo_robot_poses_handlers/get_dynamic_frame_list
+      type: niryo_robot_msgs/GetNameDescriptionList
+    GET_POSE:
+      namespace: /niryo_robot_poses_handlers/get_pose
+      type: niryo_robot_poses_handlers/GetPose
+    GET_POSE_LIST:
+      namespace: /niryo_robot_poses_handlers/get_pose_list
+      type: niryo_robot_msgs/GetNameDescriptionList
+    GET_TARGET_POSE:
+      namespace: /niryo_robot_poses_handlers/get_target_pose
+      type: niryo_robot_poses_handlers/GetTargetPose
+    GET_TRANSFORM_POSE:
+      namespace: /niryo_robot_poses_handlers/get_transform_pose
+      type: niryo_robot_poses_handlers/GetTransformPose
+    GET_WORKSPACE_LIST:
+      namespace: /niryo_robot_poses_handlers/get_workspace_list
+      type: niryo_robot_msgs/GetNameDescriptionList
+    GET_WORKSPACE_MATRIX_POSES:
+      namespace: /niryo_robot_poses_handlers/get_workspace_matrix_poses
+      type: niryo_robot_poses_handlers/GetWorkspaceMatrixPoses
+    GET_WORKSPACE_POINTS:
+      namespace: /niryo_robot_poses_handlers/get_workspace_points
+      type: niryo_robot_poses_handlers/GetWorkspacePoints
+    GET_WORKSPACE_POSES:
+      namespace: /niryo_robot_poses_handlers/get_workspace_poses
+      type: niryo_robot_poses_handlers/GetWorkspaceRobotPoses
+    GET_WORKSPACE_RATIO:
+      namespace: /niryo_robot_poses_handlers/get_workspace_ratio
+      type: niryo_robot_poses_handlers/GetWorkspaceRatio
+    MANAGE_DYNAMIC_FRAME:
+      namespace: /niryo_robot_poses_handlers/manage_dynamic_frame
+      type: niryo_robot_poses_handlers/ManageDynamicFrame
+    MANAGE_POSE:
+      namespace: /niryo_robot_poses_handlers/manage_pose
+      type: niryo_robot_poses_handlers/ManagePose
+    MANAGE_WORKSPACE:
+      namespace: /niryo_robot_poses_handlers/manage_workspace
+      type: niryo_robot_poses_handlers/ManageWorkspace
+    SET_RELATIVE_TRANSFORM_FRAME:
+      namespace: /niryo_robot_poses_handlers/set_relative_transform_frame
+      type: niryo_robot_msgs/SetString
+    TF2_FRAMES:
+      namespace: /niryo_robot_poses_handlers/tf2_frames
+      type: tf2_msgs/FrameGraph
+  PROGRAMS:
+    CREATE_PROGRAM:
+      namespace: /niryo_robot_programs_manager_v2/create_program
+      type: niryo_robot_programs_manager_v2/CreateProgram
+    DELETE_PROGRAM:
+      namespace: /niryo_robot_programs_manager_v2/delete_program
+      type: niryo_robot_programs_manager_v2/DeleteProgram
+    EXECUTE_PROGRAM:
+      namespace: /niryo_robot_programs_manager/execute_program
+      type: niryo_robot_programs_manager/ExecuteProgram
+    MANAGE_PROGRAM:
+      namespace: /niryo_robot_programs_manager/manage_program
+      type: niryo_robot_programs_manager/ManageProgram
+    PROGRAMS_MANAGER_EXECUTE_PROGRAM_AUTORUN:
+      namespace: /niryo_robot_programs_manager/execute_program_autorun
+      type: niryo_robot_msgs/Trigger
+    PROGRAMS_MANAGER_GET_PROGRAM:
+      namespace: /niryo_robot_programs_manager/get_program
+      type: niryo_robot_programs_manager/GetProgram
+    PROGRAMS_MANAGER_GET_PROGRAM_AUTORUN_INFOS:
+      namespace: /niryo_robot_programs_manager/get_program_autorun_infos
+      type: niryo_robot_programs_manager/GetProgramAutorunInfos
+    PROGRAMS_MANAGER_GET_PROGRAM_LIST:
+      namespace: /niryo_robot_programs_manager/get_program_list
+      type: niryo_robot_programs_manager/GetProgramList
+    PROGRAMS_MANAGER_SET_PROGRAM_AUTORUN:
+      namespace: /niryo_robot_programs_manager/set_program_autorun
+      type: niryo_robot_programs_manager/SetProgramAutorun
+    PROGRAMS_MANAGER_V2_EXECUTE_PROGRAM_AUTORUN:
+      namespace: /niryo_robot_programs_manager_v2/execute_program_autorun
+      type: niryo_robot_msgs/Trigger
+    PROGRAMS_MANAGER_V2_GET_PROGRAM:
+      namespace: /niryo_robot_programs_manager_v2/get_program
+      type: niryo_robot_programs_manager_v2/GetProgram
+    PROGRAMS_MANAGER_V2_GET_PROGRAM_AUTORUN_INFOS:
+      namespace: /niryo_robot_programs_manager_v2/get_program_autorun_infos
+      type: niryo_robot_programs_manager_v2/GetProgramAutorunInfos
+    PROGRAMS_MANAGER_V2_GET_PROGRAM_LIST:
+      namespace: /niryo_robot_programs_manager_v2/get_program_list
+      type: niryo_robot_programs_manager_v2/GetProgramList
+    PROGRAMS_MANAGER_V2_SET_PROGRAM_AUTORUN:
+      namespace: /niryo_robot_programs_manager_v2/set_program_autorun
+      type: niryo_robot_programs_manager_v2/SetProgramAutorun
+    STOP_EXECUTION:
+      namespace: /niryo_robot_programs_manager_v2/stop_execution
+      type: niryo_robot_msgs/Trigger
+    STOP_PROGRAM:
+      namespace: /niryo_robot_programs_manager/stop_program
+      type: niryo_robot_msgs/Trigger
+    UPDATE_PROGRAM:
+      namespace: /niryo_robot_programs_manager_v2/update_program
+      type: niryo_robot_programs_manager_v2/UpdateProgram
+  SOUND:
+    MANAGE:
+      namespace: /niryo_robot_sound/manage
+      type: niryo_robot_sound/ManageSound
+    OVERLAY:
+      namespace: /niryo_robot_sound/overlay
+      type: niryo_robot_sound/PlaySound
+    PLAY:
+      namespace: /niryo_robot_sound/play
+      type: niryo_robot_sound/PlaySound
+    SET_VOLUME:
+      namespace: /niryo_robot_sound/set_volume
+      type: niryo_robot_msgs/SetInt
+    STOP:
+      namespace: /niryo_robot_sound/stop
+      type: niryo_robot_msgs/Trigger
+    TEXT_TO_SPEECH:
+      namespace: /niryo_robot_sound/text_to_speech
+      type: niryo_robot_sound/TextToSpeech
+  LED_RING:
+    GET_LED_COLORS:
+      namespace: /niryo_robot_led_ring/get_led_colors
+      type: niryo_robot_led_ring/GetLedColors
+    SET_LED_COLOR:
+      namespace: /niryo_robot_led_ring/set_led_color
+      type: niryo_robot_led_ring/SetLedColor
+    SET_USER_ANIMATION:
+      namespace: /niryo_robot_led_ring/set_user_animation
+      type: niryo_robot_led_ring/LedUser
+  STATUS:
+    ADVERTISE_SHUTDOWN:
+      namespace: /niryo_robot_status/advertise_shutdown
+      type: niryo_robot_msgs/AdvertiseShutdown
+    AVAILABLE_METRICS:
+      namespace: /niryo_robot_metrics/available_metrics
+      type: niryo_robot_msgs/GetStringList
+    CHECK_CONNECTION:
+      namespace: /niryo_robot_reports/check_connection
+      type: niryo_robot_reports/CheckConnection
+    GET_METRIC:
+      namespace: /niryo_robot_metrics/get_metric
+      type: niryo_robot_metrics/GetMetric
+    PING:
+      namespace: /ping
+      type: niryo_robot_msgs/Trigger
+    PING_ROS_WRAPPER:
+      namespace: /niryo_robot_status/ping_ros_wrapper
+      type: niryo_robot_msgs/Ping
+    RUN_AUTO_DIAGNOSIS:
+      namespace: /niryo_robot_reports/run_auto_diagnosis
+      type: niryo_robot_reports/RunAutoDiagnosis
+      only: {simulation: false}
+  SYSTEM:
+    SETTINGS_GET:
+      namespace: /niryo_robot_system_api_client/settings/get
+      type: niryo_robot_system_api_client/GetSettings
+    SETTINGS_SET:
+      namespace: /niryo_robot_system_api_client/settings/set
+      type: niryo_robot_system_api_client/SetSettings
+  MOVEIT:
+    APPLY_PLANNING_SCENE:
+      namespace: /apply_planning_scene
+      type: moveit_msgs/ApplyPlanningScene
+    CHECK_STATE_VALIDITY:
+      namespace: /check_state_validity
+      type: moveit_msgs/GetStateValidity
+    CLEAR_OCTOMAP:
+      namespace: /clear_octomap
+      type: std_srvs/Empty
+    COMPUTE_CARTESIAN_PATH:
+      namespace: /compute_cartesian_path
+      type: moveit_msgs/GetCartesianPath
+    COMPUTE_FK:
+      namespace: /compute_fk
+      type: moveit_msgs/GetPositionFK
+    COMPUTE_IK:
+      namespace: /compute_ik
+      type: moveit_msgs/GetPositionIK
+    GET_PLANNER_PARAMS:
+      namespace: /get_planner_params
+      type: moveit_msgs/GetPlannerParams
+    GET_PLANNING_SCENE:
+      namespace: /get_planning_scene
+      type: moveit_msgs/GetPlanningScene
+    LOAD_MAP:
+      namespace: /move_group/load_map
+      type: moveit_msgs/LoadMap
+    OMPL_SET_PARAMETERS:
+      namespace: /move_group/ompl/set_parameters
+      type: dynamic_reconfigure/Reconfigure
+    PLANNING_SCENE_MONITOR_SET_PARAMETERS:
+      namespace: /move_group/planning_scene_monitor/set_parameters
+      type: dynamic_reconfigure/Reconfigure
+    PLAN_EXECUTION_SET_PARAMETERS:
+      namespace: /move_group/plan_execution/set_parameters
+      type: dynamic_reconfigure/Reconfigure
+    PLAN_KINEMATIC_PATH:
+      namespace: /plan_kinematic_path
+      type: moveit_msgs/GetMotionPlan
+    QUERY_PLANNER_INTERFACE:
+      namespace: /query_planner_interface
+      type: moveit_msgs/QueryPlannerInterfaces
+    SAVE_MAP:
+      namespace: /move_group/save_map
+      type: moveit_msgs/SaveMap
+    SENSE_FOR_PLAN_SET_PARAMETERS:
+      namespace: /move_group/sense_for_plan/set_parameters
+      type: dynamic_reconfigure/Reconfigure
+    SET_PLANNER_PARAMS:
+      namespace: /set_planner_params
+      type: moveit_msgs/SetPlannerParams
+    TRAJECTORY_EXECUTION_SET_PARAMETERS:
+      namespace: /move_group/trajectory_execution/set_parameters
+      type: dynamic_reconfigure/Reconfigure
+  TF:
+    REPUBLISH_TFS:
+      namespace: /republish_tfs
+      type: tf2_web_republisher/RepublishTFs
+  ROS:
+    ACTION_SERVERS:
+      namespace: /rosapi/action_servers
+      type: rosapi/GetActionServers
+    ARM_COMMANDER_GET_LOGGERS:
+      namespace: /niryo_robot_arm_commander/get_loggers
+      type: roscpp/GetLoggers
+    ARM_COMMANDER_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_arm_commander/set_logger_level
+      type: roscpp/SetLoggerLevel
+    CONTROLLER_SPAWNER_GET_LOGGERS:
+      namespace: /controller_spawner/get_loggers
+      type: roscpp/GetLoggers
+    CONTROLLER_SPAWNER_SET_LOGGER_LEVEL:
+      namespace: /controller_spawner/set_logger_level
+      type: roscpp/SetLoggerLevel
+    DELETE_PARAM:
+      namespace: /rosapi/delete_param
+      type: rosapi/DeleteParam
+    FOXGLOVE_BRIDGE_GET_LOGGERS:
+      namespace: /foxglove_bridge/get_loggers
+      type: roscpp/GetLoggers
+    FOXGLOVE_BRIDGE_SET_LOGGER_LEVEL:
+      namespace: /foxglove_bridge/set_logger_level
+      type: roscpp/SetLoggerLevel
+    FOXGLOVE_NODELET_MANAGER_GET_LOGGERS:
+      namespace: /foxglove_nodelet_manager/get_loggers
+      type: roscpp/GetLoggers
+    FOXGLOVE_NODELET_MANAGER_SET_LOGGER_LEVEL:
+      namespace: /foxglove_nodelet_manager/set_logger_level
+      type: roscpp/SetLoggerLevel
+    FOXGLOVE_SPAWNER_GET_LOGGERS:
+      namespace: /foxglove_spawner/get_loggers
+      type: roscpp/GetLoggers
+    FOXGLOVE_SPAWNER_SET_LOGGER_LEVEL:
+      namespace: /foxglove_spawner/set_logger_level
+      type: roscpp/SetLoggerLevel
+    GET_PARAM:
+      namespace: /rosapi/get_param
+      type: rosapi/GetParam
+    GET_PARAM_NAMES:
+      namespace: /rosapi/get_param_names
+      type: rosapi/GetParamNames
+    GET_TIME:
+      namespace: /rosapi/get_time
+      type: rosapi/GetTime
+    HARDWARE_INTERFACE_GET_LOGGERS:
+      namespace: /niryo_robot_hardware_interface/get_loggers
+      type: roscpp/GetLoggers
+    HARDWARE_INTERFACE_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_hardware_interface/set_logger_level
+      type: roscpp/SetLoggerLevel
+    HAS_PARAM:
+      namespace: /rosapi/has_param
+      type: rosapi/HasParam
+    LED_RING_GET_LOGGERS:
+      namespace: /niryo_robot_led_ring/get_loggers
+      type: roscpp/GetLoggers
+    LED_RING_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_led_ring/set_logger_level
+      type: roscpp/SetLoggerLevel
+    LIST:
+      namespace: /foxglove_nodelet_manager/list
+      type: nodelet/NodeletList
+    LOAD_NODELET:
+      namespace: /foxglove_nodelet_manager/load_nodelet
+      type: nodelet/NodeletLoad
+    MESSAGE_DETAILS:
+      namespace: /rosapi/message_details
+      type: rosapi/MessageDetails
+    METRICS_GET_LOGGERS:
+      namespace: /niryo_robot_metrics/get_loggers
+      type: roscpp/GetLoggers
+    METRICS_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_metrics/set_logger_level
+      type: roscpp/SetLoggerLevel
+    MODBUS_GET_LOGGERS:
+      namespace: /niryo_robot_modbus/get_loggers
+      type: roscpp/GetLoggers
+      only: {simulation: false}
+    MODBUS_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_modbus/set_logger_level
+      type: roscpp/SetLoggerLevel
+      only: {simulation: false}
+    MOVE_GROUP_GET_LOGGERS:
+      namespace: /move_group/get_loggers
+      type: roscpp/GetLoggers
+    MOVE_GROUP_SET_LOGGER_LEVEL:
+      namespace: /move_group/set_logger_level
+      type: roscpp/SetLoggerLevel
+    NODES:
+      namespace: /rosapi/nodes
+      type: rosapi/Nodes
+    NODE_DETAILS:
+      namespace: /rosapi/node_details
+      type: rosapi/NodeDetails
+    POSES_HANDLERS_GET_LOGGERS:
+      namespace: /niryo_robot_poses_handlers/get_loggers
+      type: roscpp/GetLoggers
+    POSES_HANDLERS_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_poses_handlers/set_logger_level
+      type: roscpp/SetLoggerLevel
+    PROGRAMS_MANAGER_GET_LOGGERS:
+      namespace: /niryo_robot_programs_manager/get_loggers
+      type: roscpp/GetLoggers
+    PROGRAMS_MANAGER_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_programs_manager/set_logger_level
+      type: roscpp/SetLoggerLevel
+    PROGRAMS_MANAGER_V2_GET_LOGGERS:
+      namespace: /niryo_robot_programs_manager_v2/get_loggers
+      type: roscpp/GetLoggers
+    PROGRAMS_MANAGER_V2_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_programs_manager_v2/set_logger_level
+      type: roscpp/SetLoggerLevel
+    PROGRAM_PLAYER_GET_LOGGERS:
+      namespace: /program_player/get_loggers
+      type: roscpp/GetLoggers
+      only: {hardware_version: [ned3pro], simulation: false}
+    PROGRAM_PLAYER_SET_LOGGER_LEVEL:
+      namespace: /program_player/set_logger_level
+      type: roscpp/SetLoggerLevel
+      only: {hardware_version: [ned3pro], simulation: false}
+    PUBLISHERS:
+      namespace: /rosapi/publishers
+      type: rosapi/Publishers
+    REPORTS_GET_LOGGERS:
+      namespace: /niryo_robot_reports/get_loggers
+      type: roscpp/GetLoggers
+    REPORTS_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_reports/set_logger_level
+      type: roscpp/SetLoggerLevel
+    ROBOT_STATE_PUBLISHER_GET_LOGGERS:
+      namespace: /robot_state_publisher/get_loggers
+      type: roscpp/GetLoggers
+    ROBOT_STATE_PUBLISHER_SET_LOGGER_LEVEL:
+      namespace: /robot_state_publisher/set_logger_level
+      type: roscpp/SetLoggerLevel
+    ROSAPI_GET_LOGGERS:
+      namespace: /rosapi/get_loggers
+      type: roscpp/GetLoggers
+    ROSAPI_SET_LOGGER_LEVEL:
+      namespace: /rosapi/set_logger_level
+      type: roscpp/SetLoggerLevel
+    ROSBRIDGE_WEBSOCKET_GET_LOGGERS:
+      namespace: /rosbridge_websocket/get_loggers
+      type: roscpp/GetLoggers
+    ROSBRIDGE_WEBSOCKET_SET_LOGGER_LEVEL:
+      namespace: /rosbridge_websocket/set_logger_level
+      type: roscpp/SetLoggerLevel
+    ROSOUT_GET_LOGGERS:
+      namespace: /rosout/get_loggers
+      type: roscpp/GetLoggers
+    ROSOUT_SET_LOGGER_LEVEL:
+      namespace: /rosout/set_logger_level
+      type: roscpp/SetLoggerLevel
+    RPI_GET_LOGGERS:
+      namespace: /niryo_robot_rpi/get_loggers
+      type: roscpp/GetLoggers
+    RPI_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_rpi/set_logger_level
+      type: roscpp/SetLoggerLevel
+    SEARCH_PARAM:
+      namespace: /rosapi/search_param
+      type: rosapi/SearchParam
+    SERVICES:
+      namespace: /rosapi/services
+      type: rosapi/Services
+    SERVICES_FOR_TYPE:
+      namespace: /rosapi/services_for_type
+      type: rosapi/ServicesForType
+    SERVICE_HOST:
+      namespace: /rosapi/service_host
+      type: rosapi/ServiceHost
+    SERVICE_NODE:
+      namespace: /rosapi/service_node
+      type: rosapi/ServiceNode
+    SERVICE_PROVIDERS:
+      namespace: /rosapi/service_providers
+      type: rosapi/ServiceProviders
+    SERVICE_REQUEST_DETAILS:
+      namespace: /rosapi/service_request_details
+      type: rosapi/ServiceRequestDetails
+    SERVICE_RESPONSE_DETAILS:
+      namespace: /rosapi/service_response_details
+      type: rosapi/ServiceResponseDetails
+    SERVICE_TYPE:
+      namespace: /rosapi/service_type
+      type: rosapi/ServiceType
+    SET_PARAM:
+      namespace: /rosapi/set_param
+      type: rosapi/SetParam
+    SOUND_GET_LOGGERS:
+      namespace: /niryo_robot_sound/get_loggers
+      type: roscpp/GetLoggers
+    SOUND_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_sound/set_logger_level
+      type: roscpp/SetLoggerLevel
+    STATUS_GET_LOGGERS:
+      namespace: /niryo_robot_status/get_loggers
+      type: roscpp/GetLoggers
+    STATUS_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_status/set_logger_level
+      type: roscpp/SetLoggerLevel
+    SUBSCRIBERS:
+      namespace: /rosapi/subscribers
+      type: rosapi/Subscribers
+    SYSTEM_API_CLIENT_GET_LOGGERS:
+      namespace: /niryo_robot_system_api_client/get_loggers
+      type: roscpp/GetLoggers
+    SYSTEM_API_CLIENT_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_system_api_client/set_logger_level
+      type: roscpp/SetLoggerLevel
+    TF2_WEB_REPUBLISHER_GET_LOGGERS:
+      namespace: /tf2_web_republisher/get_loggers
+      type: roscpp/GetLoggers
+    TF2_WEB_REPUBLISHER_SET_LOGGER_LEVEL:
+      namespace: /tf2_web_republisher/set_logger_level
+      type: roscpp/SetLoggerLevel
+    TOOLS_COMMANDER_GET_LOGGERS:
+      namespace: /niryo_robot_tools_commander/get_loggers
+      type: roscpp/GetLoggers
+    TOOLS_COMMANDER_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_tools_commander/set_logger_level
+      type: roscpp/SetLoggerLevel
+    TOPICS:
+      namespace: /rosapi/topics
+      type: rosapi/Topics
+    TOPICS_AND_RAW_TYPES:
+      namespace: /rosapi/topics_and_raw_types
+      type: rosapi/TopicsAndRawTypes
+    TOPICS_FOR_TYPE:
+      namespace: /rosapi/topics_for_type
+      type: rosapi/TopicsForType
+    TOPIC_TYPE:
+      namespace: /rosapi/topic_type
+      type: rosapi/TopicType
+    UNLOAD_NODELET:
+      namespace: /foxglove_nodelet_manager/unload_nodelet
+      type: nodelet/NodeletUnload
+    USER_INTERFACE_GET_LOGGERS:
+      namespace: /niryo_robot_user_interface/get_loggers
+      type: roscpp/GetLoggers
+    USER_INTERFACE_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_user_interface/set_logger_level
+      type: roscpp/SetLoggerLevel
+    VISION_GET_LOGGERS:
+      namespace: /niryo_robot_vision/get_loggers
+      type: roscpp/GetLoggers
+    VISION_SET_LOGGER_LEVEL:
+      namespace: /niryo_robot_vision/set_logger_level
+      type: roscpp/SetLoggerLevel
+
+topics:
+  ARM:
+    COLLISION_DETECTED:
+      namespace: /niryo_robot/collision_detected
+      type: std_msgs/Bool
+    ERRORS:
+      namespace: /niryo_robot/jog_interface/errors
+      type: std_msgs/String
+    IS_ACTIVE:
+      namespace: /niryo_robot_arm_commander/is_active
+      type: std_msgs/Bool
+    IS_DEBUG_MOTOR_ACTIVE:
+      namespace: /niryo_robot_arm_commander/is_debug_motor_active
+      type: std_msgs/Bool
+    IS_ENABLED:
+      namespace: /niryo_robot/jog_interface/is_enabled
+      type: std_msgs/Bool
+    LEARNING_TRAJECTORY:
+      namespace: /niryo_robot_arm_commander/learning_trajectory
+      type: std_msgs/Bool
+    MAX_ACCELERATION_SCALING_FACTOR:
+      namespace: /niryo_robot/max_acceleration_scaling_factor
+      type: std_msgs/Int32
+    MAX_VELOCITY_SCALING_FACTOR:
+      namespace: /niryo_robot/max_velocity_scaling_factor
+      type: std_msgs/Int32
+    ROBOT_STATE:
+      namespace: /niryo_robot/robot_state
+      type: niryo_robot_msgs/RobotState
+    SEND_JOG_COMMAND_IK:
+      namespace: /niryo_robot_arm_commander/send_jog_command_ik
+      type: niryo_robot_arm_commander/CommandJog
+    SEND_JOG_JOINTS_COMMAND:
+      namespace: /niryo_robot_arm_commander/send_jog_joints_command
+      type: niryo_robot_arm_commander/CommandJog
+    STATE:
+      namespace: /niryo_robot/learning_mode/state
+      type: std_msgs/Bool
+    TRAJECTORY_LIST:
+      namespace: /niryo_robot_arm_commander/trajectory_list
+      type: niryo_robot_msgs/BasicObjectArray
+  JOINTS:
+    JOINT_STATES:
+      namespace: /joint_states
+      type: sensor_msgs/JointState
+  HARDWARE:
+    COLLISION_DETECTED:
+      namespace: /niryo_robot/hardware_interface/collision_detected
+      type: std_msgs/Bool
+    COMMAND:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/command
+      type: trajectory_msgs/JointTrajectory
+    HARDWARE_STATUS:
+      namespace: /niryo_robot_hardware_interface/hardware_status
+      type: niryo_robot_msgs/HardwareStatus
+    SOFTWARE_VERSION:
+      namespace: /niryo_robot_hardware_interface/software_version
+      type: niryo_robot_msgs/SoftwareVersion
+    STATE:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/state
+      type: control_msgs/JointTrajectoryControllerState
+    TTL_DRIVER_CALIBRATION_STATUS:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/calibration_status
+      type: ttl_driver/CalibrationStatus
+  END_EFFECTOR:
+    COLLISION_DETECTED:
+      namespace: /niryo_robot/end_effector_interface/collision_detected
+      type: std_msgs/Bool
+    CUSTOM_BUTTON_STATUS:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/custom_button_status
+      type: end_effector_interface/EEButtonStatus
+    FREE_DRIVE_BUTTON_STATUS:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/free_drive_button_status
+      type: end_effector_interface/EEButtonStatus
+    IO_STATE:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/io_state
+      type: end_effector_interface/EEIOState
+    SAVE_POS_BUTTON_STATUS:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/save_pos_button_status
+      type: end_effector_interface/EEButtonStatus
+  TOOLS:
+    CURRENT_ID:
+      namespace: /niryo_robot_tools_commander/current_id
+      type: std_msgs/Int32
+    MOTOR:
+      namespace: /niryo_robot_hardware/tools/motor
+      type: tools_interface/Tool
+    TCP:
+      namespace: /niryo_robot_tools_commander/tcp
+      type: niryo_robot_tools_commander/TCP
+  CONVEYOR:
+    FEEDBACK:
+      namespace: /niryo_robot/conveyor/feedback
+      type: conveyor_interface/ConveyorFeedbackArray
+  IO:
+    ANALOG_IO_STATE:
+      namespace: /niryo_robot_rpi/analog_io_state
+      type: niryo_robot_rpi/AnalogIOState
+    DIGITAL_IO_STATE:
+      namespace: /niryo_robot_rpi/digital_io_state
+      type: niryo_robot_rpi/DigitalIOState
+    ESTOP_STATUS:
+      namespace: /niryo_robot_rpi/estop_status
+      type: std_msgs/Bool
+    HOTSPOT_BUTTON_STATE:
+      namespace: /niryo_robot/hotspot_button_state
+      type: niryo_robot_rpi/HotspotButtonStatus
+    IS_BUTTON_PRESSED:
+      namespace: /niryo_robot/rpi/is_button_pressed
+      type: std_msgs/Bool
+    PAUSE_STATE:
+      namespace: /niryo_robot_rpi/pause_state
+      type: niryo_robot_arm_commander/PausePlanExecution
+    ROS_LOG_STATUS:
+      namespace: /niryo_robot_rpi/ros_log_status
+      type: niryo_robot_rpi/LogStatus
+      only: {simulation: false}
+    STORAGE_STATUS:
+      namespace: /niryo_robot_rpi/storage_status
+      type: niryo_robot_rpi/StorageStatus
+      only: {simulation: false}
+  VISION:
+    CAMERA_INTRINSICS:
+      namespace: /niryo_robot_vision/camera_intrinsics
+      type: sensor_msgs/CameraInfo
+    CLIENT_STREAM:
+      namespace: /niryo_robot_vision/client_stream
+      type: sensor_msgs/CompressedImage
+    COMPRESSED_VIDEO_STREAM:
+      namespace: /niryo_robot_vision/compressed_video_stream
+      type: sensor_msgs/CompressedImage
+    DEBUG_ACTIVE_TOPICS:
+      namespace: /niryo_robot_vision/debug/active_topics
+      type: niryo_robot_vision/ActiveDebugTopics
+    DEBUG_ANY_CHANNEL:
+      namespace: /niryo_robot_vision/debug/any_channel
+      type: sensor_msgs/CompressedImage
+    DEBUG_BLUE_CHANNEL:
+      namespace: /niryo_robot_vision/debug/blue_channel
+      type: sensor_msgs/CompressedImage
+    DEBUG_GREEN_CHANNEL:
+      namespace: /niryo_robot_vision/debug/green_channel
+      type: sensor_msgs/CompressedImage
+    DEBUG_MARKERS:
+      namespace: /niryo_robot_vision/debug/markers
+      type: sensor_msgs/CompressedImage
+    DEBUG_RED_CHANNEL:
+      namespace: /niryo_robot_vision/debug/red_channel
+      type: sensor_msgs/CompressedImage
+    VIDEO_STREAM_IS_ACTIVE:
+      namespace: /niryo_robot_vision/video_stream_is_active
+      type: std_msgs/Bool
+    VIDEO_STREAM_PARAMETERS:
+      namespace: /niryo_robot_vision/video_stream_parameters
+      type: niryo_robot_vision/ImageParameters
+  POSES:
+    DYNAMIC_FRAME_LIST:
+      namespace: /niryo_robot_poses_handlers/dynamic_frame_list
+      type: niryo_robot_msgs/BasicObjectArray
+    POSE_LIST:
+      namespace: /niryo_robot_poses_handlers/pose_list
+      type: niryo_robot_msgs/BasicObjectArray
+    RELATIVE_POSE:
+      namespace: /niryo_robot_poses_handlers/relative_pose
+      type: geometry_msgs/PoseStamped
+    WORKSPACE_LIST:
+      namespace: /niryo_robot_poses_handlers/workspace_list
+      type: niryo_robot_msgs/BasicObjectArray
+  PROGRAMS:
+    BREAK_POINT:
+      namespace: /niryo_robot_blockly/break_point
+      type: std_msgs/Int32
+    HIGHLIGHT_BLOCK:
+      namespace: /niryo_robot_blockly/highlight_block
+      type: std_msgs/String
+    PROGRAMS_MANAGER_PROGRAM_LIST:
+      namespace: /niryo_robot_programs_manager/program_list
+      type: niryo_robot_programs_manager/ProgramList
+    PROGRAMS_MANAGER_V2_PROGRAM_LIST:
+      namespace: /niryo_robot_programs_manager_v2/program_list
+      type: niryo_robot_programs_manager_v2/ProgramList
+    PROGRAM_IS_RUNNING:
+      namespace: /niryo_robot_programs_manager/program_is_running
+      type: niryo_robot_programs_manager/ProgramIsRunning
+    SAVE_CURRENT_POINT:
+      namespace: /niryo_robot/blockly/save_current_point
+      type: std_msgs/Int32
+    SAVE_TRAJECTORY:
+      namespace: /niryo_robot/blockly/save_trajectory
+      type: std_msgs/Int32
+  SOUND:
+    SOUND:
+      namespace: /niryo_robot_sound/sound
+      type: std_msgs/String
+    SOUND_DATABASE:
+      namespace: /niryo_robot_sound/sound_database
+      type: niryo_robot_sound/SoundList
+    VOLUME:
+      namespace: /niryo_robot_sound/volume
+      type: std_msgs/UInt8
+  LED_RING:
+    LED_RING_STATUS:
+      namespace: /niryo_robot_led_ring/led_ring_status
+      type: niryo_robot_led_ring/LedRingStatus
+  STATUS:
+    HEARTBEAT:
+      namespace: /niryo_robot_status/heartbeat
+      type: std_msgs/Empty
+    IS_CLIENT_CONNECTED:
+      namespace: /niryo_robot_user_interface/is_client_connected
+      type: std_msgs/Bool
+    NEW_DAY:
+      namespace: /niryo_robot_reports/new_day
+      type: std_msgs/Empty
+      only: {simulation: false}
+    NIRYO_STUDIO_CONNECTION:
+      namespace: /niryo_studio_connection
+      type: std_msgs/Empty
+    ROBOT_STATUS:
+      namespace: /niryo_robot_status/robot_status
+      type: niryo_robot_status/RobotStatus
+    TEST_REPORT:
+      namespace: /niryo_robot_reports/test_report
+      type: std_msgs/String
+      only: {simulation: false}
+    USER_INTERFACE_NIRYO_STUDIO_CONNECTION:
+      namespace: /niryo_robot_user_interface/niryo_studio_connection
+      type: niryo_robot_user_interface/ConnectionState
+  SYSTEM:
+    SETTING_UPDATE:
+      namespace: /niryo_robot_system_api_client/setting_update
+      type: niryo_robot_system_api_client/Setting
+  MOVEIT:
+    ATTACHED_COLLISION_OBJECT:
+      namespace: /attached_collision_object
+      type: moveit_msgs/AttachedCollisionObject
+    COLLISION_OBJECT:
+      namespace: /collision_object
+      type: moveit_msgs/CollisionObject
+    DISPLAY_CONTACTS:
+      namespace: /move_group/display_contacts
+      type: visualization_msgs/MarkerArray
+    DISPLAY_PLANNED_PATH:
+      namespace: /move_group/display_planned_path
+      type: moveit_msgs/DisplayTrajectory
+    MONITORED_PLANNING_SCENE:
+      namespace: /move_group/monitored_planning_scene
+      type: moveit_msgs/PlanningScene
+    OMPL_PARAMETER_DESCRIPTIONS:
+      namespace: /move_group/ompl/parameter_descriptions
+      type: dynamic_reconfigure/ConfigDescription
+    OMPL_PARAMETER_UPDATES:
+      namespace: /move_group/ompl/parameter_updates
+      type: dynamic_reconfigure/Config
+    PLANNING_SCENE:
+      namespace: /planning_scene
+      type: moveit_msgs/PlanningScene
+    PLANNING_SCENE_MONITOR_PARAMETER_DESCRIPTIONS:
+      namespace: /move_group/planning_scene_monitor/parameter_descriptions
+      type: dynamic_reconfigure/ConfigDescription
+    PLANNING_SCENE_MONITOR_PARAMETER_UPDATES:
+      namespace: /move_group/planning_scene_monitor/parameter_updates
+      type: dynamic_reconfigure/Config
+    PLANNING_SCENE_WORLD:
+      namespace: /planning_scene_world
+      type: moveit_msgs/PlanningSceneWorld
+    PLAN_EXECUTION_PARAMETER_DESCRIPTIONS:
+      namespace: /move_group/plan_execution/parameter_descriptions
+      type: dynamic_reconfigure/ConfigDescription
+    PLAN_EXECUTION_PARAMETER_UPDATES:
+      namespace: /move_group/plan_execution/parameter_updates
+      type: dynamic_reconfigure/Config
+    SENSE_FOR_PLAN_PARAMETER_DESCRIPTIONS:
+      namespace: /move_group/sense_for_plan/parameter_descriptions
+      type: dynamic_reconfigure/ConfigDescription
+    SENSE_FOR_PLAN_PARAMETER_UPDATES:
+      namespace: /move_group/sense_for_plan/parameter_updates
+      type: dynamic_reconfigure/Config
+    TRAJECTORY_EXECUTION_EVENT:
+      namespace: /trajectory_execution_event
+      type: std_msgs/String
+    TRAJECTORY_EXECUTION_PARAMETER_DESCRIPTIONS:
+      namespace: /move_group/trajectory_execution/parameter_descriptions
+      type: dynamic_reconfigure/ConfigDescription
+    TRAJECTORY_EXECUTION_PARAMETER_UPDATES:
+      namespace: /move_group/trajectory_execution/parameter_updates
+      type: dynamic_reconfigure/Config
+  TF:
+    TF:
+      namespace: /tf
+      type: tf2_msgs/TFMessage
+    TF_STATIC:
+      namespace: /tf_static
+      type: tf2_msgs/TFMessage
+    VISUALIZATION_MARKER_ARRAY:
+      namespace: /visualization_marker_array
+      type: visualization_msgs/MarkerArray
+  ROS:
+    BOND:
+      namespace: /foxglove_nodelet_manager/bond
+      type: bond/Status
+    CLIENT_COUNT:
+      namespace: /client_count
+      type: std_msgs/Int32
+    CONNECTED_CLIENTS:
+      namespace: /connected_clients
+      type: rosbridge_msgs/ConnectedClients
+    ROSOUT:
+      namespace: /rosout
+      type: rosgraph_msgs/Log
+    ROSOUT_AGG:
+      namespace: /rosout_agg
+      type: rosgraph_msgs/Log
+
+actions:
+  ARM:
+    ROBOT_ACTION:
+      namespace: /niryo_robot_arm_commander/robot_action
+      type: niryo_robot_arm_commander/RobotMoveAction
+  HARDWARE:
+    FOLLOW_JOINT_TRAJECTORY:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/follow_joint_trajectory
+      type: control_msgs/FollowJointTrajectoryAction
+  TOOLS:
+    ACTION_SERVER:
+      namespace: /niryo_robot_tools_commander/action_server
+      type: niryo_robot_tools_commander/ToolAction
+  PROGRAMS:
+    EXECUTE_PROGRAM:
+      namespace: /niryo_robot_programs_manager_v2/execute_program
+      type: niryo_robot_programs_manager_v2/ExecuteProgramAction
+  MOVEIT:
+    EXECUTE_TRAJECTORY:
+      namespace: /execute_trajectory
+      type: moveit_msgs/ExecuteTrajectoryAction
+    MOVE_GROUP:
+      namespace: /move_group
+      type: moveit_msgs/MoveGroupAction
+    PICKUP:
+      namespace: /pickup
+      type: moveit_msgs/PickupAction
+    PLACE:
+      namespace: /place
+      type: moveit_msgs/PlaceAction
+  TF:
+    TF2_WEB_REPUBLISHER:
+      namespace: /tf2_web_republisher
+      type: tf2_web_republisher/TFSubscriptionAction
+
+params:
+  ARM:
+    ACTIVE_PUBLISH_RATE_SEC:
+      namespace: /niryo_robot_arm_commander/active_publish_rate_sec
+    ALLOW_REPLANNING:
+      namespace: /niryo_robot_arm_commander/allow_replanning
+    COMMAND_STILL_ACTIVE_MAX_TRIES:
+      namespace: /niryo_robot_arm_commander/command_still_active_max_tries
+    COMPUTE_PLAN_MAX_TRIES:
+      namespace: /niryo_robot_arm_commander/compute_plan_max_tries
+    DISPLAY_TRAJECTORIES:
+      namespace: /niryo_robot_arm_commander/display_trajectories
+    EEF_STEP:
+      namespace: /niryo_robot_arm_commander/eef_step
+    ERROR_TOLERANCE_JOINT:
+      namespace: /niryo_robot_arm_commander/error_tolerance_joint
+    GOAL_JOINT_TOLERANCE:
+      namespace: /niryo_robot_arm_commander/goal_joint_tolerance
+    GOAL_ORIENTATION_TOLERANCE:
+      namespace: /niryo_robot_arm_commander/goal_orientation_tolerance
+    GOAL_POSITION_TOLERANCE:
+      namespace: /niryo_robot_arm_commander/goal_position_tolerance
+    HARDWARE_VERSION:
+      namespace: /niryo_robot_arm_commander/hardware_version
+    INITIALIZED:
+      namespace: /niryo_robot_arm_commander/initialized
+    JOG_ENABLE_PUBLISH_RATE:
+      namespace: /niryo_robot_arm_commander/jog_enable_publish_rate
+    JOG_LIMITS_JOINTS:
+      namespace: /niryo_robot_arm_commander/jog_limits/joints
+    JOG_LIMITS_ROTATION:
+      namespace: /niryo_robot_arm_commander/jog_limits/rotation
+    JOG_LIMITS_TRANSLATION:
+      namespace: /niryo_robot_arm_commander/jog_limits/translation
+    JOG_TIMER_RATE_SEC:
+      namespace: /niryo_robot_arm_commander/jog_timer_rate_sec
+    JOINT_CONTROLLER_NAME:
+      namespace: /niryo_robot_arm_commander/joint_controller_name
+    JOINT_LIMITS_JOINT_1_MAX:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_1/max
+    JOINT_LIMITS_JOINT_1_MIN:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_1/min
+    JOINT_LIMITS_JOINT_2_MAX:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_2/max
+    JOINT_LIMITS_JOINT_2_MIN:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_2/min
+    JOINT_LIMITS_JOINT_3_MAX:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_3/max
+    JOINT_LIMITS_JOINT_3_MIN:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_3/min
+    JOINT_LIMITS_JOINT_4_MAX:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_4/max
+    JOINT_LIMITS_JOINT_4_MIN:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_4/min
+    JOINT_LIMITS_JOINT_5_MAX:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_5/max
+    JOINT_LIMITS_JOINT_5_MIN:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_5/min
+    JOINT_LIMITS_JOINT_6_MAX:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_6/max
+    JOINT_LIMITS_JOINT_6_MIN:
+      namespace: /niryo_robot/robot_command_validation/joint_limits/joint_6/min
+    JOINT_NAMES:
+      namespace: /niryo_robot_arm_commander/joint_names
+    LOG_LEVEL:
+      namespace: /niryo_robot_arm_commander/log_level
+    MAX_OPTIMIZATION_RETRIES:
+      namespace: /niryo_robot_arm_commander/max_optimization_retries
+    MOVE_GROUP_COMMANDER_NAME:
+      namespace: /niryo_robot_arm_commander/move_group_commander_name
+    POSITION_LIMITS_X_MAX:
+      namespace: /niryo_robot/robot_command_validation/position_limits/x/max
+    POSITION_LIMITS_X_MIN:
+      namespace: /niryo_robot/robot_command_validation/position_limits/x/min
+    POSITION_LIMITS_Y_MAX:
+      namespace: /niryo_robot/robot_command_validation/position_limits/y/max
+    POSITION_LIMITS_Y_MIN:
+      namespace: /niryo_robot/robot_command_validation/position_limits/y/min
+    POSITION_LIMITS_Z_MAX:
+      namespace: /niryo_robot/robot_command_validation/position_limits/z/max
+    POSITION_LIMITS_Z_MIN:
+      namespace: /niryo_robot/robot_command_validation/position_limits/z/min
+    PROXIMITY_THRESHOLD_STEP:
+      namespace: /niryo_robot_arm_commander/proximity_threshold_step
+    RATE_PUBLISH_STATE:
+      namespace: /niryo_robot/robot_state/rate_publish_state
+    REFERENCE_FRAME:
+      namespace: /niryo_robot_arm_commander/reference_frame
+    RPY_LIMITS_PITCH_MAX:
+      namespace: /niryo_robot/robot_command_validation/rpy_limits/pitch/max
+    RPY_LIMITS_PITCH_MIN:
+      namespace: /niryo_robot/robot_command_validation/rpy_limits/pitch/min
+    RPY_LIMITS_ROLL_MAX:
+      namespace: /niryo_robot/robot_command_validation/rpy_limits/roll/max
+    RPY_LIMITS_ROLL_MIN:
+      namespace: /niryo_robot/robot_command_validation/rpy_limits/roll/min
+    RPY_LIMITS_YAW_MAX:
+      namespace: /niryo_robot/robot_command_validation/rpy_limits/yaw/max
+    RPY_LIMITS_YAW_MIN:
+      namespace: /niryo_robot/robot_command_validation/rpy_limits/yaw/min
+    TIME_WITHOUT_JOG_TCP_LIMIT:
+      namespace: /niryo_robot_arm_commander/time_without_jog_TCP_limit
+    TRAJECTORY_FREQUENCY:
+      namespace: /niryo_robot_arm_commander/trajectory_frequency
+    TRAJECTORY_MINIMUM_TIMEOUT:
+      namespace: /niryo_robot_arm_commander/trajectory_minimum_timeout
+  JOINTS:
+    CALIBRATION_FILE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_file
+    CALIBRATION_PARAMS_STEPPER_1_A_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/a_1
+    CALIBRATION_PARAMS_STEPPER_1_A_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/a_max
+    CALIBRATION_PARAMS_STEPPER_1_DELAY:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/delay
+    CALIBRATION_PARAMS_STEPPER_1_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/direction
+    CALIBRATION_PARAMS_STEPPER_1_D_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/d_1
+    CALIBRATION_PARAMS_STEPPER_1_D_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/d_max
+    CALIBRATION_PARAMS_STEPPER_1_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/id
+    CALIBRATION_PARAMS_STEPPER_1_STALL_THRESHOLD:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/stall_threshold
+    CALIBRATION_PARAMS_STEPPER_1_V_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/v_1
+    CALIBRATION_PARAMS_STEPPER_1_V_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/v_max
+    CALIBRATION_PARAMS_STEPPER_1_V_START:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/v_start
+    CALIBRATION_PARAMS_STEPPER_1_V_STOP:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_1/v_stop
+    CALIBRATION_PARAMS_STEPPER_2_A_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/a_1
+    CALIBRATION_PARAMS_STEPPER_2_A_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/a_max
+    CALIBRATION_PARAMS_STEPPER_2_DELAY:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/delay
+    CALIBRATION_PARAMS_STEPPER_2_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/direction
+    CALIBRATION_PARAMS_STEPPER_2_D_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/d_1
+    CALIBRATION_PARAMS_STEPPER_2_D_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/d_max
+    CALIBRATION_PARAMS_STEPPER_2_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/id
+    CALIBRATION_PARAMS_STEPPER_2_STALL_THRESHOLD:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/stall_threshold
+    CALIBRATION_PARAMS_STEPPER_2_V_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/v_1
+    CALIBRATION_PARAMS_STEPPER_2_V_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/v_max
+    CALIBRATION_PARAMS_STEPPER_2_V_START:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/v_start
+    CALIBRATION_PARAMS_STEPPER_2_V_STOP:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_2/v_stop
+    CALIBRATION_PARAMS_STEPPER_3_A_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/a_1
+    CALIBRATION_PARAMS_STEPPER_3_A_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/a_max
+    CALIBRATION_PARAMS_STEPPER_3_DELAY:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/delay
+    CALIBRATION_PARAMS_STEPPER_3_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/direction
+    CALIBRATION_PARAMS_STEPPER_3_D_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/d_1
+    CALIBRATION_PARAMS_STEPPER_3_D_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/d_max
+    CALIBRATION_PARAMS_STEPPER_3_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/id
+    CALIBRATION_PARAMS_STEPPER_3_STALL_THRESHOLD:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/stall_threshold
+    CALIBRATION_PARAMS_STEPPER_3_V_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/v_1
+    CALIBRATION_PARAMS_STEPPER_3_V_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/v_max
+    CALIBRATION_PARAMS_STEPPER_3_V_START:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/v_start
+    CALIBRATION_PARAMS_STEPPER_3_V_STOP:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_params/stepper_3/v_stop
+    CALIBRATION_TIMEOUT:
+      namespace: /niryo_robot_hardware_interface/joints_interface/calibration_timeout
+    DYNAMIXELS_DXL_1_ACCELERATION_PROFILE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/acceleration_profile
+    DYNAMIXELS_DXL_1_DEFAULT_HOME_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/default_home_position
+    DYNAMIXELS_DXL_1_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/direction
+    DYNAMIXELS_DXL_1_FF1_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/FF1_gain
+    DYNAMIXELS_DXL_1_FF2_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/FF2_gain
+    DYNAMIXELS_DXL_1_LIMIT_POSITION_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/limit_position_max
+    DYNAMIXELS_DXL_1_LIMIT_POSITION_MIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/limit_position_min
+    DYNAMIXELS_DXL_1_OFFSET_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/offset_position
+    DYNAMIXELS_DXL_1_POSITION_D_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/position_D_gain
+    DYNAMIXELS_DXL_1_POSITION_I_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/position_I_gain
+    DYNAMIXELS_DXL_1_POSITION_P_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/position_P_gain
+    DYNAMIXELS_DXL_1_VELOCITY_I_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/velocity_I_gain
+    DYNAMIXELS_DXL_1_VELOCITY_PROFILE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/velocity_profile
+    DYNAMIXELS_DXL_1_VELOCITY_P_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_1/velocity_P_gain
+    DYNAMIXELS_DXL_2_ACCELERATION_PROFILE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/acceleration_profile
+    DYNAMIXELS_DXL_2_DEFAULT_HOME_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/default_home_position
+    DYNAMIXELS_DXL_2_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/direction
+    DYNAMIXELS_DXL_2_FF1_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/FF1_gain
+    DYNAMIXELS_DXL_2_FF2_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/FF2_gain
+    DYNAMIXELS_DXL_2_LIMIT_POSITION_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/limit_position_max
+    DYNAMIXELS_DXL_2_LIMIT_POSITION_MIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/limit_position_min
+    DYNAMIXELS_DXL_2_OFFSET_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/offset_position
+    DYNAMIXELS_DXL_2_POSITION_D_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/position_D_gain
+    DYNAMIXELS_DXL_2_POSITION_I_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/position_I_gain
+    DYNAMIXELS_DXL_2_POSITION_P_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/position_P_gain
+    DYNAMIXELS_DXL_2_VELOCITY_I_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/velocity_I_gain
+    DYNAMIXELS_DXL_2_VELOCITY_PROFILE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/velocity_profile
+    DYNAMIXELS_DXL_2_VELOCITY_P_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_2/velocity_P_gain
+    DYNAMIXELS_DXL_3_ACCELERATION_PROFILE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/acceleration_profile
+    DYNAMIXELS_DXL_3_DEFAULT_HOME_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/default_home_position
+    DYNAMIXELS_DXL_3_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/direction
+    DYNAMIXELS_DXL_3_FF1_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/FF1_gain
+    DYNAMIXELS_DXL_3_FF2_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/FF2_gain
+    DYNAMIXELS_DXL_3_LIMIT_POSITION_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/limit_position_max
+    DYNAMIXELS_DXL_3_LIMIT_POSITION_MIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/limit_position_min
+    DYNAMIXELS_DXL_3_OFFSET_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/offset_position
+    DYNAMIXELS_DXL_3_POSITION_D_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/position_D_gain
+    DYNAMIXELS_DXL_3_POSITION_I_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/position_I_gain
+    DYNAMIXELS_DXL_3_POSITION_P_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/position_P_gain
+    DYNAMIXELS_DXL_3_VELOCITY_I_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/velocity_I_gain
+    DYNAMIXELS_DXL_3_VELOCITY_PROFILE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/velocity_profile
+    DYNAMIXELS_DXL_3_VELOCITY_P_GAIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_3/velocity_P_gain
+    HOMING_OFFSET_FILE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/homing_offset_file
+      only:
+        - {simulation: false}
+        - {hardware_version: [ned2]}
+    INITIALIZED:
+      namespace: /niryo_robot_joints_interface/initialized
+    JOINT_1_BUS:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_1/bus
+    JOINT_1_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_1/id
+    JOINT_1_NAME:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_1/name
+    JOINT_1_TYPE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_1/type
+    JOINT_2_BUS:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_2/bus
+    JOINT_2_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_2/id
+    JOINT_2_NAME:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_2/name
+    JOINT_2_TYPE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_2/type
+    JOINT_3_BUS:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_3/bus
+    JOINT_3_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_3/id
+    JOINT_3_NAME:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_3/name
+    JOINT_3_TYPE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_3/type
+    JOINT_4_BUS:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_4/bus
+    JOINT_4_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_4/id
+    JOINT_4_NAME:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_4/name
+    JOINT_4_TYPE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_4/type
+    JOINT_5_BUS:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_5/bus
+    JOINT_5_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_5/id
+    JOINT_5_NAME:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_5/name
+    JOINT_5_TYPE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_5/type
+    JOINT_6_BUS:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_6/bus
+    JOINT_6_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_6/id
+    JOINT_6_NAME:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_6/name
+    JOINT_6_TYPE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/joint_6/type
+    ROS_CONTROL_LOOP_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/joints_interface/ros_control_loop_frequency
+    SIMULATION_MODE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/simulation_mode
+    STEPPERS_STEPPER_1_A_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/a_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_1_A_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/a_max
+    STEPPERS_STEPPER_1_DEFAULT_HOME_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/default_home_position
+    STEPPERS_STEPPER_1_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/direction
+    STEPPERS_STEPPER_1_D_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/d_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_1_D_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/d_max
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_1_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/id
+      only: {simulation: true}
+    STEPPERS_STEPPER_1_LIMIT_POSITION_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/limit_position_max
+    STEPPERS_STEPPER_1_LIMIT_POSITION_MIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/limit_position_min
+    STEPPERS_STEPPER_1_MOTOR_RATIO:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/motor_ratio
+    STEPPERS_STEPPER_1_OFFSET_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/offset_position
+    STEPPERS_STEPPER_1_TORQUE_PERCENTAGE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/torque_percentage
+      only: {simulation: false}
+    STEPPERS_STEPPER_1_V_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/v_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_1_V_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/v_max
+    STEPPERS_STEPPER_1_V_START:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/v_start
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_1_V_STOP:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_1/v_stop
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_2_A_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/a_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_2_A_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/a_max
+    STEPPERS_STEPPER_2_DEFAULT_HOME_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/default_home_position
+    STEPPERS_STEPPER_2_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/direction
+    STEPPERS_STEPPER_2_D_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/d_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_2_D_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/d_max
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_2_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/id
+      only: {simulation: true}
+    STEPPERS_STEPPER_2_LIMIT_POSITION_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/limit_position_max
+    STEPPERS_STEPPER_2_LIMIT_POSITION_MIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/limit_position_min
+    STEPPERS_STEPPER_2_MOTOR_RATIO:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/motor_ratio
+    STEPPERS_STEPPER_2_OFFSET_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/offset_position
+    STEPPERS_STEPPER_2_TORQUE_PERCENTAGE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/torque_percentage
+      only: {simulation: false}
+    STEPPERS_STEPPER_2_V_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/v_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_2_V_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/v_max
+    STEPPERS_STEPPER_2_V_START:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/v_start
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_2_V_STOP:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_2/v_stop
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_3_A_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/a_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_3_A_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/a_max
+    STEPPERS_STEPPER_3_DEFAULT_HOME_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/default_home_position
+    STEPPERS_STEPPER_3_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/direction
+    STEPPERS_STEPPER_3_D_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/d_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_3_D_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/d_max
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_3_ID:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/id
+      only: {simulation: true}
+    STEPPERS_STEPPER_3_LIMIT_POSITION_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/limit_position_max
+    STEPPERS_STEPPER_3_LIMIT_POSITION_MIN:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/limit_position_min
+    STEPPERS_STEPPER_3_MOTOR_RATIO:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/motor_ratio
+    STEPPERS_STEPPER_3_OFFSET_POSITION:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/offset_position
+    STEPPERS_STEPPER_3_TORQUE_PERCENTAGE:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/torque_percentage
+      only: {simulation: false}
+    STEPPERS_STEPPER_3_V_1:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/v_1
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_3_V_MAX:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/v_max
+    STEPPERS_STEPPER_3_V_START:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/v_start
+      only: {hardware_version: [ned2]}
+    STEPPERS_STEPPER_3_V_STOP:
+      namespace: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_3/v_stop
+      only: {hardware_version: [ned2]}
+  HARDWARE:
+    ACTION_MONITOR_RATE:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/action_monitor_rate
+    ALLOW_PARTIAL_JOINTS_GOAL:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/allow_partial_joints_goal
+    CAN_ENABLED:
+      namespace: /niryo_robot_hardware_interface/can_enabled
+    CONSTRAINTS_GOAL_TIME:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/goal_time
+    CONSTRAINTS_JOINT_1_GOAL:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_1/goal
+    CONSTRAINTS_JOINT_1_TRAJECTORY:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_1/trajectory
+    CONSTRAINTS_JOINT_2_GOAL:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_2/goal
+    CONSTRAINTS_JOINT_2_TRAJECTORY:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_2/trajectory
+    CONSTRAINTS_JOINT_3_GOAL:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_3/goal
+    CONSTRAINTS_JOINT_3_TRAJECTORY:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_3/trajectory
+    CONSTRAINTS_JOINT_4_GOAL:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_4/goal
+    CONSTRAINTS_JOINT_4_TRAJECTORY:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_4/trajectory
+    CONSTRAINTS_JOINT_5_GOAL:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_5/goal
+    CONSTRAINTS_JOINT_5_TRAJECTORY:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_5/trajectory
+    CONSTRAINTS_JOINT_6_GOAL:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_6/goal
+    CONSTRAINTS_JOINT_6_TRAJECTORY:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/joint_6/trajectory
+    CONSTRAINTS_STOPPED_VELOCITY_TOLERANCE:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/constraints/stopped_velocity_tolerance
+    CONTROLLER_LIST:
+      namespace: /controller_list
+    CPU_INTERFACE_READ_RPI_DIAGNOSTICS_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/cpu_interface/read_rpi_diagnostics_frequency
+    CPU_INTERFACE_SIMULATION_MODE:
+      namespace: /niryo_robot_hardware_interface/cpu_interface/simulation_mode
+    CPU_INTERFACE_TEMPERATURE_SHUTDOWN_THRESHOLD:
+      namespace: /niryo_robot_hardware_interface/cpu_interface/temperature_shutdown_threshold
+    CPU_INTERFACE_TEMPERATURE_WARN_THRESHOLD:
+      namespace: /niryo_robot_hardware_interface/cpu_interface/temperature_warn_threshold
+    DEBUG:
+      namespace: /niryo_robot_hardware_interface/debug
+    FIRMWARE_IMAGES_DIR:
+      namespace: /niryo_robot_hardware_interface/firmware_images_dir
+    FOLLOW_JOINT_TRAJECTORY_CONTROLLER_JOINTS:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/joints
+    FOLLOW_JOINT_TRAJECTORY_CONTROLLER_TYPE:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/type
+    GAZEBO:
+      namespace: /niryo_robot_hardware_interface/gazebo
+    HARDWARE_INTERFACE_JOINTS:
+      namespace: /hardware_interface/joints
+    HARDWARE_VERSION:
+      namespace: /niryo_robot_hardware_interface/hardware_version
+    JOINT_STATE_CONTROLLER_TYPE:
+      namespace: /joint_state_controller/type
+    LOOP_HZ:
+      namespace: /hardware_control_loop/loop_hz
+    PUBLISH_HW_STATUS_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/publish_hw_status_frequency
+    PUBLISH_RATE:
+      namespace: /joint_state_controller/publish_rate
+    PUBLISH_SOFTWARE_VERSION_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/publish_software_version_frequency
+    STATE_PUBLISH_RATE:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/state_publish_rate
+    STOP_TRAJECTORY_DURATION:
+      namespace: /niryo_robot_follow_joint_trajectory_controller/stop_trajectory_duration
+    TTL_DRIVER_BUS_PARAMS_BAUDRATE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/bus_params/baudrate
+    TTL_DRIVER_BUS_PARAMS_UART_DEVICE_NAME:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/bus_params/uart_device_name
+    TTL_DRIVER_FAKE_PARAMS_AVAILABLE_TOOLS_ID:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/available_tools/id
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_FIRMWARE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/firmware
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_ID:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/id
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_MAX_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/max_position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_MIN_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/min_position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_MODEL_NUMBER:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/model_number
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_TEMPERATURE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/temperature
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_VELOCITY:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/velocity
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_CONVEYORS_VOLTAGE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/conveyors/voltage
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_FIRMWARE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/firmware
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_ID:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/id
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_MAX_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/max_position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_MIN_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/min_position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_MODEL_NUMBER:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/model_number
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_TEMPERATURE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/temperature
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_VELOCITY:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/velocity
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_DYNAMIXELS_VOLTAGE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/dynamixels/voltage
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_END_EFFECTOR_FIRMWARE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/end_effector/firmware
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_END_EFFECTOR_ID:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/end_effector/id
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_END_EFFECTOR_TEMPERATURE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/end_effector/temperature
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_END_EFFECTOR_VOLTAGE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/end_effector/voltage
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_FIRMWARE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/firmware
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_ID:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/id
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_MAX_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/max_position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_MIN_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/min_position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_MODEL_NUMBER:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/model_number
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_TEMPERATURE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/temperature
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_VELOCITY:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/velocity
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_STEPPERS_VOLTAGE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/steppers/voltage
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_FIRMWARE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/firmware
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_ID:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/id
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_MAX_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/max_position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_MIN_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/min_position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_MODEL_NUMBER:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/model_number
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_POSITION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/position
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_TEMPERATURE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/temperature
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_VELOCITY:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/velocity
+      only: {simulation: true}
+    TTL_DRIVER_FAKE_PARAMS_TOOL_VOLTAGE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/fake_params/tool/voltage
+      only: {simulation: true}
+    TTL_DRIVER_HARDWARE_VERSION:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/hardware_version
+    TTL_DRIVER_LED_MOTOR:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/led_motor
+    TTL_DRIVER_SIMULATION_MODE:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/simulation_mode
+    TTL_DRIVER_SIMU_CONVEYOR:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/simu_conveyor
+    TTL_DRIVER_SIMU_GRIPPER:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/simu_gripper
+    TTL_DRIVER_TTL_HARDWARE_CONTROL_LOOP_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/ttl_hardware_control_loop_frequency
+    TTL_DRIVER_TTL_HARDWARE_READ_END_EFFECTOR_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/ttl_hardware_read_end_effector_frequency
+    TTL_DRIVER_TTL_HARDWARE_READ_STATUS_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/ttl_driver/ttl_hardware_read_status_frequency
+    TTL_ENABLED:
+      namespace: /niryo_robot_hardware_interface/ttl_enabled
+  END_EFFECTOR:
+    BUTTON_0_TYPE:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/button_0/type
+    BUTTON_1_TYPE:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/button_1/type
+    BUTTON_2_TYPE:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/button_2/type
+    CHECK_END_EFFECTOR_STATUS_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/check_end_effector_status_frequency
+    COLLISION_THRESH:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/collision_thresh
+    COLLISION_THRESH_ALGO_2:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/collision_thresh_algo_2
+      only: {hardware_version: [ned3pro], simulation: false}
+    END_EFFECTOR_ID:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/end_effector_id
+    HARDWARE_TYPE:
+      namespace: /niryo_robot_hardware_interface/end_effector_interface/hardware_type
+  TOOLS:
+    CHECK_TOOL_CONNECTION_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/tools_interface/check_tool_connection_frequency
+    COMMAND_LIST_ACTIVATE_DIGITAL_IO:
+      namespace: /niryo_robot_tools_commander/command_list/activate_digital_io
+    COMMAND_LIST_CLOSE_GRIPPER:
+      namespace: /niryo_robot_tools_commander/command_list/close_gripper
+    COMMAND_LIST_DEACTIVATE_DIGITAL_IO:
+      namespace: /niryo_robot_tools_commander/command_list/deactivate_digital_io
+    COMMAND_LIST_OPEN_GRIPPER:
+      namespace: /niryo_robot_tools_commander/command_list/open_gripper
+    COMMAND_LIST_PULL_AIR_VACUUM_PUMP:
+      namespace: /niryo_robot_tools_commander/command_list/pull_air_vacuum_pump
+    COMMAND_LIST_PUSH_AIR_VACUUM_PUMP:
+      namespace: /niryo_robot_tools_commander/command_list/push_air_vacuum_pump
+    COMMAND_LIST_SETUP_DIGITAL_IO:
+      namespace: /niryo_robot_tools_commander/command_list/setup_digital_io
+    GAZEBO:
+      namespace: /niryo_robot_tools_commander/gazebo
+    GRIPPER_TIMEOUT:
+      namespace: /niryo_robot_hardware_interface/tools_interface/gripper_timeout
+    HARDWARE_INTERFACE_TOOLS_INTERFACE_SIMU_GRIPPER:
+      namespace: /niryo_robot_hardware_interface/tools_interface/simu_gripper
+    HARDWARE_VERSION:
+      namespace: /niryo_robot_tools_commander/hardware_version
+    INITIALIZED:
+      namespace: /niryo_robot_tools_commander/initialized
+    LOG_LEVEL:
+      namespace: /niryo_robot_tools_commander/log_level
+    MOVE_GROUP_TOOL_COMMANDER_NAME:
+      namespace: /niryo_robot_tools_commander/move_group_tool_commander_name
+    NAMESPACE_TOPICS:
+      namespace: /niryo_robot_tools_commander/namespace_topics
+    REFERENCE_FRAME:
+      namespace: /niryo_robot_tools_commander/reference_frame
+    SIMULATION_MODE:
+      namespace: /niryo_robot_hardware_interface/tools_interface/simulation_mode
+    STATE_DICT_GRIPPER_OK:
+      namespace: /niryo_robot_tools_commander/state_dict/gripper_ok
+    STATE_DICT_HARDWARE_ERROR:
+      namespace: /niryo_robot_tools_commander/state_dict/hardware_error
+    STATE_DICT_PING_ERROR:
+      namespace: /niryo_robot_tools_commander/state_dict/ping_error
+    STATE_DICT_PING_OK:
+      namespace: /niryo_robot_tools_commander/state_dict/ping_ok
+    STATE_DICT_ROS_COMMUNICATION_PROBLEM:
+      namespace: /niryo_robot_tools_commander/state_dict/ros_communication_problem
+    STATE_DICT_TIMEOUT:
+      namespace: /niryo_robot_tools_commander/state_dict/timeout
+    STATE_DICT_VACUUM_PUMP_PULLED:
+      namespace: /niryo_robot_tools_commander/state_dict/vacuum_pump_pulled
+    STATE_DICT_VACUUM_PUMP_PUSHED:
+      namespace: /niryo_robot_tools_commander/state_dict/vacuum_pump_pushed
+    STATE_DICT_WRONG_ID:
+      namespace: /niryo_robot_tools_commander/state_dict/wrong_id
+    TOOLS_COMMANDER_SIMU_GRIPPER:
+      namespace: /niryo_robot_tools_commander/simu_gripper
+    TOOLS_PARAMS_ID_LIST:
+      namespace: /niryo_robot_hardware_interface/tools_interface/tools_params/id_list
+    TOOLS_PARAMS_NAME_LIST:
+      namespace: /niryo_robot_hardware_interface/tools_interface/tools_params/name_list
+    TOOLS_PARAMS_PARAMS_LIST:
+      namespace: /niryo_robot_hardware_interface/tools_interface/tools_params/params_list
+    TOOLS_PARAMS_SHUTDOWN_CONFIGURATION:
+      namespace: /niryo_robot_hardware_interface/tools_interface/tools_params/shutdown_configuration
+      only: {simulation: false}
+    TOOLS_PARAMS_TEMPERATURE_LIMIT:
+      namespace: /niryo_robot_hardware_interface/tools_interface/tools_params/temperature_limit
+      only: {simulation: false}
+    TOOLS_PARAMS_TYPE_LIST:
+      namespace: /niryo_robot_hardware_interface/tools_interface/tools_params/type_list
+    TOOL_LIST:
+      namespace: /niryo_robot_tools_commander/tool_list
+    VACUUM_PUMP_TIMEOUT:
+      namespace: /niryo_robot_hardware_interface/tools_interface/vacuum_pump_timeout
+  CONVEYOR:
+    PUBLISH_FREQUENCY:
+      namespace: /niryo_robot_hardware_interface/conveyor/publish_frequency
+    SIMU_CONVEYOR:
+      namespace: /niryo_robot_hardware_interface/conveyor/simu_conveyor
+    TTL_DEFAULT_ID:
+      namespace: /niryo_robot_hardware_interface/conveyor/ttl/default_id
+    TTL_DIRECTION:
+      namespace: /niryo_robot_hardware_interface/conveyor/ttl/direction
+    TTL_POOL_ID_LIST:
+      namespace: /niryo_robot_hardware_interface/conveyor/ttl/pool_id_list
+    TYPE:
+      namespace: /niryo_robot_hardware_interface/conveyor/type
+  IO:
+    ADC_ADDRESS:
+      namespace: /niryo_robot_rpi/adc/address
+    ADC_I2C_BUS:
+      namespace: /niryo_robot_rpi/adc/i2c_bus
+    ADC_V_REF:
+      namespace: /niryo_robot_rpi/adc/v_ref
+    ANALOG_INPUTS:
+      namespace: /niryo_robot_rpi/analog_inputs
+    ANALOG_OUTPUTS:
+      namespace: /niryo_robot_rpi/analog_outputs
+    BUTTON_GPIO:
+      namespace: /niryo_robot_rpi/button/gpio
+    CHECK_INTERRUPT_FLAG_SECURITY_FREQUENCY:
+      namespace: /niryo_robot_rpi/check_interrupt_flag_security_frequency
+    DIGITAL_INPUTS:
+      namespace: /niryo_robot_rpi/digital_inputs
+    DIGITAL_OUTPUTS:
+      namespace: /niryo_robot_rpi/digital_outputs
+    END_EFFECTOR_IOS_DIGITAL_INPUT:
+      namespace: /niryo_robot_rpi/end_effector_ios/digital_input
+    END_EFFECTOR_IOS_DIGITAL_OUTPUT:
+      namespace: /niryo_robot_rpi/end_effector_ios/digital_output
+    FANS:
+      namespace: /niryo_robot_rpi/fans
+    HARDWARE_VERSION:
+      namespace: /niryo_robot_rpi/hardware_version
+    HOTSPOT_BUTTON_PIN:
+      namespace: /niryo_robot_rpi/hotspot/button_pin
+    HOTSPOT_LED_PIN:
+      namespace: /niryo_robot_rpi/hotspot/led_pin
+    INITIALIZED:
+      namespace: /niryo_robot_rpi/initialized
+    LOG_LEVEL:
+      namespace: /niryo_robot_rpi/log_level
+    MCP_ADDRESS:
+      namespace: /niryo_robot_rpi/mcp/address
+    MCP_I2C_BUS:
+      namespace: /niryo_robot_rpi/mcp/i2c_bus
+    MCP_INTERRUPT_BCM:
+      namespace: /niryo_robot_rpi/mcp/interrupt_bcm
+    MCP_NUM_GPIOS:
+      namespace: /niryo_robot_rpi/mcp/num_gpios
+    MONITOR_12V_PIN:
+      namespace: /niryo_robot_rpi/monitor_12v_pin
+      only: {hardware_version: [ned3pro]}
+    PUBLISH_IO_STATE_FREQUENCY:
+      namespace: /niryo_robot_rpi/publish_io_state_frequency
+    SHUTDOWN_MANAGER_DIGITAL_INPUT:
+      namespace: /niryo_robot_rpi/shutdown_manager/digital_input
+    SHUTDOWN_MANAGER_DIGITAL_OUTPUT:
+      namespace: /niryo_robot_rpi/shutdown_manager/digital_output
+    SHUTDOWN_MANAGER_PINS_TYPE:
+      namespace: /niryo_robot_rpi/shutdown_manager/pins_type
+    SOUND_CARD_I2C_ADDRESS:
+      namespace: /niryo_robot_rpi/sound_card/i2c_address
+    SOUND_CARD_I2C_BUS:
+      namespace: /niryo_robot_rpi/sound_card/i2c_bus
+  VISION:
+    CAMERA_PORT:
+      namespace: /niryo_robot_vision/camera_port
+    CAM_INTRINSICS_DIST:
+      namespace: /niryo_robot_vision/cam_intrinsics/dist
+    CAM_INTRINSICS_HEIGHT_IMG:
+      namespace: /niryo_robot_vision/cam_intrinsics/height_img
+    CAM_INTRINSICS_MTX:
+      namespace: /niryo_robot_vision/cam_intrinsics/mtx
+    CAM_INTRINSICS_WIDTH_IMG:
+      namespace: /niryo_robot_vision/cam_intrinsics/width_img
+    CLIENT_STREAM_TOPIC:
+      namespace: /niryo_robot_vision/client_stream_topic
+    DEBUG_COMPRESSION_QUALITY:
+      namespace: /niryo_robot_vision/debug_compression_quality
+    FLIP_IMG:
+      namespace: /niryo_robot_vision/flip_img
+    FRAME_RATE:
+      namespace: /niryo_robot_vision/frame_rate
+    HARDWARE_VERSION:
+      namespace: /niryo_robot_vision/hardware_version
+    INITIALIZED:
+      namespace: /niryo_robot_vision/initialized
+    IS_ACTIVE_RATE:
+      namespace: /niryo_robot_vision/is_active_rate
+    LOG_LEVEL:
+      namespace: /niryo_robot_vision/log_level
+    SIMULATION_MODE:
+      namespace: /niryo_robot_vision/simulation_mode
+    STREAM_COMPRESSION_QUALITY:
+      namespace: /niryo_robot_vision/stream_compression_quality
+  POSES:
+    DYNAMIC_FRAME_DIR:
+      namespace: /niryo_robot_poses_handlers/dynamic_frame_dir
+    GRIP_DIR:
+      namespace: /niryo_robot_poses_handlers/grip_dir
+    INITIALIZED:
+      namespace: /niryo_robot_poses_handlers/initialized
+    LOG_LEVEL:
+      namespace: /niryo_robot_poses_handlers/log_level
+    POSES_DIR:
+      namespace: /niryo_robot_poses_handlers/poses_dir
+    TRAJECTORIES_DIR:
+      namespace: /niryo_robot_poses_handlers/trajectories_dir
+    WORKSPACE_DIR:
+      namespace: /niryo_robot_poses_handlers/workspace_dir
+  PROGRAMS:
+    AUTORUN_FILE_NAME:
+      namespace: /niryo_robot_programs_manager/autorun_file_name
+    BAUDRATE:
+      namespace: /niryo_robot_program_player/baudrate
+      only: {hardware_version: [ned3pro], simulation: false}
+    CONTROL_LOOP_FREQUENCY:
+      namespace: /niryo_robot_program_player/control_loop_frequency
+      only: {hardware_version: [ned3pro], simulation: false}
+    EXECUTE_FROM_STRING_PROGRAM_NAME:
+      namespace: /niryo_robot_programs_manager/execute_from_string_program_name
+    LCD_BOX_ID:
+      namespace: /niryo_robot_program_player/lcd_box_id
+      only: {hardware_version: [ned3pro], simulation: false}
+    NIRYO_STUDIO_TIMEOUT:
+      namespace: /niryo_robot_program_player/niryo_studio_timeout
+      only: {hardware_version: [ned3pro], simulation: false}
+    PORT_NAME:
+      namespace: /niryo_robot_program_player/port_name
+      only: {hardware_version: [ned3pro], simulation: false}
+    PROGRAMS_MANAGER_INITIALIZED:
+      namespace: /niryo_robot_programs_manager/initialized
+    PROGRAMS_MANAGER_LOG_LEVEL:
+      namespace: /niryo_robot_programs_manager/log_level
+    PROGRAMS_MANAGER_PROGRAMS_DIR:
+      namespace: /niryo_robot_programs_manager/programs_dir
+    PROGRAMS_MANAGER_V2_INITIALIZED:
+      namespace: /niryo_robot_programs_manager_v2/initialized
+    PROGRAMS_MANAGER_V2_LOG_LEVEL:
+      namespace: /niryo_robot_programs_manager_v2/log_level
+    PROGRAMS_MANAGER_V2_PROGRAMS_DIR:
+      namespace: /niryo_robot_programs_manager_v2/programs_dir
+    PROGRAM_NUMBER_DELIMITER:
+      namespace: /niryo_robot_program_player/program_number_delimiter
+      only: {hardware_version: [ned3pro], simulation: false}
+    SCREEN_SIZE:
+      namespace: /niryo_robot_program_player/screen_size
+      only: {hardware_version: [ned3pro], simulation: false}
+    STANDALONE:
+      namespace: /niryo_robot_programs_manager/standalone
+    STOP_BUTTON_DEBOUNCE_TIME:
+      namespace: /niryo_robot_program_player/stop_button_debounce_time
+      only: {hardware_version: [ned3pro], simulation: false}
+    TIME_BEFORE_BUTTON_LOCKING:
+      namespace: /niryo_robot_program_player/time_before_button_locking
+      only: {hardware_version: [ned3pro], simulation: false}
+  SOUND:
+    DEFAULT_VOLUME:
+      namespace: /niryo_robot_sound/default_volume
+    DEFAULT_VOLUME_SIMULATION:
+      namespace: /niryo_robot_sound/default_volume_simulation
+    ERROR_SOUND_DELAY:
+      namespace: /niryo_robot_sound/error_sound_delay
+    INITIALIZED:
+      namespace: /niryo_robot_sound/initialized
+    LOG_LEVEL:
+      namespace: /niryo_robot_sound/log_level
+    MAX_VOLUME:
+      namespace: /niryo_robot_sound/max_volume
+    MIN_VOLUME:
+      namespace: /niryo_robot_sound/min_volume
+    PATH_ROBOT_SOUND:
+      namespace: /niryo_robot_sound/path_robot_sound
+    PATH_USER_SOUND:
+      namespace: /niryo_robot_sound/path_user_sound
+    PATH_USER_SOUND_SIMULATION:
+      namespace: /niryo_robot_sound/path_user_sound_simulation
+    ROBOT_SOUNDS_CALIBRATION_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/calibration_sound
+    ROBOT_SOUNDS_CONNECTION_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/connection_sound
+    ROBOT_SOUNDS_DISCONNECTION_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/disconnection_sound
+    ROBOT_SOUNDS_ERROR_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/error_sound
+    ROBOT_SOUNDS_LEARNING_TRAJECTORY_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/learning_trajectory_sound
+    ROBOT_SOUNDS_REBOOT_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/reboot_sound
+    ROBOT_SOUNDS_ROBOT_READY_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/robot_ready_sound
+    ROBOT_SOUNDS_TURN_OFF_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/turn_off_sound
+    ROBOT_SOUNDS_TURN_ON_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/turn_on_sound
+    ROBOT_SOUNDS_WARN_SOUND:
+      namespace: /niryo_robot_sound/robot_sounds/warn_sound
+    SIMULATION_MODE:
+      namespace: /niryo_robot_sound/simulation_mode
+    SOUND_PUBLISH_RATE:
+      namespace: /niryo_robot_sound/sound_publish_rate
+    SOUND_USER_PUBLISH_RATE:
+      namespace: /niryo_robot_sound/sound_user_publish_rate
+    VOLUME_FACTOR:
+      namespace: /niryo_robot_sound/volume_factor
+    VOLUME_FILE_PATH:
+      namespace: /niryo_robot_sound/volume_file_path
+    VOLUME_FILE_PATH_SIMULATION:
+      namespace: /niryo_robot_sound/volume_file_path_simulation
+    VOLUME_PUBLISH_RATE:
+      namespace: /niryo_robot_sound/volume_publish_rate
+  LED_RING:
+    DEFAULT_ALTERNATE_PERIOD:
+      namespace: /niryo_robot_led_ring/default_alternate_period
+    DEFAULT_BREATH_PERIOD:
+      namespace: /niryo_robot_led_ring/default_breath_period
+    DEFAULT_CHASE_PERIOD:
+      namespace: /niryo_robot_led_ring/default_chase_period
+    DEFAULT_COLORWIPE_PERIOD:
+      namespace: /niryo_robot_led_ring/default_colorwipe_period
+    DEFAULT_FLASHING_PERIOD:
+      namespace: /niryo_robot_led_ring/default_flashing_period
+    DEFAULT_GOUPANDDOWN_PERIOD:
+      namespace: /niryo_robot_led_ring/default_goupanddown_period
+    DEFAULT_GOUP_PERIOD:
+      namespace: /niryo_robot_led_ring/default_goup_period
+    DEFAULT_RAINBOWCHASE_PERIOD:
+      namespace: /niryo_robot_led_ring/default_rainbowchase_period
+    DEFAULT_RAINBOWCYCLE_PERIOD:
+      namespace: /niryo_robot_led_ring/default_rainbowcycle_period
+    DEFAULT_RAINBOW_PERIOD:
+      namespace: /niryo_robot_led_ring/default_rainbow_period
+    DEFAULT_SNAKE_PERIOD:
+      namespace: /niryo_robot_led_ring/default_snake_period
+    ENABLE_LED_RING_BCM_PIN:
+      namespace: /niryo_robot_led_ring/enable_led_ring_bcm_pin
+    LED_BRIGHTNESS:
+      namespace: /niryo_robot_led_ring/led_brightness
+    LED_CHANNEL:
+      namespace: /niryo_robot_led_ring/led_channel
+    LED_COUNT:
+      namespace: /niryo_robot_led_ring/led_count
+    LED_DMA:
+      namespace: /niryo_robot_led_ring/led_dma
+    LED_FREQ_HS:
+      namespace: /niryo_robot_led_ring/led_freq_hs
+    LED_INVERT:
+      namespace: /niryo_robot_led_ring/led_invert
+    LED_OFFSET:
+      namespace: /niryo_robot_led_ring/led_offset
+    LED_PIN:
+      namespace: /niryo_robot_led_ring/led_pin
+    LED_RING_MARKERS_PUBLISH_RATE:
+      namespace: /niryo_robot_led_ring/led_ring_markers_publish_rate
+    LOG_LEVEL:
+      namespace: /niryo_robot_led_ring/log_level
+    SIMULATION_LED_MESH_PATH:
+      namespace: /niryo_robot_led_ring/simulation_led_mesh_path
+    SIMULATION_LED_RING_MARKERS_PUBLISH_RATE:
+      namespace: /niryo_robot_led_ring/simulation_led_ring_markers_publish_rate
+    SIMULATION_MODE:
+      namespace: /niryo_robot_led_ring/simulation_mode
+    USE_MESH:
+      namespace: /niryo_robot_led_ring/use_mesh
+  STATUS:
+    ACTION_CONNECTION_TIMEOUT:
+      namespace: /niryo_robot/python_ros_wrapper/action_connection_timeout
+    ACTION_EXECUTE_TIMEOUT:
+      namespace: /niryo_robot/python_ros_wrapper/action_execute_timeout
+    ACTION_PREEMPT_TIMEOUT:
+      namespace: /niryo_robot/python_ros_wrapper/action_preempt_timeout
+    ALERT_REPORT_GET_CPU_TEMPERATURE_FREQUENCY:
+      namespace: /niryo_robot_reports/alert_report/get_cpu_temperature/frequency
+    ALERT_REPORT_GET_CPU_TEMPERATURE_THRESHOLD:
+      namespace: /niryo_robot_reports/alert_report/get_cpu_temperature/threshold
+    ALERT_REPORT_GET_RAM_USAGE_FREQUENCY:
+      namespace: /niryo_robot_reports/alert_report/get_ram_usage/frequency
+    ALERT_REPORT_GET_RAM_USAGE_THRESHOLD:
+      namespace: /niryo_robot_reports/alert_report/get_ram_usage/threshold
+    ALERT_REPORT_GET_ROM_USAGE_FREQUENCY:
+      namespace: /niryo_robot_reports/alert_report/get_rom_usage/frequency
+    ALERT_REPORT_GET_ROM_USAGE_THRESHOLD:
+      namespace: /niryo_robot_reports/alert_report/get_rom_usage/threshold
+    AUTO_DIAGNOSIS:
+      namespace: /niryo_robot_reports/auto_diagnosis
+    CHECK_NODES_FREQUENCY:
+      namespace: /niryo_robot_status/check_nodes_frequency
+    HARDWARE_VERSION:
+      namespace: /niryo_robot/hardware_version
+    IMAGE_VERSION:
+      namespace: /niryo_robot/info/image_version
+      only: {simulation: false}
+    INITIALISATION_PARAMS:
+      namespace: /niryo_robot_status/initialisation_params
+    IP_ADDRESS:
+      namespace: /niryo_robot_user_interface/ip_address
+    METRICS_INITIALIZED:
+      namespace: /niryo_robot_metrics/initialized
+    METRICS_LOG_LEVEL:
+      namespace: /niryo_robot_metrics/log_level
+    NODE_LOGS:
+      namespace: /niryo_robot_status/node_logs
+    REPORTS_INITIALIZED:
+      namespace: /niryo_robot_reports/initialized
+      only: {simulation: false}
+    REPORTS_LOG_LEVEL:
+      namespace: /niryo_robot_reports/log_level
+    ROBOT_TYPE:
+      namespace: /niryo_robot/info/robot_type
+    ROS_VERSION:
+      namespace: /niryo_robot/info/ros_version
+    SERVICE_TIMEOUT:
+      namespace: /niryo_robot/python_ros_wrapper/service_timeout
+    SIMULATION_MODE:
+      namespace: /niryo_robot/simulation_mode
+    STATUS_LOG_LEVEL:
+      namespace: /niryo_robot_status/log_level
+    TCP_PORT:
+      namespace: /niryo_robot_user_interface/tcp_port
+    USER_INTERFACE_INITIALIZED:
+      namespace: /niryo_robot_user_interface/initialized
+    USER_INTERFACE_LOG_LEVEL:
+      namespace: /niryo_robot_user_interface/log_level
+    VITAL_NODES_COMMON:
+      namespace: /niryo_robot_status/vital_nodes_common
+    VITAL_NODES_REAL:
+      namespace: /niryo_robot_status/vital_nodes_real
+  SYSTEM:
+    HARDWARE_VERSION:
+      namespace: /niryo_robot_system_api_client/hardware_version
+    INITIALIZED:
+      namespace: /niryo_robot_system_api_client/initialized
+    LOG_LEVEL:
+      namespace: /niryo_robot_system_api_client/log_level
+  MODBUS:
+    LOG_LEVEL:
+      namespace: /niryo_robot_modbus/log_level
+      only: {simulation: false}
+    SERVER_ADDRESS:
+      namespace: /niryo_robot_modbus/server_address
+      only: {simulation: false}
+    SERVER_PORT:
+      namespace: /niryo_robot_modbus/server_port
+      only: {simulation: false}
+  MOVEIT:
+    ALLOW_TRAJECTORY_EXECUTION:
+      namespace: /move_group/allow_trajectory_execution
+    ARM_KINEMATICS_SOLVER:
+      namespace: /robot_description_kinematics/arm/kinematics_solver
+    ARM_KINEMATICS_SOLVER_SEARCH_RESOLUTION:
+      namespace: /robot_description_kinematics/arm/kinematics_solver_search_resolution
+    ARM_KINEMATICS_SOLVER_TIMEOUT:
+      namespace: /robot_description_kinematics/arm/kinematics_solver_timeout
+    ARM_LONGEST_VALID_SEGMENT_FRACTION:
+      namespace: /move_group/arm/longest_valid_segment_fraction
+    ARM_PLANNER_CONFIGS:
+      namespace: /move_group/arm/planner_configs
+    ARM_PROJECTION_EVALUATOR:
+      namespace: /move_group/arm/projection_evaluator
+    CONTROLLER_LIST:
+      namespace: /move_group/controller_list
+    DEFAULT_PLANNING_PIPELINE:
+      namespace: /move_group/default_planning_pipeline
+    HARDWARE_CONTROL_LOOP_LOOP_HZ:
+      namespace: /move_group/hardware_control_loop/loop_hz
+    JIGGLE_FRACTION:
+      namespace: /move_group/jiggle_fraction
+    JOINT_LIMITS_JOINT_1_HAS_ACCELERATION_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_1/has_acceleration_limits
+    JOINT_LIMITS_JOINT_1_HAS_VELOCITY_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_1/has_velocity_limits
+    JOINT_LIMITS_JOINT_1_MAX_ACCELERATION:
+      namespace: /robot_description_planning/joint_limits/joint_1/max_acceleration
+    JOINT_LIMITS_JOINT_1_MAX_VELOCITY:
+      namespace: /robot_description_planning/joint_limits/joint_1/max_velocity
+    JOINT_LIMITS_JOINT_2_HAS_ACCELERATION_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_2/has_acceleration_limits
+    JOINT_LIMITS_JOINT_2_HAS_VELOCITY_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_2/has_velocity_limits
+    JOINT_LIMITS_JOINT_2_MAX_ACCELERATION:
+      namespace: /robot_description_planning/joint_limits/joint_2/max_acceleration
+    JOINT_LIMITS_JOINT_2_MAX_VELOCITY:
+      namespace: /robot_description_planning/joint_limits/joint_2/max_velocity
+    JOINT_LIMITS_JOINT_3_HAS_ACCELERATION_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_3/has_acceleration_limits
+    JOINT_LIMITS_JOINT_3_HAS_VELOCITY_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_3/has_velocity_limits
+    JOINT_LIMITS_JOINT_3_MAX_ACCELERATION:
+      namespace: /robot_description_planning/joint_limits/joint_3/max_acceleration
+    JOINT_LIMITS_JOINT_3_MAX_VELOCITY:
+      namespace: /robot_description_planning/joint_limits/joint_3/max_velocity
+    JOINT_LIMITS_JOINT_4_HAS_ACCELERATION_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_4/has_acceleration_limits
+    JOINT_LIMITS_JOINT_4_HAS_VELOCITY_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_4/has_velocity_limits
+    JOINT_LIMITS_JOINT_4_MAX_ACCELERATION:
+      namespace: /robot_description_planning/joint_limits/joint_4/max_acceleration
+    JOINT_LIMITS_JOINT_4_MAX_VELOCITY:
+      namespace: /robot_description_planning/joint_limits/joint_4/max_velocity
+    JOINT_LIMITS_JOINT_5_HAS_ACCELERATION_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_5/has_acceleration_limits
+    JOINT_LIMITS_JOINT_5_HAS_VELOCITY_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_5/has_velocity_limits
+    JOINT_LIMITS_JOINT_5_MAX_ACCELERATION:
+      namespace: /robot_description_planning/joint_limits/joint_5/max_acceleration
+    JOINT_LIMITS_JOINT_5_MAX_VELOCITY:
+      namespace: /robot_description_planning/joint_limits/joint_5/max_velocity
+    JOINT_LIMITS_JOINT_6_HAS_ACCELERATION_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_6/has_acceleration_limits
+    JOINT_LIMITS_JOINT_6_HAS_VELOCITY_LIMITS:
+      namespace: /robot_description_planning/joint_limits/joint_6/has_velocity_limits
+    JOINT_LIMITS_JOINT_6_MAX_ACCELERATION:
+      namespace: /robot_description_planning/joint_limits/joint_6/max_acceleration
+    JOINT_LIMITS_JOINT_6_MAX_VELOCITY:
+      namespace: /robot_description_planning/joint_limits/joint_6/max_velocity
+    JOINT_STATE_CONTROLLER_PUBLISH_RATE:
+      namespace: /move_group/joint_state_controller/publish_rate
+    JOINT_STATE_CONTROLLER_TYPE:
+      namespace: /move_group/joint_state_controller/type
+    MAX_RANGE:
+      namespace: /move_group/max_range
+    MAX_SAFE_PATH_COST:
+      namespace: /move_group/max_safe_path_cost
+    MOVEIT_CONTROLLER_MANAGER:
+      namespace: /move_group/moveit_controller_manager
+    MOVEIT_MANAGE_CONTROLLERS:
+      namespace: /move_group/moveit_manage_controllers
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_ACTION_MONITOR_RATE:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/action_monitor_rate
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_ALLOW_PARTIAL_JOINTS_GOAL:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/allow_partial_joints_goal
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_GOAL_TIME:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/goal_time
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_1_GOAL:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_1/goal
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_1_TRAJECTORY:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_1/trajectory
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_2_GOAL:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_2/goal
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_2_TRAJECTORY:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_2/trajectory
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_3_GOAL:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_3/goal
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_3_TRAJECTORY:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_3/trajectory
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_4_GOAL:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_4/goal
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_4_TRAJECTORY:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_4/trajectory
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_5_GOAL:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_5/goal
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_5_TRAJECTORY:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_5/trajectory
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_6_GOAL:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_6/goal
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_JOINT_6_TRAJECTORY:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/joint_6/trajectory
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_CONSTRAINTS_STOPPED_VELOCITY_TOLERANCE:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/constraints/stopped_velocity_tolerance
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_JOINTS:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/joints
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_STATE_PUBLISH_RATE:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/state_publish_rate
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_STOP_TRAJECTORY_DURATION:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/stop_trajectory_duration
+    NIRYO_ROBOT_FOLLOW_JOINT_TRAJECTORY_CONTROLLER_TYPE:
+      namespace: /move_group/niryo_robot_follow_joint_trajectory_controller/type
+    OCTOMAP_RESOLUTION:
+      namespace: /move_group/octomap_resolution
+    OMPL_DISPLAY_RANDOM_VALID_STATES:
+      namespace: /move_group/ompl/display_random_valid_states
+    OMPL_LINK_FOR_EXPLORATION_TREE:
+      namespace: /move_group/ompl/link_for_exploration_tree
+    OMPL_MAXIMUM_WAYPOINT_DISTANCE:
+      namespace: /move_group/ompl/maximum_waypoint_distance
+    OMPL_MINIMUM_WAYPOINT_COUNT:
+      namespace: /move_group/ompl/minimum_waypoint_count
+    OMPL_SIMPLIFY_SOLUTIONS:
+      namespace: /move_group/ompl/simplify_solutions
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_BALANCED:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/balanced
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_CACHE_CC:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/cache_cc
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_EXTENDED_FMT:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/extended_fmt
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_HEURISTICS:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/heuristics
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_NEAREST_K:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/nearest_k
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_NUM_SAMPLES:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/num_samples
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_OPTIMALITY:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/optimality
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_RADIUS_MULTIPLIER:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/radius_multiplier
+    PLANNER_CONFIGS_BFMTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/BFMTkConfigDefault/type
+    PLANNER_CONFIGS_BIESTKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/BiESTkConfigDefault/range
+    PLANNER_CONFIGS_BIESTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/BiESTkConfigDefault/type
+    PLANNER_CONFIGS_BITRRTKCONFIGDEFAULT_COST_THRESHOLD:
+      namespace: /move_group/planner_configs/BiTRRTkConfigDefault/cost_threshold
+    PLANNER_CONFIGS_BITRRTKCONFIGDEFAULT_FROUNTIER_NODE_RATIO:
+      namespace: /move_group/planner_configs/BiTRRTkConfigDefault/frountier_node_ratio
+    PLANNER_CONFIGS_BITRRTKCONFIGDEFAULT_FROUNTIER_THRESHOLD:
+      namespace: /move_group/planner_configs/BiTRRTkConfigDefault/frountier_threshold
+    PLANNER_CONFIGS_BITRRTKCONFIGDEFAULT_INIT_TEMPERATURE:
+      namespace: /move_group/planner_configs/BiTRRTkConfigDefault/init_temperature
+    PLANNER_CONFIGS_BITRRTKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/BiTRRTkConfigDefault/range
+    PLANNER_CONFIGS_BITRRTKCONFIGDEFAULT_TEMP_CHANGE_FACTOR:
+      namespace: /move_group/planner_configs/BiTRRTkConfigDefault/temp_change_factor
+    PLANNER_CONFIGS_BITRRTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/BiTRRTkConfigDefault/type
+    PLANNER_CONFIGS_BKPIECEKCONFIGDEFAULT_BORDER_FRACTION:
+      namespace: /move_group/planner_configs/BKPIECEkConfigDefault/border_fraction
+    PLANNER_CONFIGS_BKPIECEKCONFIGDEFAULT_FAILED_EXPANSION_SCORE_FACTOR:
+      namespace: /move_group/planner_configs/BKPIECEkConfigDefault/failed_expansion_score_factor
+    PLANNER_CONFIGS_BKPIECEKCONFIGDEFAULT_MIN_VALID_PATH_FRACTION:
+      namespace: /move_group/planner_configs/BKPIECEkConfigDefault/min_valid_path_fraction
+    PLANNER_CONFIGS_BKPIECEKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/BKPIECEkConfigDefault/range
+    PLANNER_CONFIGS_BKPIECEKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/BKPIECEkConfigDefault/type
+    PLANNER_CONFIGS_ESTKCONFIGDEFAULT_GOAL_BIAS:
+      namespace: /move_group/planner_configs/ESTkConfigDefault/goal_bias
+    PLANNER_CONFIGS_ESTKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/ESTkConfigDefault/range
+    PLANNER_CONFIGS_ESTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/ESTkConfigDefault/type
+    PLANNER_CONFIGS_FMTKCONFIGDEFAULT_CACHE_CC:
+      namespace: /move_group/planner_configs/FMTkConfigDefault/cache_cc
+    PLANNER_CONFIGS_FMTKCONFIGDEFAULT_EXTENDED_FMT:
+      namespace: /move_group/planner_configs/FMTkConfigDefault/extended_fmt
+    PLANNER_CONFIGS_FMTKCONFIGDEFAULT_HEURISTICS:
+      namespace: /move_group/planner_configs/FMTkConfigDefault/heuristics
+    PLANNER_CONFIGS_FMTKCONFIGDEFAULT_NEAREST_K:
+      namespace: /move_group/planner_configs/FMTkConfigDefault/nearest_k
+    PLANNER_CONFIGS_FMTKCONFIGDEFAULT_NUM_SAMPLES:
+      namespace: /move_group/planner_configs/FMTkConfigDefault/num_samples
+    PLANNER_CONFIGS_FMTKCONFIGDEFAULT_RADIUS_MULTIPLIER:
+      namespace: /move_group/planner_configs/FMTkConfigDefault/radius_multiplier
+    PLANNER_CONFIGS_FMTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/FMTkConfigDefault/type
+    PLANNER_CONFIGS_KPIECEKCONFIGDEFAULT_BORDER_FRACTION:
+      namespace: /move_group/planner_configs/KPIECEkConfigDefault/border_fraction
+    PLANNER_CONFIGS_KPIECEKCONFIGDEFAULT_FAILED_EXPANSION_SCORE_FACTOR:
+      namespace: /move_group/planner_configs/KPIECEkConfigDefault/failed_expansion_score_factor
+    PLANNER_CONFIGS_KPIECEKCONFIGDEFAULT_GOAL_BIAS:
+      namespace: /move_group/planner_configs/KPIECEkConfigDefault/goal_bias
+    PLANNER_CONFIGS_KPIECEKCONFIGDEFAULT_MIN_VALID_PATH_FRACTION:
+      namespace: /move_group/planner_configs/KPIECEkConfigDefault/min_valid_path_fraction
+    PLANNER_CONFIGS_KPIECEKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/KPIECEkConfigDefault/range
+    PLANNER_CONFIGS_KPIECEKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/KPIECEkConfigDefault/type
+    PLANNER_CONFIGS_LAZYPRMKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/LazyPRMkConfigDefault/range
+    PLANNER_CONFIGS_LAZYPRMKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/LazyPRMkConfigDefault/type
+    PLANNER_CONFIGS_LAZYPRMSTARKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/LazyPRMstarkConfigDefault/type
+    PLANNER_CONFIGS_LBKPIECEKCONFIGDEFAULT_BORDER_FRACTION:
+      namespace: /move_group/planner_configs/LBKPIECEkConfigDefault/border_fraction
+    PLANNER_CONFIGS_LBKPIECEKCONFIGDEFAULT_MIN_VALID_PATH_FRACTION:
+      namespace: /move_group/planner_configs/LBKPIECEkConfigDefault/min_valid_path_fraction
+    PLANNER_CONFIGS_LBKPIECEKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/LBKPIECEkConfigDefault/range
+    PLANNER_CONFIGS_LBKPIECEKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/LBKPIECEkConfigDefault/type
+    PLANNER_CONFIGS_LBTRRTKCONFIGDEFAULT_EPSILON:
+      namespace: /move_group/planner_configs/LBTRRTkConfigDefault/epsilon
+    PLANNER_CONFIGS_LBTRRTKCONFIGDEFAULT_GOAL_BIAS:
+      namespace: /move_group/planner_configs/LBTRRTkConfigDefault/goal_bias
+    PLANNER_CONFIGS_LBTRRTKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/LBTRRTkConfigDefault/range
+    PLANNER_CONFIGS_LBTRRTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/LBTRRTkConfigDefault/type
+    PLANNER_CONFIGS_PDSTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/PDSTkConfigDefault/type
+    PLANNER_CONFIGS_PRMKCONFIGDEFAULT_MAX_NEAREST_NEIGHBORS:
+      namespace: /move_group/planner_configs/PRMkConfigDefault/max_nearest_neighbors
+    PLANNER_CONFIGS_PRMKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/PRMkConfigDefault/type
+    PLANNER_CONFIGS_PRMSTARKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/PRMstarkConfigDefault/type
+    PLANNER_CONFIGS_PROJESTKCONFIGDEFAULT_GOAL_BIAS:
+      namespace: /move_group/planner_configs/ProjESTkConfigDefault/goal_bias
+    PLANNER_CONFIGS_PROJESTKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/ProjESTkConfigDefault/range
+    PLANNER_CONFIGS_PROJESTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/ProjESTkConfigDefault/type
+    PLANNER_CONFIGS_RRTCONNECTKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/RRTConnectkConfigDefault/range
+    PLANNER_CONFIGS_RRTCONNECTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/RRTConnectkConfigDefault/type
+    PLANNER_CONFIGS_RRTKCONFIGDEFAULT_GOAL_BIAS:
+      namespace: /move_group/planner_configs/RRTkConfigDefault/goal_bias
+    PLANNER_CONFIGS_RRTKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/RRTkConfigDefault/range
+    PLANNER_CONFIGS_RRTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/RRTkConfigDefault/type
+    PLANNER_CONFIGS_RRTSTARKCONFIGDEFAULT_DELAY_COLLISION_CHECKING:
+      namespace: /move_group/planner_configs/RRTstarkConfigDefault/delay_collision_checking
+    PLANNER_CONFIGS_RRTSTARKCONFIGDEFAULT_GOAL_BIAS:
+      namespace: /move_group/planner_configs/RRTstarkConfigDefault/goal_bias
+    PLANNER_CONFIGS_RRTSTARKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/RRTstarkConfigDefault/range
+    PLANNER_CONFIGS_RRTSTARKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/RRTstarkConfigDefault/type
+    PLANNER_CONFIGS_SBLKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/SBLkConfigDefault/range
+    PLANNER_CONFIGS_SBLKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/SBLkConfigDefault/type
+    PLANNER_CONFIGS_SPARSKCONFIGDEFAULT_DENSE_DELTA_FRACTION:
+      namespace: /move_group/planner_configs/SPARSkConfigDefault/dense_delta_fraction
+    PLANNER_CONFIGS_SPARSKCONFIGDEFAULT_MAX_FAILURES:
+      namespace: /move_group/planner_configs/SPARSkConfigDefault/max_failures
+    PLANNER_CONFIGS_SPARSKCONFIGDEFAULT_SPARSE_DELTA_FRACTION:
+      namespace: /move_group/planner_configs/SPARSkConfigDefault/sparse_delta_fraction
+    PLANNER_CONFIGS_SPARSKCONFIGDEFAULT_STRETCH_FACTOR:
+      namespace: /move_group/planner_configs/SPARSkConfigDefault/stretch_factor
+    PLANNER_CONFIGS_SPARSKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/SPARSkConfigDefault/type
+    PLANNER_CONFIGS_SPARSTWOKCONFIGDEFAULT_DENSE_DELTA_FRACTION:
+      namespace: /move_group/planner_configs/SPARStwokConfigDefault/dense_delta_fraction
+    PLANNER_CONFIGS_SPARSTWOKCONFIGDEFAULT_MAX_FAILURES:
+      namespace: /move_group/planner_configs/SPARStwokConfigDefault/max_failures
+    PLANNER_CONFIGS_SPARSTWOKCONFIGDEFAULT_SPARSE_DELTA_FRACTION:
+      namespace: /move_group/planner_configs/SPARStwokConfigDefault/sparse_delta_fraction
+    PLANNER_CONFIGS_SPARSTWOKCONFIGDEFAULT_STRETCH_FACTOR:
+      namespace: /move_group/planner_configs/SPARStwokConfigDefault/stretch_factor
+    PLANNER_CONFIGS_SPARSTWOKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/SPARStwokConfigDefault/type
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_DEGREE:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/degree
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_ESTIMATED_DIMENSION:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/estimated_dimension
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_GOAL_BIAS:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/goal_bias
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_MAX_DEGREE:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/max_degree
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_MAX_PTS_PER_LEAF:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/max_pts_per_leaf
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_MIN_DEGREE:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/min_degree
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_MIN_VALID_PATH_FRACTION:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/min_valid_path_fraction
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/range
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/type
+    PLANNER_CONFIGS_STRIDEKCONFIGDEFAULT_USE_PROJECTED_DISTANCE:
+      namespace: /move_group/planner_configs/STRIDEkConfigDefault/use_projected_distance
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_FROUNTIERNODERATIO:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/frountierNodeRatio
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_FROUNTIER_THRESHOLD:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/frountier_threshold
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_GOAL_BIAS:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/goal_bias
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_INIT_TEMPERATURE:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/init_temperature
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_K_CONSTANT:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/k_constant
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_MAX_STATES_FAILED:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/max_states_failed
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_MIN_TEMPERATURE:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/min_temperature
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_RANGE:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/range
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_TEMP_CHANGE_FACTOR:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/temp_change_factor
+    PLANNER_CONFIGS_TRRTKCONFIGDEFAULT_TYPE:
+      namespace: /move_group/planner_configs/TRRTkConfigDefault/type
+    PLANNING_PLUGIN:
+      namespace: /move_group/planning_plugin
+    PLANNING_SCENE_MONITOR_PUBLISH_GEOMETRY_UPDATES:
+      namespace: /move_group/planning_scene_monitor/publish_geometry_updates
+    PLANNING_SCENE_MONITOR_PUBLISH_PLANNING_SCENE:
+      namespace: /move_group/planning_scene_monitor/publish_planning_scene
+    PLANNING_SCENE_MONITOR_PUBLISH_PLANNING_SCENE_HZ:
+      namespace: /move_group/planning_scene_monitor/publish_planning_scene_hz
+    PLANNING_SCENE_MONITOR_PUBLISH_STATE_UPDATES:
+      namespace: /move_group/planning_scene_monitor/publish_state_updates
+    PLANNING_SCENE_MONITOR_PUBLISH_TRANSFORMS_UPDATES:
+      namespace: /move_group/planning_scene_monitor/publish_transforms_updates
+    PLAN_EXECUTION_MAX_REPLAN_ATTEMPTS:
+      namespace: /move_group/plan_execution/max_replan_attempts
+    PLAN_EXECUTION_RECORD_TRAJECTORY_STATE_FREQUENCY:
+      namespace: /move_group/plan_execution/record_trajectory_state_frequency
+    REQUEST_ADAPTERS:
+      namespace: /move_group/request_adapters
+    ROBOT_DESCRIPTION_SEMANTIC:
+      namespace: /robot_description_semantic
+    SENSE_FOR_PLAN_DISCARD_OVERLAPPING_COST_SOURCES:
+      namespace: /move_group/sense_for_plan/discard_overlapping_cost_sources
+    SENSE_FOR_PLAN_MAX_COST_SOURCES:
+      namespace: /move_group/sense_for_plan/max_cost_sources
+    SENSE_FOR_PLAN_MAX_LOOK_ATTEMPTS:
+      namespace: /move_group/sense_for_plan/max_look_attempts
+    SENSE_FOR_PLAN_MAX_SAFE_PATH_COST:
+      namespace: /move_group/sense_for_plan/max_safe_path_cost
+    START_STATE_MAX_BOUNDS_ERROR:
+      namespace: /move_group/start_state_max_bounds_error
+    TRAJECTORY_EXECUTION_ALLOWED_EXECUTION_DURATION_SCALING:
+      namespace: /move_group/trajectory_execution/allowed_execution_duration_scaling
+    TRAJECTORY_EXECUTION_ALLOWED_GOAL_DURATION_MARGIN:
+      namespace: /move_group/trajectory_execution/allowed_goal_duration_margin
+    TRAJECTORY_EXECUTION_ALLOWED_START_TOLERANCE:
+      namespace: /move_group/trajectory_execution/allowed_start_tolerance
+    TRAJECTORY_EXECUTION_EXECUTION_DURATION_MONITORING:
+      namespace: /move_group/trajectory_execution/execution_duration_monitoring
+    TRAJECTORY_EXECUTION_EXECUTION_VELOCITY_SCALING:
+      namespace: /move_group/trajectory_execution/execution_velocity_scaling
+    TRAJECTORY_EXECUTION_WAIT_FOR_TRAJECTORY_COMPLETION:
+      namespace: /move_group/trajectory_execution/wait_for_trajectory_completion
+  TF:
+    ROBOT_DESCRIPTION:
+      namespace: /robot_description
+    ROBOT_DESCRIPTION_TF2:
+      namespace: /robot_description_tf2
+  ROS:
+    ACTUAL_PORT:
+      namespace: /rosbridge_websocket/actual_port
+    ASSET_URI_ALLOWLIST:
+      namespace: /foxglove_bridge/asset_uri_allowlist
+    AUTHENTICATE:
+      namespace: /rosbridge_websocket/authenticate
+    BSON_ONLY_MODE:
+      namespace: /rosbridge_websocket/bson_only_mode
+    CAPABILITIES:
+      namespace: /foxglove_bridge/capabilities
+    CERTFILE:
+      namespace: /foxglove_bridge/certfile
+    CLIENT_TOPIC_WHITELIST:
+      namespace: /foxglove_bridge/client_topic_whitelist
+    DELAY_BETWEEN_MESSAGES:
+      namespace: /rosbridge_websocket/delay_between_messages
+    FOXGLOVE_BRIDGE_ADDRESS:
+      namespace: /foxglove_bridge/address
+    FOXGLOVE_BRIDGE_PORT:
+      namespace: /foxglove_bridge/port
+    FRAGMENT_TIMEOUT:
+      namespace: /rosbridge_websocket/fragment_timeout
+    KEYFILE:
+      namespace: /foxglove_bridge/keyfile
+    MAX_MESSAGE_SIZE:
+      namespace: /rosbridge_websocket/max_message_size
+    MAX_UPDATE_MS:
+      namespace: /foxglove_bridge/max_update_ms
+    NUM_WORKER_THREADS:
+      namespace: /foxglove_nodelet_manager/num_worker_threads
+    PARAM_WHITELIST:
+      namespace: /foxglove_bridge/param_whitelist
+    RETRY_STARTUP_DELAY:
+      namespace: /rosbridge_websocket/retry_startup_delay
+    ROSAPI_PARAMS_GLOB:
+      namespace: /rosapi/params_glob
+    ROSAPI_SERVICES_GLOB:
+      namespace: /rosapi/services_glob
+    ROSAPI_TOPICS_GLOB:
+      namespace: /rosapi/topics_glob
+    ROSBRIDGE_WEBSOCKET_ADDRESS:
+      namespace: /rosbridge_websocket/address
+    ROSBRIDGE_WEBSOCKET_PARAMS_GLOB:
+      namespace: /rosbridge_websocket/params_glob
+    ROSBRIDGE_WEBSOCKET_PORT:
+      namespace: /rosbridge_websocket/port
+    ROSBRIDGE_WEBSOCKET_SERVICES_GLOB:
+      namespace: /rosbridge_websocket/services_glob
+    ROSBRIDGE_WEBSOCKET_TOPICS_GLOB:
+      namespace: /rosbridge_websocket/topics_glob
+    ROSDISTRO:
+      namespace: /rosdistro
+    ROSVERSION:
+      namespace: /rosversion
+    SEND_BUFFER_LIMIT:
+      namespace: /foxglove_bridge/send_buffer_limit
+    SERVICE_TYPE_RETRIEVAL_TIMEOUT_MS:
+      namespace: /foxglove_bridge/service_type_retrieval_timeout_ms
+    SERVICE_WHITELIST:
+      namespace: /foxglove_bridge/service_whitelist
+    TLS:
+      namespace: /foxglove_bridge/tls
+    TOPIC_WHITELIST:
+      namespace: /foxglove_bridge/topic_whitelist
+    UNREGISTER_TIMEOUT:
+      namespace: /rosbridge_websocket/unregister_timeout
+    USE_COMPRESSION:
+      namespace: /rosbridge_websocket/use_compression
+    WEBSOCKET_EXTERNAL_PORT:
+      namespace: /rosbridge_websocket/websocket_external_port
+    WEBSOCKET_PING_INTERVAL:
+      namespace: /rosbridge_websocket/websocket_ping_interval
+    WEBSOCKET_PING_TIMEOUT:
+      namespace: /rosbridge_websocket/websocket_ping_timeout

@@ -140,6 +140,29 @@ test_job:
   allow_failure: true
   when: manual
 
+# Starts the simulated stack and fails when niryo_robot_bringup/config/ros_interfaces.yaml differs from its ROS graph
+.abstract_check_ros_interfaces:
+  stage: test
+  needs:
+    - build_amd
+  before_script:
+    - mv install $CATKIN_WS/
+  script:
+    - source /root/setup.bash
+    - source /root/catkin_ws_venv/bin/activate
+    - /entrypoint.sh &
+    - rosrun niryo_robot_bringup check_ros_interfaces.py
+
+check_ros_interfaces_ned2:
+  extends: .abstract_check_ros_interfaces
+  variables:
+    HARDWARE_VERSION: ned2
+
+check_ros_interfaces_ned3pro:
+  extends: .abstract_check_ros_interfaces
+  variables:
+    HARDWARE_VERSION: ned3pro
+
 lint:
   stage: test
   dependencies:

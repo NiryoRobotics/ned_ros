@@ -4,6 +4,8 @@ message( STATUS "\n## Reading ${PROJECT_NAME}/CMakeLists.txt...")
 
 find_package(catkin REQUIRED)
 
+catkin_python_setup()
+
 catkin_package()
 
 #############
@@ -15,6 +17,7 @@ catkin_package()
 #############
 
 if(CATKIN_ENABLE_TESTING)
+  catkin_add_nosetests(test/test_ros_interfaces_checker.py)
 
   ##########################
   ## Static code analysis ##
@@ -22,7 +25,8 @@ if(CATKIN_ENABLE_TESTING)
   find_package(roslint QUIET)
 
   if(roslint_FOUND)
-      roslint_cpp(empty)
+      set(ROSLINT_PYTHON_OPTS "1>&2")
+      roslint_python()
   else()
       message(WARNING "roslint not found. Skipping roslint target building")
   endif()
