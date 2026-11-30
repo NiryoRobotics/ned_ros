@@ -2734,11 +2734,13 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
 
     def get_workspace_poses(self, name):
         """
-        Gets the 4 workspace poses of the workspace called 'name'
+        Gets the 4 robot poses used to create the workspace called 'name'.
+        A workspace created from points has no poses: an empty list is returned.
+        Use get_workspace_points to get the corners of the workspace.
 
         :param name: workspace name
         :type name: str
-        :return: List of the 4 workspace poses
+        :return: List of the 4 robot poses, in the order given at creation
         :rtype: list[Pose]
         """
         from niryo_robot_poses_handlers.srv import GetWorkspaceRobotPoses
@@ -2751,11 +2753,11 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
 
     def get_workspace_points(self, name):
         """
-        Gets the 4 workspace points of the workspace called 'name'
+        Gets the 4 corners of the workspace called 'name'
 
         :param name: workspace name
         :type name: str
-        :return: List of the 4 workspace poses
+        :return: List of the 4 corners [x, y, z], the origin first
         :rtype: list[list[float]]
         """
         from niryo_robot_poses_handlers.srv import GetWorkspacePoints
