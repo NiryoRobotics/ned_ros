@@ -1,0 +1,511 @@
+# Interface contract: RPi. Maintained by hand, see ../README.md
+
+component: RPi
+node: /niryo_robot_rpi
+status: active
+description: >-
+  Raspberry Pi board management: IO panel (digital / analog IOs), top button, fans,
+  shutdown / reboot, storage and logs, hotspot button (Ned2 / Ned3 Pro), status LED (Niryo One /
+  Ned). A fake node replaces it in simulation.
+
+provides:
+  - key: digitalIoStatus
+    tags: [rpi]
+    name: /niryo_robot_rpi/digital_io_state
+    kind: topic
+    role: publish
+    type: niryo_robot_rpi/DigitalIOState
+    rate: 10 Hz + on change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      State (name, mode, value) of every digital input and output of the base panel; on Ned2 / Ned3
+      Pro it also contains the end effector digital IOs.
+
+  - key: analogIoStatus
+    tags: [rpi]
+    name: /niryo_robot_rpi/analog_io_state
+    kind: topic
+    role: publish
+    type: niryo_robot_rpi/AnalogIOState
+    rate: 10 Hz
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Value (V) of every analog input and output of the base panel (empty on Niryo One / Ned, which
+      have no analog IOs).
+
+  - key: getDigitalIo
+    tags: [rpi]
+    name: /niryo_robot_rpi/get_digital_io
+    kind: service
+    role: server
+    type: niryo_robot_rpi/GetDigitalIO
+    example: "rosservice call /niryo_robot_rpi/get_digital_io \"{name: 'DI1'}\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Read one digital IO by name (e.g. "DI1", "DO2").
+
+  - key: setDigitalIo
+    tags: [rpi]
+    name: /niryo_robot_rpi/set_digital_io
+    kind: service
+    role: server
+    type: niryo_robot_rpi/SetDigitalIO
+    example: "rosservice call /niryo_robot_rpi/set_digital_io \"{name: 'DO1', value: true}\""
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Set one digital output by name.
+
+  - key: setDigitalIoMode
+    tags: [rpi, deprecated]
+    name: /niryo_robot_rpi/set_digital_io_mode
+    kind: service
+    role: server
+    type: niryo_robot_rpi/SetIOMode
+    models: [niryo_one, ned]
+    audience: [clients, internal, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Set a configurable pin as input or output (Niryo One / Ned panel only; the Ned2 / Ned3 Pro IOs
+      have a fixed direction).
+
+  - key: getAnalogIo
+    tags: [rpi]
+    name: /niryo_robot_rpi/get_analog_io
+    kind: service
+    role: server
+    type: niryo_robot_rpi/GetAnalogIO
+    models: [ned2, ned3_pro]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Read one analog IO (V) by name.
+
+  - key: setAnalogIo
+    tags: [rpi]
+    name: /niryo_robot_rpi/set_analog_io
+    kind: service
+    role: server
+    type: niryo_robot_rpi/SetAnalogIO
+    example: "rosservice call /niryo_robot_rpi/set_analog_io \"{name: 'AO1', value: 5.0}\""
+    models: [ned2, ned3_pro]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Set one analog output (V) by name.
+
+  - key: scanI2cBus
+    tags: [rpi]
+    name: /niryo_robot_rpi/scan_i2c_bus
+    kind: service
+    role: server
+    type: niryo_robot_rpi/ScanI2CBus
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Scan the I2C bus and report the missing components (MCP, DAC, ADC, sound card).
+
+  - key: emergencyStopStatus
+    tags: [rpi]
+    name: /niryo_robot_rpi/estop_status
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: On change
+    latched: false
+    queue_size: 10
+    models: [ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Emergency stop state read on the 12 V monitoring pin. Only advertised on Ned3 Pro.
+
+  - key: shutdownRobot
+    tags: [rpi]
+    name: /niryo_robot_rpi/shutdown_rpi
+    kind: service
+    role: server
+    type: niryo_robot_msgs/AdvertiseShutdown
+    example: "rosservice call /niryo_robot_rpi/shutdown_rpi \"value: 2\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Shut down or reboot the Raspberry Pi. The new state is first announced to niryo_robot_status
+      and the learning mode is activated.
+
+  - key: programPauseStatus
+    tags: [rpi]
+    name: /niryo_robot_rpi/pause_state
+    kind: topic
+    role: publish
+    type: niryo_robot_arm_commander/PausePlanExecution
+    rate: On change
+    latched: true
+    queue_size: 1
+    models: [all]
+    audience: [internal, clients]
+    availability: [real, sim]
+    description: >-
+      Program pause state driven by the top button (play, pause, resume, cancel, standby).
+
+  - key: setTopButtonMode
+    tags: [rpi]
+    name: /niryo_robot/rpi/change_button_mode
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Change the action of the top button (e.g. trigger the autorun program, nothing...).
+
+  - key: userButtonPressedStatus
+    tags: [rpi]
+    name: /niryo_robot/rpi/is_button_pressed
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: On change
+    latched: true
+    queue_size: 1
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      State of the top button (Niryo One / Ned, simulation) or of the end effector custom button
+      (Ned2 / Ned3 Pro).
+
+  - key: savePositionRequestedEvent
+    tags: [rpi]
+    name: /niryo_robot/blockly/save_current_point
+    kind: topic
+    role: publish
+    type: std_msgs/Int32
+    rate: On change
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [internal, clients]
+    availability: [real, sim]
+    description: >-
+      Request to save the current position (end effector save button, or top button on Niryo One /
+      Ned).
+
+  - key: hotspotButtonStatus
+    tags: [rpi]
+    name: /niryo_robot/hotspot_button_state
+    kind: topic
+    role: publish
+    type: niryo_robot_rpi/HotspotButtonStatus
+    rate: On change
+    latched: false
+    queue_size: 1
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Press of the hotspot button (short / long / very long).
+
+  - key: storageStatus
+    tags: [rpi]
+    name: /niryo_robot_rpi/storage_status
+    kind: topic
+    role: publish
+    type: niryo_robot_rpi/StorageStatus
+    rate: 0.33 Hz
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      ROS log size and disk space (MB), purge-on-startup flag.
+
+  - key: rosLogStatus
+    tags: [rpi]
+    name: /niryo_robot_rpi/ros_log_status
+    kind: topic
+    role: publish
+    type: niryo_robot_rpi/LogStatus
+    rate: 0.33 Hz
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      ROS log size and available disk space (MB), purge-on-startup flag.
+
+  - key: purgeRosLogs
+    tags: [rpi]
+    name: /niryo_robot_rpi/purge_ros_logs
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Delete the ROS logs (the request value is ignored).
+
+  - key: setRosLogPurgeOnStartup
+    tags: [rpi]
+    name: /niryo_robot_rpi/set_purge_ros_log_on_startup
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Enable (1) or disable (0) the purge of the ROS logs at startup.
+
+  - key: baseLedColorStatus
+    tags: [rpi, deprecated]
+    name: /niryo_robot/rpi/led_state
+    kind: topic
+    role: publish
+    type: std_msgs/Int8
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [niryo_one, ned]
+    audience: [deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Color of the status LED of the Niryo One / Ned base.
+
+  - key: setBaseLedColor
+    tags: [rpi, deprecated]
+    name: /niryo_robot/rpi/set_led_state
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    models: [niryo_one, ned]
+    audience: [deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Set the color of the status LED of the Niryo One / Ned base.
+
+  - key: blinkBaseLed
+    tags: [rpi, deprecated]
+    name: /niryo_robot_rpi/set_led_custom_blinker
+    kind: service
+    role: server
+    type: niryo_robot_rpi/LedBlinker
+    models: [niryo_one, ned]
+    audience: [deprecated_models, internal]
+    availability: [real, sim]
+    description: >-
+      Blink the base status LED (1 to 100 Hz, duration 0 = infinite).
+
+  - key: rpiHardwareVersionParam
+    tags: [rpi]
+    name: /niryo_robot_rpi/hardware_version
+    kind: parameter
+    role: read
+    type: string
+    schema: |-
+      string: one | ned | ned2 | ned3pro
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Robot model seen by the node (one, ned, ned2, ned3pro); selects the Niryo One / Ned or the
+      Ned2 / Ned3 Pro panel.
+
+uses:
+  - name: /niryo_robot_hardware_interface/hardware_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/HardwareStatus
+    qos_note: No queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      CPU temperature, used to drive the fans (and the status LED on Niryo One / Ned).
+
+  - name: /niryo_robot_status/robot_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_status/RobotStatus
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Shutdown of the panel when the robot goes to SHUTDOWN / REBOOT; top button and end effector
+      panel behaviour.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/free_drive_button_status
+    kind: topic
+    role: subscribe
+    type: end_effector_interface/EEButtonStatus
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Free drive button: toggles the learning mode.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/save_pos_button_status
+    kind: topic
+    role: subscribe
+    type: end_effector_interface/EEButtonStatus
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Save button: republished on /niryo_robot/blockly/save_current_point.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/custom_button_status
+    kind: topic
+    role: subscribe
+    type: end_effector_interface/EEButtonStatus
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Custom button: grasp / release the tool.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/io_state
+    kind: topic
+    role: subscribe
+    type: end_effector_interface/EEIOState
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      End effector digital IOs, merged into digital_io_state.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/set_ee_io_state
+    kind: service
+    role: client
+    type: end_effector_interface/SetEEDigitalOut
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Set the end effector digital output (through set_digital_io).
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state
+    kind: service
+    role: client
+    type: std_srvs/SetBool
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Force the end effector digital input state (simulated panel).
+
+  - name: /niryo_robot/learning_mode/activate
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetBool
+    models: [all]
+    audience: [internal]
+    description: >-
+      Learning mode from the free drive button, and before shutdown / reboot.
+
+  - name: /niryo_robot/joints_interface/calibrate_motors
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Auto calibration from the end effector buttons.
+
+  - name: /niryo_robot_arm_commander/stop_command
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [internal]
+    description: >-
+      Stop the arm before a shutdown (top button long press).
+
+  - name: /niryo_robot_programs_manager_v2/execute_program_autorun
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [internal]
+    description: >-
+      Run the autorun program from the top button.
+
+  - name: /niryo_robot_programs_manager_v2/execute_program
+    kind: action
+    role: client
+    type: niryo_robot_programs_manager_v2/ExecuteProgram
+    models: [all]
+    audience: [internal]
+    description: >-
+      Cancels all the goals to stop the running program (top button, shutdown).
+
+  - name: /niryo_robot_programs_manager/program_is_running
+    kind: topic
+    role: subscribe
+    type: niryo_robot_programs_manager/ProgramIsRunning
+    qos_note: No queue_size
+    models: [niryo_one, ned]
+    audience: [deprecated_models]
+    description: >-
+      Program state for the top button of Niryo One / Ned (programs manager v1).
+
+  - name: /niryo_robot_status/advertise_shutdown
+    kind: service
+    role: client
+    type: niryo_robot_msgs/AdvertiseShutdown
+    models: [all]
+    audience: [internal]
+    description: >-
+      Announce the shutdown / reboot to the robot status before executing it.
+
+  - name: /niryo_robot_sound/overlay
+    kind: service
+    role: client
+    type: niryo_robot_sound/PlaySound
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Play the "connected" sound when the hotspot is switched.
+
+  - name: /niryo_robot_sound/sound
+    kind: topic
+    role: subscribe
+    type: std_msgs/String
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Waits for the end of the shutdown sound before powering off.
+
+  - name: /niryo_robot/ttl_driver/set_dxl_leds
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [ned]
+    audience: [deprecated_models]
+    description: >-
+      Mirror the status LED color on the Dynamixel LEDs (Niryo One / Ned).
+
+  - name: /niryo_robot/reboot_motors
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [internal]
+    description: >-
+      Never called (the calling code is disabled). The service does not exist: the real one is
+      /niryo_robot_hardware_interface/reboot_motors.

@@ -1,0 +1,142 @@
+# Interface contract: TTL driver. Maintained by hand, see ../README.md
+
+component: TTL driver
+node: "/niryo_robot_hardware_interface\n(sub-namespace /niryo_robot_hardware_interface/ttl_driver)"
+status: active
+description: >-
+  Driver of the TTL (Dynamixel protocol 2.0) bus: Dynamixel motors, TTL steppers (Ned2 / Ned3 Pro),
+  end effector panel, tools and TTL conveyors.
+
+provides:
+  - key: endEffectorCollisionStatus
+    tags: [ttl_driver]
+    name: /niryo_robot/end_effector_interface/collision_detected
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: 100 Hz
+    latched: true
+    queue_size: 1
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      True while the end effector panel reports a collision (always false without end effector). The
+      joints interface already stops the arm on a collision; no node of the stack subscribes to this
+      topic.
+    details: >-
+      The arm commander subscribes to /niryo_robot/hardware_interface/collision_detected instead:
+      the two names do not match, so it never receives this topic.
+
+  - key: ttlStepperCalibrationStatus
+    tags: [ttl_driver, debug]
+    name: /niryo_robot_hardware_interface/ttl_driver/calibration_status
+    kind: topic
+    role: publish
+    type: ttl_driver/CalibrationStatus
+    rate: During a calibration, at each homing status read of the TTL loop (to confirm)
+    latched: true
+    queue_size: 1
+    models: [ned2, ned3_pro]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Calibration (homing) status of the TTL steppers: ids[] and status[] (unknown, calibrating,
+      calibrated, error). A message may contain only the first steppers, the list being published
+      while it is built.
+
+  - key: setDynamixelLeds
+    tags: [ttl_driver, deprecated]
+    name: /niryo_robot/ttl_driver/set_dxl_leds
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    example: "rosservice call /niryo_robot/ttl_driver/set_dxl_leds \"value: 2\""
+    models: [all]
+    audience: [deprecated_models, internal]
+    availability: [real, sim]
+    description: >-
+      Set the LED color of the Dynamixel motors of the configured LED motor type (value 0-7, bitmask
+      1 red, 2 green, 4 blue). Status SUCCESS or TTL_WRITE_ERROR; no-op SUCCESS in simulation.
+
+  - key: writeTtlRegister
+    tags: [ttl_driver, debug]
+    name: /niryo_robot/ttl_driver/send_custom_value
+    kind: service
+    role: server
+    type: ttl_driver/WriteCustomValue
+    example: "rosservice call /niryo_robot/ttl_driver/send_custom_value \"{id: 5, value: 200, reg_address: 112, byte_number: 4}\""
+    models: [all]
+    audience: [internal, debug]
+    availability: [real, sim]
+    description: >-
+      Write a raw register of a TTL device: id, reg_address, value, byte_number (1, 2 or 4).
+
+  - key: readTtlRegister
+    tags: [ttl_driver, debug]
+    name: /niryo_robot/ttl_driver/read_custom_value
+    kind: service
+    role: server
+    type: ttl_driver/ReadCustomValue
+    example: "rosservice call /niryo_robot/ttl_driver/read_custom_value \"{id: 5, reg_address: 112, byte_number: 4}\""
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Read a raw register of a TTL device: id, reg_address, byte_number (1, 2 or 4).
+
+  - key: readDynamixelPid
+    tags: [ttl_driver, debug]
+    name: /niryo_robot/ttl_driver/read_pid_value
+    kind: service
+    role: server
+    type: ttl_driver/ReadPIDValue
+    example: "rosservice call /niryo_robot/ttl_driver/read_pid_value \"id: 5\""
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Read the position P/I/D, velocity P/I and feed-forward 1/2 gains of a Dynamixel motor (raw
+      register values).
+
+  - key: writeDynamixelPid
+    tags: [ttl_driver, debug]
+    name: /niryo_robot/ttl_driver/write_pid_value
+    kind: service
+    role: server
+    type: ttl_driver/WritePIDValue
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Queue a write of the PID / feed-forward gains and the velocity / acceleration profiles of a
+      Dynamixel motor. SUCCESS only means the command was queued.
+
+  - key: readStepperVelocityProfile
+    tags: [ttl_driver, debug]
+    name: /niryo_robot/ttl_driver/read_velocity_profile
+    kind: service
+    role: server
+    type: ttl_driver/ReadVelocityProfile
+    example: "rosservice call /niryo_robot/ttl_driver/read_velocity_profile \"id: 2\""
+    models: [ned2, ned3_pro]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Read the velocity profile of a TTL stepper, converted to rad/s (v_start, v_1, v_max, v_stop)
+      and rad/s^2 (a_1, a_max, d_max, d_1).
+
+  - key: writeStepperVelocityProfile
+    tags: [ttl_driver, debug]
+    name: /niryo_robot/ttl_driver/write_velocity_profile
+    kind: service
+    role: server
+    type: ttl_driver/WriteVelocityProfile
+    models: [ned2, ned3_pro]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Queue a write of the velocity profile of a TTL stepper (rad/s, rad/s^2). SUCCESS only means
+      the command was queued.
+
+uses: []

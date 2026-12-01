@@ -1,0 +1,16 @@
+component: Beta
+node: /beta
+status: active
+description: Second test component.
+provides:
+  - key: betaDoIt
+    tags: [control]
+    name: /beta/do_it
+    kind: service
+    role: server
+    type: std_srvs/Trigger
+    models: [all]
+    audience: [clients]
+    availability: [real]
+    description: Does it.
+uses: []

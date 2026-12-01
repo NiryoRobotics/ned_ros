@@ -1,0 +1,177 @@
+# Interface contract: Hardware interface. Maintained by hand, see ../README.md
+
+component: Hardware interface
+node: /niryo_robot_hardware_interface
+status: active
+description: >-
+  Main low-level node: instantiates the CPU, TTL, CAN, tools, end effector, joints and conveyor
+  interfaces in one process, aggregates the hardware status and firmware versions, and stops /
+  reboots the motors on emergency stop.
+
+provides:
+  - key: hardwareStatus
+    tags: [hardware_interface]
+    name: /niryo_robot_hardware_interface/hardware_status
+    kind: topic
+    role: publish
+    type: niryo_robot_msgs/HardwareStatus
+    rate: 2 Hz
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Aggregated hardware status: bus connection, CPU temperature (degC), hardware version,
+      calibration flags, hardware_state, and per motor its type, temperature (degC), voltage (V) and
+      hardware error.
+    details: >-
+      hardware_state is NORMAL, DEBUG during a motors report or REBOOT during a reboot. The motors
+      are the joints, "End Effector", "Tool" and "Conveyor_<id>". error_message concatenates the CAN
+      and TTL bus errors and, while a board waits for its firmware update, the "Waiting for the
+      firmware update" lines.
+
+  - key: softwareVersionsStatus
+    tags: [hardware_interface]
+    name: /niryo_robot_hardware_interface/software_version
+    kind: topic
+    role: publish
+    type: niryo_robot_msgs/SoftwareVersion
+    rate: 2 Hz
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Robot software versions: Raspberry Pi image, ROS stack, hardware version, and for each motor
+      board (joints, end effector, tool, conveyors) its name, firmware version and model number.
+    details: >-
+      While a firmware update is pending, the boards are not initialized and the versions read at
+      startup are published instead.
+
+  - key: startMotorsReport
+    tags: [hardware_interface, debug]
+    name: /niryo_robot_hardware_interface/launch_motors_report
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Run a motors self test on the TTL bus and, if enabled, the CAN bus; the control loops are
+      paused during the test.
+    details: >-
+      SUCCESS if every bus is OK, otherwise FAILURE with the status of the steppers and of the
+      Dynamixels in the message. hardware_status shows hardware_state DEBUG during the test, and
+      keeps it after a successful report until stop_motors_report is called.
+
+  - key: stopMotorsReport
+    tags: [hardware_interface, debug]
+    name: /niryo_robot_hardware_interface/stop_motors_report
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Leave the debug mode of the TTL / CAN drivers (stops a running motors report) and set
+      hardware_state back to NORMAL. Always SUCCESS.
+
+  - key: rebootMotors
+    tags: [hardware_interface]
+    name: /niryo_robot_hardware_interface/reboot_motors
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Reboot the joint motors, the tool and the end effector (not the CAN steppers). FAILURE lists
+      the interfaces that failed.
+    details: >-
+      On Ned2 / Ned3 Pro the torque is restored after the reboot; on Ned2 a new calibration is then
+      required. Learning mode is reset to its default (on for Niryo One / Ned, off for Ned2 / Ned3
+      Pro). Also triggered internally when the robot leaves ESTOP.
+
+uses:
+  - name: /niryo_robot_status/robot_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_status/RobotStatus
+    queue_size: 10
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Robot status (not launched on Niryo One). On ESTOP the node publishes a cancel on the three
+      cancel topics below and pauses the joints control loop and the TTL status reads; leaving ESTOP
+      resumes them and reboots the motors.
+    details: >-
+      Ignored while a firmware update is pending.
+
+  - name: /niryo_robot_arm_commander/robot_action/cancel
+    kind: topic
+    role: publish
+    type: actionlib_msgs/GoalID
+    rate: On change
+    latched: false
+    queue_size: 10
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Empty GoalID (cancel all goals) of the arm commander robot_action action, published when the
+      robot status becomes ESTOP.
+
+  - name: /niryo_robot_programs_manager_v2/execute_program/cancel
+    kind: topic
+    role: publish
+    type: actionlib_msgs/GoalID
+    rate: On change
+    latched: false
+    queue_size: 10
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Empty GoalID (cancel all goals) of the programs manager v2 execute_program action, published
+      when the robot status becomes ESTOP.
+
+  - name: /niryo_robot_tools_commander/action_server/cancel
+    kind: topic
+    role: publish
+    type: actionlib_msgs/GoalID
+    rate: On change
+    latched: false
+    queue_size: 10
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Empty GoalID (cancel all goals) of the tools commander action, published when the robot status
+      becomes ESTOP.
+
+  - name: /niryo_robot/info/image_version
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    schema: |-
+      string, e.g. "v5.1.6"
+    models: [all]
+    audience: [internal]
+    description: >-
+      Raspberry Pi image version (empty in simulation), republished in
+      software_version.rpi_image_version.
+
+  - name: /niryo_robot/info/ros_version
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    schema: |-
+      string, e.g. "noetic"
+    models: [all]
+    audience: [internal]
+    description: >-
+      ROS distribution, republished in software_version.ros_niryo_robot_version.

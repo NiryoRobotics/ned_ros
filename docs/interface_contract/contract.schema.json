@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ROS component interface contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["component", "node", "status", "description", "provides", "uses"],
+  "properties": {
+    "component": {"type": "string", "minLength": 1},
+    "node": {"type": "string", "minLength": 1},
+    "status": {"enum": ["active", "obsolete"]},
+    "description": {"type": "string", "minLength": 1},
+    "provides": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "tags", "name", "kind", "role", "type", "models", "audience", "availability", "description"],
+        "properties": {
+          "key": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$"},
+          "tags": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}},
+          "name": {"type": "string", "minLength": 1},
+          "kind": {"$ref": "#/definitions/kind"},
+          "role": {"$ref": "#/definitions/role"},
+          "type": {"type": "string"},
+          "models": {"$ref": "#/definitions/models"},
+          "audience": {"$ref": "#/definitions/audience"},
+          "availability": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"enum": ["real", "sim"]}
+          },
+          "description": {"type": "string", "minLength": 1},
+          "details": {"type": "string", "minLength": 1},
+          "rate": {"type": "string"},
+          "latched": {"type": "boolean"},
+          "queue_size": {"type": "integer", "minimum": 0},
+          "qos_note": {"type": "string"},
+          "schema": {"type": "string"},
+          "example": {"type": "string"},
+          "to_confirm": {"$ref": "#/definitions/to_confirm"},
+          "deprecated": {"type": "string"}
+        }
+      }
+    },
+    "uses": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind", "role", "type", "models", "audience", "description"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "kind": {"$ref": "#/definitions/kind"},
+          "role": {"$ref": "#/definitions/role"},
+          "type": {"type": "string"},
+          "models": {"$ref": "#/definitions/models"},
+          "audience": {"$ref": "#/definitions/audience"},
+          "description": {"type": "string", "minLength": 1},
+          "details": {"type": "string", "minLength": 1},
+          "rate": {"type": "string"},
+          "latched": {"type": "boolean"},
+          "queue_size": {"type": "integer", "minimum": 0},
+          "qos_note": {"type": "string"},
+          "schema": {"type": "string"},
+          "example": {"type": "string"},
+          "to_confirm": {"$ref": "#/definitions/to_confirm"},
+          "deprecated": {"type": "string"}
+        }
+      }
+    }
+  },
+  "definitions": {
+    "kind": {"enum": ["topic", "service", "action", "parameter"]},
+    "role": {"enum": ["publish", "subscribe", "server", "client", "read", "read_write"]},
+    "models": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"enum": ["all", "niryo_one", "ned", "ned2", "ned3_pro"]}
+    },
+    "audience": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["clients", "system_software", "modbus", "internal", "debug", "simulation", "deprecated_models"]}
+    },
+    "to_confirm": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["audience", "models", "availability"]}
+    }
+  }
+}

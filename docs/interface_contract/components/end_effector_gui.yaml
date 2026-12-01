@@ -1,0 +1,47 @@
+# Interface contract: End effector GUI. Maintained by hand, see ../README.md
+
+component: End effector GUI
+node: /end_effector_publisher_gui (rosrun)
+status: active
+description: >-
+  Development tool: a small GUI that fakes the three end effector buttons. Not launched by the
+  bringup.
+
+provides: []
+
+uses:
+  - name: /niryo_robot_hardware_interface/end_effector_interface/free_drive_button_status
+    kind: topic
+    role: publish
+    type: end_effector_interface/EEButtonStatus
+    rate: 10 Hz
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [debug, simulation]
+    description: >-
+      Fake free drive button state.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/save_pos_button_status
+    kind: topic
+    role: publish
+    type: end_effector_interface/EEButtonStatus
+    rate: 10 Hz
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [debug, simulation]
+    description: >-
+      Fake save button state.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/custom_button_status
+    kind: topic
+    role: publish
+    type: end_effector_interface/EEButtonStatus
+    rate: 10 Hz
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [debug, simulation]
+    description: >-
+      Fake custom button state.

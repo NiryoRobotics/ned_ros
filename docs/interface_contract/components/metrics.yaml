@@ -1,0 +1,36 @@
+# Interface contract: Metrics. Maintained by hand, see ../README.md
+
+component: Metrics
+node: /niryo_robot_metrics
+status: active
+description: >-
+  System metrics on request: CPU, RAM, disk, temperature, uptime and boots. Not launched on Niryo
+  One.
+
+provides:
+  - key: getMetric
+    tags: [metrics]
+    name: /niryo_robot_metrics/get_metric
+    kind: service
+    role: server
+    type: niryo_robot_metrics/GetMetric
+    example: "rosservice call /niryo_robot_metrics/get_metric \"name: 'cpu_usage'\""
+    models: [ned, ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Value of one metric by name (value as string, with its unit).
+
+  - key: listMetrics
+    tags: [metrics]
+    name: /niryo_robot_metrics/available_metrics
+    kind: service
+    role: server
+    type: niryo_robot_msgs/GetStringList
+    models: [ned, ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Names of the available metrics.
+
+uses: []

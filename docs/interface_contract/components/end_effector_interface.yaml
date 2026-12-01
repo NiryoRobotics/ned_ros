@@ -1,0 +1,112 @@
+# Interface contract: End effector interface. Maintained by hand, see ../README.md
+
+component: End effector interface
+node: "/niryo_robot_hardware_interface\n(sub-namespace /niryo_robot_hardware_interface/end_effector_interface)"
+status: active
+description: >-
+  End effector panel of Ned2 / Ned3 Pro (TTL board): buttons (free drive, save position, custom),
+  digital input / output, collision detection.
+
+provides:
+  - key: freeDriveButtonStatus
+    tags: [end_effector_interface]
+    name: /niryo_robot_hardware_interface/end_effector_interface/free_drive_button_status
+    kind: topic
+    role: publish
+    type: end_effector_interface/EEButtonStatus
+    rate: Up to 40 Hz, only when an action is pending
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Last action of the free drive button (handle held, single / double / long push): one message
+      per action. Not published in simulation.
+
+  - key: savePositionButtonStatus
+    tags: [end_effector_interface]
+    name: /niryo_robot_hardware_interface/end_effector_interface/save_pos_button_status
+    kind: topic
+    role: publish
+    type: end_effector_interface/EEButtonStatus
+    rate: Up to 40 Hz, only when an action is pending
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Last action of the save position button (handle held, single / double / long push): one
+      message per action. Not published in simulation.
+
+  - key: customButtonStatus
+    tags: [end_effector_interface]
+    name: /niryo_robot_hardware_interface/end_effector_interface/custom_button_status
+    kind: topic
+    role: publish
+    type: end_effector_interface/EEButtonStatus
+    rate: Up to 40 Hz, only when an action is pending
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Last action of the custom button (handle held, single / double / long push): one message per
+      action. Not published in simulation.
+
+  - key: endEffectorIoStatus
+    tags: [end_effector_interface]
+    name: /niryo_robot_hardware_interface/end_effector_interface/io_state
+    kind: topic
+    role: publish
+    type: end_effector_interface/EEIOState
+    rate: 40 Hz
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      State of the end effector digital input and output (bool).
+
+  - key: setEndEffectorDigitalOutput
+    tags: [end_effector_interface]
+    name: /niryo_robot_hardware_interface/end_effector_interface/set_ee_io_state
+    kind: service
+    role: server
+    type: end_effector_interface/SetEEDigitalOut
+    example: "rosservice call /niryo_robot_hardware_interface/end_effector_interface/set_ee_io_state \"data: true\""
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Set the end effector digital output. Returns state true once the command is queued; the
+      service call fails if the end effector is not detected.
+
+  - key: setEndEffectorDigitalInput
+    tags: [end_effector_interface, simulation]
+    name: /niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetBool
+    models: [ned2, ned3_pro]
+    audience: [internal, simulation]
+    availability: [sim]
+    description: >-
+      Force the end effector digital input value (meant for the simulated end effector). SUCCESS
+      once queued; the call fails with HARDWARE_NOT_SUPPORTED without end effector.
+
+uses:
+  - name: /niryo_robot/simulation_mode
+    kind: parameter
+    role: read
+    type: bool
+    rate: Once at startup
+    schema: |-
+      bool
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Set by the bringup; in simulation the buttons are not published.

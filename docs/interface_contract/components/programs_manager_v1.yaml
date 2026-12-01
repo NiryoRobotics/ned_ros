@@ -1,0 +1,161 @@
+# Interface contract: Programs manager v1. Maintained by hand, see ../README.md
+
+component: Programs manager v1
+node: /niryo_robot_programs_manager
+status: obsolete
+description: >-
+  Former programs manager: storage and execution of Python and Blockly programs by name and
+  language, autorun. Kept for Niryo Studio <= 4.1.2; still launched on every model next to v2.
+
+provides:
+  - key: manageLegacyPrograms
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/manage_program
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager/ManageProgram
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Save (with allow_overwrite) or delete a program of a given language (Python or Blockly).
+
+  - key: listLegacyPrograms
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/get_program_list
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager/GetProgramList
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Program names, languages and descriptions for a language, or for every language.
+
+  - key: getLegacyProgram
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/get_program
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager/GetProgram
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Code, description and saved_at of a program.
+
+  - key: executeLegacyProgram
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/execute_program
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager/ExecuteProgram
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Execute a saved program (Python only) or a code string (saved as "Last Interpreted Blockly
+      Code"). Blocking until the end of the program; returns its output.
+
+  - key: stopLegacyProgram
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/stop_program
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Stop the running program and the current arm command.
+
+  - key: legacyProgramList
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/program_list
+    kind: topic
+    role: publish
+    type: niryo_robot_programs_manager/ProgramList
+    rate: On change
+    latched: true
+    queue_size: 1
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      All programs (names, languages, descriptions), republished on each change.
+
+  - key: legacyProgramRunningStatus
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/program_is_running
+    kind: topic
+    role: publish
+    type: niryo_robot_programs_manager/ProgramIsRunning
+    rate: On change
+    latched: true
+    queue_size: 1
+    models: [all]
+    audience: [clients, deprecated_models, internal]
+    availability: [real, sim]
+    description: >-
+      Execution state of the program and result of the last execution.
+
+  - key: setLegacyProgramAutorun
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/set_program_autorun
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager/SetProgramAutorun
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Set the autorun program (language, name) and mode (disabled, one shot, loop).
+
+  - key: getLegacyProgramAutorunSettings
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/get_program_autorun_infos
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager/GetProgramAutorunInfos
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Autorun settings of v1.
+
+  - key: executeLegacyAutorunProgram
+    tags: [programs_manager_v1, deprecated]
+    name: /niryo_robot_programs_manager/execute_program_autorun
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      Start the v1 autorun program without waiting for its end.
+
+  - key: legacyProgramsManagerInitializedParam
+    tags: [programs_manager_v1]
+    name: /niryo_robot_programs_manager/initialized
+    kind: parameter
+    role: read_write
+    type: bool
+    rate: Once at startup
+    schema: |-
+      bool
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Set to true at the end of the initialisation of the node.
+
+uses:
+  - name: /niryo_robot_arm_commander/stop_command
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [internal]
+    description: >-
+      Stop the current arm move when a program is stopped (unless ~standalone).

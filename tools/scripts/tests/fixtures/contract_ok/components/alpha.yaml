@@ -1,0 +1,26 @@
+component: Alpha
+node: /alpha
+status: active
+description: First test component.
+provides:
+  - key: alphaStatus
+    tags: [monitoring]
+    name: /alpha/status
+    kind: topic
+    role: publish
+    type: std_msgs/String
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    rate: 2 Hz
+    latched: false
+    queue_size: 10
+    description: Alpha status.
+uses:
+  - name: /beta/do_it
+    kind: service
+    role: client
+    type: std_srvs/Trigger
+    models: [all]
+    audience: [internal]
+    description: Calls beta.

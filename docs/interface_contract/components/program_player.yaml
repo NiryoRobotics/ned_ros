@@ -1,0 +1,90 @@
+# Interface contract: Program player. Maintained by hand, see ../README.md
+
+component: Program player
+node: /program_player
+status: active
+description: >-
+  Driver of the Ned3 Pro program player box: LCD display and buttons to browse and play the programs
+  of the programs manager v2. Launched only when program_player_enabled is true (by default on Ned3
+  Pro only).
+
+provides:
+  - key: niryoStudioHeartbeatCommand
+    tags: [program_player]
+    name: /niryo_studio_connection
+    kind: topic
+    role: subscribe
+    type: std_msgs/Empty
+    queue_size: 1
+    models: [ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Niryo Studio heartbeat, published by Niryo Studio through rosbridge: while it is received, the
+      program player reports that Niryo Studio is connected.
+    details: >-
+      Niryo Studio is considered disconnected after 4 s without a message.
+
+uses:
+  - name: /niryo_robot_programs_manager_v2/execute_program
+    kind: action
+    role: client
+    type: niryo_robot_programs_manager_v2/ExecuteProgram
+    models: [ned3_pro]
+    audience: [internal]
+    description: >-
+      Play button: sends a goal with the program_id of the selected program.
+
+  - name: /niryo_robot_programs_manager_v2/execute_program/result
+    kind: topic
+    role: subscribe
+    type: niryo_robot_programs_manager_v2/ExecuteProgramActionResult
+    queue_size: 1
+    schema: |-
+      actionlib result message of niryo_robot_programs_manager_v2/ExecuteProgram (header, status, result: status, message)
+    models: [ned3_pro]
+    audience: [internal]
+    description: >-
+      End of any program execution (also those not started by the player): status SUCCESS -> DONE,
+      otherwise ERROR shown on the display.
+
+  - name: /niryo_robot_programs_manager_v2/program_list
+    kind: topic
+    role: subscribe
+    type: niryo_robot_programs_manager_v2/ProgramList
+    queue_size: 1
+    models: [ned3_pro]
+    audience: [internal]
+    description: >-
+      Programs shown on the display, sorted by name.
+
+  - name: /niryo_robot_programs_manager_v2/stop_execution
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [ned3_pro]
+    audience: [internal]
+    description: >-
+      Stop button.
+
+  - name: /niryo_robot_system_api_client/settings/get
+    kind: service
+    role: client
+    type: niryo_robot_system_api_client/GetSettings
+    models: [ned3_pro]
+    audience: [internal]
+    description: >-
+      Reads the robot_name setting shown on the display ("NO NAME" if unavailable).
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/custom_button_status
+    kind: topic
+    role: publish
+    type: end_effector_interface/EEButtonStatus
+    rate: 3 Hz (to confirm)
+    latched: true
+    queue_size: 1
+    models: [ned3_pro]
+    audience: [clients, internal]
+    description: >-
+      State of the CUSTOM button of the box, published on the same topic as the end effector custom
+      button (second publisher), so that user programs and niryo_robot_rpi see it.

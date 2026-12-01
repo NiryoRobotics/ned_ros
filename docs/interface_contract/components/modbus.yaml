@@ -1,0 +1,525 @@
+# Interface contract: Modbus. Maintained by hand, see ../README.md
+
+component: Modbus
+node: /niryo_robot_modbus
+status: active
+description: >-
+  Modbus TCP server exposing robot state and commands as registers to PLCs. Launched on every model
+  on the real robot, not in simulation.
+
+provides:
+  - key: modbusServerAddressParam
+    tags: [modbus, debug]
+    name: /niryo_robot_modbus/server_address
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    models: [all]
+    audience: [debug]
+    availability: [real]
+    description: >-
+      Bind address of the Modbus server (default 0.0.0.0).
+
+  - key: modbusServerPortParam
+    tags: [modbus]
+    name: /niryo_robot_modbus/server_port
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    models: [all]
+    audience: [modbus]
+    availability: [real]
+    description: >-
+      Initial Modbus port (default 5020). Overridden by the system-software setting "modbus_port",
+      at startup and on setting updates.
+    details: >-
+      The port is written to the system API database when the setting does not exist.
+
+  - key: pingModbusServer
+    tags: [modbus]
+    name: /niryo_robot_modbus/ping
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    availability: [real]
+    description: >-
+      Answers SUCCESS with the node name: lets niryo_robot_status check that the Modbus server is
+      alive.
+
+uses:
+  - name: /niryo_robot_system_api_client/setting_update
+    kind: topic
+    role: subscribe
+    type: niryo_robot_system_api_client/Setting
+    qos_note: No queue_size
+    models: [all]
+    audience: [system_software, modbus]
+    description: >-
+      When name == "modbus_port", the server is stopped and restarted on the new port.
+
+  - name: /niryo_robot_status/ping_ros_wrapper
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Ping
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Called at startup and shutdown to register this node as a Python ROS wrapper user.
+
+  - name: /niryo_robot_blockly/highlight_block
+    kind: topic
+    role: publish
+    type: std_msgs/String
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [internal]
+    description: >-
+      Advertised by the embedded Python ROS wrapper but never published by this node.
+
+  - name: /niryo_robot_blockly/break_point
+    kind: topic
+    role: publish
+    type: std_msgs/Int32
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [internal]
+    description: >-
+      Advertised by the embedded Python ROS wrapper but never published by this node.
+
+  - name: /niryo_robot_poses_handlers/initialized
+    kind: parameter
+    role: read
+    type: bool
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    description: >-
+      The register map is built only once this parameter exists, like the 3 next ones.
+
+  - name: /niryo_robot_arm_commander/initialized
+    kind: parameter
+    role: read
+    type: bool
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    description: >-
+      Waited for before building the register map.
+
+  - name: /niryo_robot_rpi/initialized
+    kind: parameter
+    role: read
+    type: bool
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    description: >-
+      Waited for before building the register map.
+
+  - name: /niryo_robot_tools_commander/initialized
+    kind: parameter
+    role: read
+    type: bool
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    description: >-
+      Waited for before building the register map.
+
+  - name: /niryo_robot_hardware_interface/conveyor/can/pool_id_list
+    kind: parameter
+    role: read
+    type: list
+    rate: Once at startup
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Number of CAN conveyor slots; with the TTL list it gives the number of conveyor registers.
+
+  - name: /niryo_robot_hardware_interface/conveyor/ttl/pool_id_list
+    kind: parameter
+    role: read
+    type: list
+    rate: Once at startup
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Number of TTL conveyor slots; with the CAN list it gives the number of conveyor registers.
+
+  - name: /niryo_robot/python_ros_wrapper/service_timeout
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Service timeout of the embedded Python ROS wrapper.
+
+  - name: /niryo_robot/hardware_version
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Its first 4 characters are exposed in IR 125-126.
+
+  - name: /niryo_robot_tools_commander/tool_list
+    kind: parameter
+    role: read
+    type: list
+    rate: On request
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Tool specs used to compute "tool open" (coil 51 read).
+
+  - name: /niryo_robot_rpi/digital_io_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_rpi/DigitalIOState
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Number and names of the DIOs at startup (coils 0-49, DI 0-49).
+
+  - name: /niryo_robot_rpi/analog_io_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_rpi/AnalogIOState
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Number and names of the AIOs at startup (HR 0-49, IR 0-49).
+
+  - name: /joint_states
+    kind: topic
+    role: subscribe
+    type: sensor_msgs/JointState
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      IR 50-61 (current joints).
+
+  - name: /niryo_robot/robot_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/RobotState
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      IR 62-73 (current pose).
+
+  - name: /niryo_robot/learning_mode/state
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 114 read.
+
+  - name: /niryo_robot/collision_detected
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Latches the collision flag (coil 117). While set, motion writes fail.
+
+  - name: /niryo_robot_hardware_interface/hardware_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/HardwareStatus
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coils 115-116 read, DI 50, IR 122; calibration polling.
+
+  - name: /niryo_robot/max_velocity_scaling_factor
+    kind: topic
+    role: subscribe
+    type: std_msgs/Int32
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      HR 142 read.
+
+  - name: /niryo_robot_rpi/storage_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_rpi/StorageStatus
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      IR 123-124 (each read waits for a new message).
+
+  - name: /niryo_robot/conveyor/feedback
+    kind: topic
+    role: subscribe
+    type: conveyor_interface/ConveyorFeedbackArray
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Conveyor coils 53-112, HR 87-106, IR 100-119.
+
+  - name: /niryo_robot_tools_commander/current_id
+    kind: topic
+    role: subscribe
+    type: std_msgs/Int32
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 50 read, IR 121.
+
+  - name: /niryo_robot_tools_commander/tcp
+    kind: topic
+    role: subscribe
+    type: niryo_robot_tools_commander/TCP
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 52 read, HR 75-86.
+
+  - name: /niryo_robot_hardware/tools/motor
+    kind: topic
+    role: subscribe
+    type: tools_interface/Tool
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 51 read (tool open).
+
+  - name: /niryo_robot_status/robot_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_status/RobotStatus
+    qos_note: One message read on demand, 2 s timeout
+    models: [ned, ned2, ned3_pro]
+    audience: [modbus]
+    description: >-
+      Coil 113 read (robot_status == MOVING). niryo_robot_status is not launched on Niryo One, so
+      the read fails there.
+
+  - name: /niryo_robot_sound/sound_database
+    kind: topic
+    role: subscribe
+    type: niryo_robot_sound/SoundList
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Subscribed at startup by the embedded Python ROS wrapper, unused by Modbus.
+
+  - name: /niryo_robot_sound/sound
+    kind: topic
+    role: subscribe
+    type: std_msgs/String
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Subscribed at startup by the embedded Python ROS wrapper, unused by Modbus.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/custom_button_status
+    kind: topic
+    role: subscribe
+    type: end_effector_interface/EEButtonStatus
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Subscribed at startup by the embedded Python ROS wrapper, unused by Modbus.
+
+  - name: /niryo_robot_rpi/get_digital_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/GetDigitalIO
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coils 0-49 and DI 0-49 reads.
+
+  - name: /niryo_robot_rpi/set_digital_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/SetDigitalIO
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coils 0-49 writes.
+
+  - name: /niryo_robot_rpi/get_analog_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/GetAnalogIO
+    models: [ned2, ned3_pro]
+    audience: [modbus]
+    description: >-
+      HR 0-49 and IR 0-49 reads.
+
+  - name: /niryo_robot_rpi/set_analog_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/SetAnalogIO
+    models: [ned2, ned3_pro]
+    audience: [modbus]
+    description: >-
+      HR 0-49 writes.
+
+  - name: /niryo_robot_tools_commander/update_tool
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 50 write.
+
+  - name: /niryo_robot_tools_commander/action_server
+    kind: action
+    role: client
+    type: niryo_robot_tools_commander/Tool
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 51 write (grasp / release, gripper parameters from HR 107-112).
+
+  - name: /niryo_robot_tools_commander/enable_tcp
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetBool
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 52 write.
+
+  - name: /niryo_robot_tools_commander/set_tcp
+    kind: service
+    role: client
+    type: niryo_robot_tools_commander/SetTCP
+    models: [all]
+    audience: [modbus]
+    description: >-
+      HR 75-86 writes.
+
+  - name: /niryo_robot/conveyor/ping_and_set_conveyor
+    kind: service
+    role: client
+    type: conveyor_interface/SetConveyor
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coils 53-72 writes (attach / detach).
+
+  - name: /niryo_robot/conveyor/control_conveyor
+    kind: service
+    role: client
+    type: conveyor_interface/ControlConveyor
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coils 73-112 and HR 87-106 writes.
+
+  - name: /niryo_robot_arm_commander/robot_action
+    kind: action
+    role: client
+    type: niryo_robot_arm_commander/RobotMove
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 113 write True (move to the HR 50-73 target, type HR 74, blocking per coil 118).
+
+  - name: /niryo_robot_arm_commander/stop_command
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 113 write False.
+
+  - name: /niryo_robot/learning_mode/activate
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetBool
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 114 write.
+
+  - name: /niryo_robot/joints_interface/request_new_calibration
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 115 write True.
+
+  - name: /niryo_robot/joints_interface/calibrate_motors
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Coil 116 write True (auto calibration, blocking until done).
+
+  - name: /niryo_robot_arm_commander/set_max_velocity_scaling_factor
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [all]
+    audience: [modbus]
+    description: >-
+      HR 142 write.
+
+  - name: /niryo_robot_vision/obj_detection_rel
+    kind: service
+    role: client
+    type: niryo_robot_vision/ObjDetection
+    models: [all]
+    audience: [modbus]
+    description: >-
+      DI 52, IR 86-99 reads (one detection per register entry read).
+
+  - name: /niryo_robot_poses_handlers/get_workspace_ratio
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/GetWorkspaceRatio
+    models: [all]
+    audience: [modbus]
+    description: >-
+      Before every object detection (DI 52, IR 86-99).
+
+  - name: /niryo_robot_poses_handlers/get_target_pose
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/GetTargetPose
+    models: [all]
+    audience: [modbus]
+    description: >-
+      IR 74-85 and IR 86-97 reads.

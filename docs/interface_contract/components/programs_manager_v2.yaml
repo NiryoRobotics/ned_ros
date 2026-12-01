@@ -1,0 +1,190 @@
+# Interface contract: Programs manager v2. Maintained by hand, see ../README.md
+
+component: Programs manager v2
+node: /niryo_robot_programs_manager_v2
+status: active
+description: >-
+  Programs manager: programs identified by id (Python code with optional Blockly XML), execution
+  through an action server, autorun. Program metadata and autorun settings are stored in the
+  system-software database. Launched on every model.
+
+provides:
+  - key: executeProgram
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/execute_program
+    kind: action
+    role: server
+    type: niryo_robot_programs_manager_v2/ExecuteProgram
+    example: "rostopic pub -1 /niryo_robot_programs_manager_v2/execute_program/goal niryo_robot_programs_manager_v2/ExecuteProgramActionGoal \"{goal: {program_id: '<id>'}}\""
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Execute a saved program (program_id) or a Python code string (code_string, takes precedence).
+      Feedback: accumulated stdout / stderr of the program. Cancel stops the program and the arm.
+    details: >-
+      Rejected if a program is already running (PROGRAMS_MANAGER_PROGRAM_ALREADY_RUNNING) or if the
+      id does not exist.
+
+  - key: createProgram
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/create_program
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager_v2/CreateProgram
+    example: "rosservice call /niryo_robot_programs_manager_v2/create_program \"{name: 'test', description: '', python_code: 'print(1)', blockly_code: ''}\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Create a program (name, description, python_code, blockly_code) and return its program_id.
+
+  - key: updateProgram
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/update_program
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager_v2/UpdateProgram
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Update name, description and code of a program (PROGRAMS_MANAGER_FILE_DOES_NOT_EXIST if
+      unknown id).
+
+  - key: deleteProgram
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/delete_program
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager_v2/DeleteProgram
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Delete a program by id.
+
+  - key: getProgram
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/get_program
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager_v2/GetProgram
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Read a program (metadata, Python and Blockly code) by id.
+
+  - key: listPrograms
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/get_program_list
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager_v2/GetProgramList
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      All programs with metadata and code.
+
+  - key: programList
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/program_list
+    kind: topic
+    role: publish
+    type: niryo_robot_programs_manager_v2/ProgramList
+    rate: On change
+    latched: true
+    queue_size: 1
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      All programs (id, name, description, has_blockly, saved_at, code), republished on each change.
+
+  - key: stopProgram
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/stop_execution
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Stop the running program (and the autorun loop), stop the arm and cancel all execute_program
+      goals.
+
+  - key: setProgramAutorun
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/set_program_autorun
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager_v2/SetProgramAutorun
+    example: "rosservice call /niryo_robot_programs_manager_v2/set_program_autorun \"{program_id: '<id>', mode: 1}\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Set the autorun program id and mode (disabled, one shot, loop), stored in the system-software
+      database.
+
+  - key: getProgramAutorunSettings
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/get_program_autorun_infos
+    kind: service
+    role: server
+    type: niryo_robot_programs_manager_v2/GetProgramAutorunInfos
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Autorun program id and mode.
+
+  - key: executeAutorunProgram
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/execute_program_autorun
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Start the autorun program (once, or in loop until stopped).
+
+  - key: programsManagerInitializedParam
+    tags: [programs_manager_v2]
+    name: /niryo_robot_programs_manager_v2/initialized
+    kind: parameter
+    role: read_write
+    type: bool
+    rate: Once at startup
+    schema: |-
+      bool
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Set to true at the end of the initialisation of the node.
+
+uses:
+  - name: /niryo_robot_programs_manager_v2/execute_program
+    kind: action
+    role: client
+    type: niryo_robot_programs_manager_v2/ExecuteProgram
+    models: [all]
+    audience: [internal]
+    description: >-
+      The node is a client of its own action server for the autorun and to cancel the goals in
+      stop_execution.
+
+  - name: /niryo_robot_arm_commander/stop_command
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [internal]
+    description: >-
+      Stop the current arm move when a program is stopped.

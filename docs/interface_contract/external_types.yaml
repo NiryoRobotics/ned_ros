@@ -1,0 +1,181 @@
+# Definitions of the interface types that are not defined in this repository (ROS Noetic).
+# Copied once from gen_api_xlsx.py; used by gen_interface_pages.py.
+
+actionlib_msgs/GoalID: |-
+  time stamp
+  string id
+actionlib_msgs/GoalStatusArray: |-
+  std_msgs/Header header
+  actionlib_msgs/GoalStatus[] status_list
+control_msgs/FollowJointTrajectory: |-
+  trajectory_msgs/JointTrajectory trajectory
+  JointTolerance[] path_tolerance
+  JointTolerance[] goal_tolerance
+  duration goal_time_tolerance
+  ---
+  int32 error_code
+  string error_string
+  ---
+  Header header
+  string[] joint_names
+  trajectory_msgs/JointTrajectoryPoint desired
+  trajectory_msgs/JointTrajectoryPoint actual
+  trajectory_msgs/JointTrajectoryPoint error
+control_msgs/FollowJointTrajectoryActionResult: |-
+  std_msgs/Header header
+  actionlib_msgs/GoalStatus status
+  control_msgs/FollowJointTrajectoryResult result (int32 error_code, string error_string)
+control_msgs/JointTrajectoryControllerState: |-
+  std_msgs/Header header
+  string[] joint_names
+  trajectory_msgs/JointTrajectoryPoint desired
+  trajectory_msgs/JointTrajectoryPoint actual
+  trajectory_msgs/JointTrajectoryPoint error
+control_msgs/QueryTrajectoryState: |-
+  time time
+  ---
+  string[] name
+  float64[] position
+  float64[] velocity
+  float64[] acceleration
+controller_manager_msgs/ListControllerTypes: |-
+  ---
+  string[] types
+  string[] base_classes
+controller_manager_msgs/ListControllers: |-
+  ---
+  controller_manager_msgs/ControllerState[] controller
+controller_manager_msgs/LoadController: |-
+  string name
+  ---
+  bool ok
+controller_manager_msgs/ReloadControllerLibraries: |-
+  bool force_kill
+  ---
+  bool ok
+controller_manager_msgs/SwitchController: |-
+  string[] start_controllers
+  string[] stop_controllers
+  int32 strictness
+  bool start_asap
+  float64 timeout
+  ---
+  bool ok
+controller_manager_msgs/UnloadController: |-
+  string name
+  ---
+  bool ok
+geometry_msgs/Pose: |-
+  geometry_msgs/Point position
+  geometry_msgs/Quaternion orientation
+geometry_msgs/PoseStamped: |-
+  std_msgs/Header header
+  geometry_msgs/Pose pose
+moveit_msgs/ExecuteTrajectory: |-
+  moveit_msgs/RobotTrajectory trajectory
+  ---
+  moveit_msgs/MoveItErrorCodes error_code
+  ---
+  string state
+moveit_msgs/GetCartesianPath: |-
+  std_msgs/Header header
+  moveit_msgs/RobotState start_state
+  string group_name
+  string link_name
+  geometry_msgs/Pose[] waypoints
+  float64 max_step
+  float64 jump_threshold
+  bool avoid_collisions
+  moveit_msgs/Constraints path_constraints
+  ---
+  moveit_msgs/RobotState start_state
+  moveit_msgs/RobotTrajectory solution
+  float64 fraction
+  moveit_msgs/MoveItErrorCodes error_code
+moveit_msgs/GetPositionFK: |-
+  std_msgs/Header header
+  string[] fk_link_names
+  moveit_msgs/RobotState robot_state
+  ---
+  geometry_msgs/PoseStamped[] pose_stamped
+  string[] fk_link_names
+  moveit_msgs/MoveItErrorCodes error_code
+moveit_msgs/GetPositionIK: |-
+  moveit_msgs/PositionIKRequest ik_request
+  ---
+  moveit_msgs/RobotState solution
+  moveit_msgs/MoveItErrorCodes error_code
+moveit_msgs/GetStateValidity: |-
+  moveit_msgs/RobotState robot_state
+  string group_name
+  moveit_msgs/Constraints constraints
+  ---
+  bool valid
+  moveit_msgs/ContactInformation[] contacts
+  moveit_msgs/CostSource[] cost_sources
+  moveit_msgs/ConstraintEvalResult[] constraint_result
+moveit_msgs/MoveGroup: |-
+  moveit_msgs/MotionPlanRequest request
+  moveit_msgs/PlanningOptions planning_options
+  ---
+  moveit_msgs/MoveItErrorCodes error_code
+  moveit_msgs/RobotState trajectory_start
+  moveit_msgs/RobotTrajectory planned_trajectory
+  moveit_msgs/RobotTrajectory executed_trajectory
+  float64 planning_time
+  ---
+  string state
+rosgraph_msgs/Log: |-
+  std_msgs/Header header
+  byte level
+  string name
+  string msg
+  string file
+  string function
+  uint32 line
+  string[] topics
+sensor_msgs/CameraInfo: |-
+  std_msgs/Header header
+  uint32 height
+  uint32 width
+  string distortion_model
+  float64[] D
+  float64[9] K
+  float64[9] R
+  float64[12] P
+  uint32 binning_x
+  uint32 binning_y
+  sensor_msgs/RegionOfInterest roi
+sensor_msgs/CompressedImage: |-
+  std_msgs/Header header
+  string format
+  uint8[] data
+sensor_msgs/JointState: |-
+  std_msgs/Header header
+  string[] name
+  float64[] position
+  float64[] velocity
+  float64[] effort
+std_msgs/Bool: bool data
+std_msgs/Empty: ""
+std_msgs/Float64: float64 data
+std_msgs/Int32: int32 data
+std_msgs/Int8: int8 data
+std_msgs/String: string data
+std_msgs/UInt8: uint8 data
+std_srvs/Empty: ---
+std_srvs/SetBool: |-
+  bool data
+  ---
+  bool success
+  string message
+std_srvs/Trigger: |-
+  ---
+  bool success
+  string message
+tf2_msgs/TFMessage: geometry_msgs/TransformStamped[] transforms
+trajectory_msgs/JointTrajectory: |-
+  std_msgs/Header header
+  string[] joint_names
+  trajectory_msgs/JointTrajectoryPoint[] points
+visualization_msgs/MarkerArray: visualization_msgs/Marker[] markers

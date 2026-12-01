@@ -1,0 +1,97 @@
+# Interface contract: System API client. Maintained by hand, see ../README.md
+
+component: System API client
+node: /niryo_robot_system_api_client
+status: active
+description: >-
+  Bridge from the stack to system-software: settings services backed by the system-software database
+  (HTTP), report of the boards versions and firmware update at startup.
+
+provides:
+  - key: getSetting
+    tags: [system_api_client]
+    name: /niryo_robot_system_api_client/settings/get
+    kind: service
+    role: server
+    type: niryo_robot_system_api_client/GetSettings
+    example: "rosservice call /niryo_robot_system_api_client/settings/get \"name: 'purge_ros_log_on_startup'\""
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Read a setting of the system-software database.
+
+  - key: setSetting
+    tags: [system_api_client]
+    name: /niryo_robot_system_api_client/settings/set
+    kind: service
+    role: server
+    type: niryo_robot_system_api_client/SetSettings
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Write a setting of the system-software database. The request type field is ignored: the value
+      is stored as a string.
+
+  - key: getDatabaseSetting
+    tags: [system_api_client]
+    name: /niryo_robot_database/settings/get
+    kind: service
+    role: server
+    type: niryo_robot_system_api_client/GetSettings
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Alias of /niryo_robot_system_api_client/settings/get kept for backward compatibility.
+
+  - key: setDatabaseSetting
+    tags: [system_api_client]
+    name: /niryo_robot_database/settings/set
+    kind: service
+    role: server
+    type: niryo_robot_system_api_client/SetSettings
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Alias of /niryo_robot_system_api_client/settings/set kept for backward compatibility.
+
+  - key: databaseSettingUpdatedEvent
+    tags: [system_api_client]
+    name: /niryo_robot_database/setting_update
+    kind: topic
+    role: publish
+    type: niryo_robot_database/Setting
+    rate: On change
+    latched: false
+    queue_size: 5
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Relay of /niryo_robot_system_api_client/setting_update kept for backward compatibility.
+
+uses:
+  - name: /niryo_robot_system_api_client/setting_update
+    kind: topic
+    role: subscribe
+    type: niryo_robot_system_api_client/Setting
+    queue_size: 5
+    models: [all]
+    audience: [system_software, internal]
+    description: >-
+      Published by system-software on every setting change; relayed on
+      /niryo_robot_database/setting_update.
+
+  - name: /niryo_robot_hardware_interface/software_version
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/SoftwareVersion
+    queue_size: 1
+    models: [all]
+    audience: [internal]
+    description: >-
+      First message only: sends the firmware version and model number of each motor to
+      system-software, then asks it to flash the out-of-date boards.

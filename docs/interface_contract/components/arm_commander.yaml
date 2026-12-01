@@ -1,0 +1,713 @@
+# Interface contract: Arm commander. Maintained by hand, see ../README.md
+
+component: Arm commander
+node: /niryo_robot_arm_commander
+status: active
+description: >-
+  Motion commander of the arm: executes all arm moves, jog, saved trajectories, kinematics, velocity
+  / acceleration scaling, and publishes the TCP pose.
+
+provides:
+  - key: moveArm
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/robot_action
+    kind: action
+    role: server
+    type: niryo_robot_arm_commander/RobotMove
+    example: "rostopic pub -1 /niryo_robot_arm_commander/robot_action/goal niryo_robot_arm_commander/RobotMoveActionGoal \"{goal: {cmd: {cmd_type: 0, joints: [0.0, 0.5, -1.25, 0.0, 0.0, 0.0]}}}\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Main motion interface: plans and executes one arm move command (joints, pose, linear, shift,
+      trajectory, spiral, circle). Positions in m, angles in rad, poses are TCP poses in the world
+      frame.
+    details: >-
+      The goal is rejected if the motors are disconnected, a calibration is needed or in progress,
+      the jog controller is enabled, another goal is still active, or the learning mode cannot be
+      deactivated (it is deactivated automatically). Result status: COLLISION when the controller
+      preempts or aborts the trajectory, STOPPED on cancel, PAUSE_TIMEOUT after 30 s of pause. No
+      feedback is published.
+
+  - key: stopArm
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/stop_command
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Cancel the trajectory being executed; the current robot_action goal ends STOPPED. Always
+      answers SUCCESS.
+
+  - key: armCommandActiveStatus
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/is_active
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: 10 Hz
+    latched: false
+    queue_size: 5
+    models: [all]
+    audience: [internal, clients]
+    availability: [real, sim]
+    description: >-
+      True while a robot_action goal is pending or active.
+
+  - key: isArmCommandActive
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/is_active
+    kind: service
+    role: server
+    type: niryo_robot_msgs/GetBool
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Same information as the is_active topic, on request.
+
+  - key: computeWaypointedTrajectory
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/compute_waypointed_trajectory
+    kind: service
+    role: server
+    type: niryo_robot_arm_commander/ComputeTrajectory
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Compute, without executing, a smoothed cartesian trajectory through list_poses (TCP poses,
+      world frame); dist_smoothing (m) is the blending distance around each waypoint. Returns a
+      joint trajectory.
+
+  - key: armMaxVelocityStatus
+    tags: [arm_commander]
+    name: /niryo_robot/max_velocity_scaling_factor
+    kind: topic
+    role: publish
+    type: std_msgs/Int32
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Current arm max velocity, in % (1-200, default 100).
+    details: >-
+      Niryo One / Ned: 100 % is MoveIt factor 1.0. Ned2 / Ned3 Pro: 100 % is MoveIt factor 0.5 and
+      200 % is factor 1.0.
+
+  - key: armMaxAccelerationStatus
+    tags: [arm_commander]
+    name: /niryo_robot/max_acceleration_scaling_factor
+    kind: topic
+    role: publish
+    type: std_msgs/Int32
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Current arm max acceleration, in % (same scale as the velocity).
+
+  - key: setArmMaxVelocity
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/set_max_velocity_scaling_factor
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    example: "rosservice call /niryo_robot_arm_commander/set_max_velocity_scaling_factor \"value: 50\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Set the arm max velocity in % (1-200; above 100 is the experimental mode).
+    details: >-
+      Also sets the acceleration to max(40, value) % and rewrites the velocity / acceleration
+      profiles of the motors. Answers INVALID_PARAMETERS outside 1-200.
+
+  - key: setArmMaxAcceleration
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/set_acceleration_factor
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    example: "rosservice call /niryo_robot_arm_commander/set_acceleration_factor \"value: 80\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Set the arm max acceleration in % (1-200, clamped to at least 40 % because the motors do not
+      move below).
+
+  - key: getJointLimits
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/get_joints_limit
+    kind: service
+    role: server
+    type: niryo_robot_arm_commander/GetJointLimits
+    models: [all]
+    audience: [internal, clients]
+    availability: [real, sim]
+    description: >-
+      Joint limits (rad) of joint_1..joint_6, read from the URDF.
+
+  - key: armTcpPoseStatus
+    tags: [arm_commander]
+    name: /niryo_robot/robot_state
+    kind: topic
+    role: publish
+    type: niryo_robot_msgs/RobotState
+    rate: 5 Hz
+    latched: false
+    queue_size: 5
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      TCP pose in base_link (position in m, rpy in rad, quaternion) with linear / angular twist and
+      tcp_speed (m/s). Not published while the transform base_link -> TCP is unavailable.
+
+  - key: computeForwardKinematics
+    tags: [arm_commander]
+    name: /niryo_robot/kinematics/forward
+    kind: service
+    role: server
+    type: niryo_robot_arm_commander/GetFK
+    example: "rosservice call /niryo_robot/kinematics/forward \"joints: [0.0, 0.5, -1.25, 0.0, 0.0, 0.0]\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Forward kinematics: TCP pose (world frame) for the 6 given joint values (rad), with the
+      current TCP applied. Status FORWARD_KINEMATICS_FAILURE on error.
+
+  - key: computeInverseKinematics
+    tags: [arm_commander]
+    name: /niryo_robot/kinematics/inverse
+    kind: service
+    role: server
+    type: niryo_robot_arm_commander/GetIK
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Inverse kinematics: joint values (rad) reaching the given TCP pose (world frame), seeded with
+      the current joints.
+
+  - key: enableJog
+    tags: [arm_commander]
+    name: /niryo_robot/jog_interface/enable
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetBool
+    example: "rosservice call /niryo_robot/jog_interface/enable \"value: true\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Enable (true) or disable (false) the jog controller.
+    details: >-
+      Enabling fails (ABORTED) while a robot_action goal is active. Once enabled, robot_action goals
+      are rejected, and the jog disables itself after 0.5 s without jog command.
+
+  - key: jogEnabledStatus
+    tags: [arm_commander]
+    name: /niryo_robot/jog_interface/is_enabled
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: 1 Hz
+    latched: false
+    queue_size: 3
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Jog controller enabled state.
+
+  - key: jogArm
+    tags: [arm_commander]
+    name: /niryo_robot/jog_interface/jog_shift_commander
+    kind: service
+    role: server
+    type: niryo_robot_arm_commander/JogShift
+    example: "rosservice call /niryo_robot/jog_interface/jog_shift_commander \"{cmd: 2, shift_values: [0.01, 0, 0, 0, 0, 0], reference_frame: 'world'}\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Jog the arm by a shift: 6 joint deltas (rad), or a pose delta (x, y, z in m; roll, pitch, yaw
+      in rad) in reference_frame (default world). The jog must be enabled first.
+    details: >-
+      Maximum shift per call: 0.2 rad per joint; 0.05 m and 0.5 rad for a pose. Targets are
+      validated (limits, IK, self collision) before being sent to the controller.
+
+  - key: jogPoseCommand
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/send_jog_command_ik
+    kind: topic
+    role: subscribe
+    type: niryo_robot_arm_commander/CommandJog
+    queue_size: 20
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Pose jog as a topic (same semantics as the pose shift of jog_shift_commander, clamped to 5 cm
+      / 0.5 rad), to avoid a service call per step. Errors are reported on
+      /niryo_robot/jog_interface/errors.
+
+  - key: jogJointsCommand
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/send_jog_joints_command
+    kind: topic
+    role: subscribe
+    type: niryo_robot_arm_commander/CommandJog
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Joint jog as a topic (deltas in rad, max 0.2 per joint). Commands arriving faster than the
+      controller period are accumulated.
+
+  - key: jogErrorEvent
+    tags: [arm_commander]
+    name: /niryo_robot/jog_interface/errors
+    kind: topic
+    role: publish
+    type: std_msgs/String
+    rate: On error (3rd consecutive failed jog command)
+    latched: false
+    queue_size: 3
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Error message of the topic jog interface (IK not found, limits, collision...), published after
+      repeated failures of the same command.
+
+  - key: manageSavedTrajectories
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/manage_trajectory
+    kind: service
+    role: server
+    type: niryo_robot_arm_commander/ManageTrajectory
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Manage the saved trajectories: save, rename the last trajectory recorded with the end effector
+      button, update, execute, go to the first point, delete, delete all.
+    details: >-
+      Executions are blocking and bypass robot_action.
+
+  - key: getSavedTrajectory
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/get_trajectory
+    kind: service
+    role: server
+    type: niryo_robot_arm_commander/GetTrajectory
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Read a saved trajectory; points out of the joint limits are clamped and corrected_trajectory
+      is then true.
+
+  - key: listSavedTrajectories
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/get_trajectory_list
+    kind: service
+    role: server
+    type: niryo_robot_msgs/GetNameDescriptionList
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Names and descriptions of the saved trajectories.
+
+  - key: savedTrajectoryList
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/trajectory_list
+    kind: topic
+    role: publish
+    type: niryo_robot_msgs/BasicObjectArray
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Saved trajectories (name, description), republished on each change.
+
+  - key: trajectoryRecordingStatus
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/learning_trajectory
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: On change
+    latched: false
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [internal, clients]
+    availability: [real, sim]
+    description: >-
+      True while a trajectory is being recorded by holding the end effector "save position" button
+      (learning mode forced on), false at the end.
+
+  - key: trajectoryRecordedEvent
+    tags: [arm_commander]
+    name: /niryo_robot/blockly/save_trajectory
+    kind: topic
+    role: publish
+    type: std_msgs/Int32
+    rate: Once per recorded trajectory
+    latched: false
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Publishes 1 when a trajectory recorded with the end effector button has been stored as
+      "last_executed_trajectory", so that Niryo Studio (Blockly) can propose to save it.
+
+  - key: collisionDetectedEvent
+    tags: [arm_commander]
+    name: /niryo_robot/collision_detected
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: On collision
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Publishes true when a trajectory is preempted or aborted by the controller (collision, or
+      motor unable to follow). On Niryo One / Ned the learning mode is then activated.
+
+  - key: hardwareCollisionStatus
+    tags: [arm_commander]
+    name: /niryo_robot/hardware_interface/collision_detected
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Dead subscription: no node publishes this name and the stored value is never used.
+    details: >-
+      The TTL driver publishes the collision on
+      /niryo_robot/end_effector_interface/collision_detected: the two names do not match, so this
+      subscription never receives anything.
+
+  - key: trajectoryControllerCommand
+    tags: [arm_commander]
+    name: /niryo_robot_follow_joint_trajectory_controller/command
+    kind: topic
+    role: publish
+    type: trajectory_msgs/JointTrajectory
+    rate: Every 0.15 s while jogging; empty trajectory on abort
+    qos_note: Not latched, queue 3 (jog) / queue 10 (executor)
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Direct commands to the joint trajectory controller: one-point jog targets, and an empty
+      trajectory to hold position when a goal is aborted.
+
+  - key: moveitTrajectoryExecutionCommand
+    tags: [arm_commander]
+    name: /trajectory_execution_event
+    kind: topic
+    role: publish
+    type: std_msgs/String
+    rate: On stop
+    latched: false
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      "stop" message asking MoveIt move_group to cancel the trajectory execution.
+
+  - key: visualizationMarkersStream
+    tags: [arm_commander, debug]
+    name: /visualization_marker_array
+    kind: topic
+    role: publish
+    type: visualization_msgs/MarkerArray
+    rate: On each waypointed trajectory computation
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      RViz display of computed waypointed trajectories, only when ~display_trajectories is true
+      (false by default). Global topic shared with other publishers (the LED ring publishes its
+      markers on it).
+
+  - key: armCommanderInitializedParam
+    tags: [arm_commander]
+    name: /niryo_robot_arm_commander/initialized
+    kind: parameter
+    role: read_write
+    type: bool
+    rate: Once at startup
+    schema: |-
+      bool
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Set to true at the end of the initialisation of the node.
+
+uses:
+  - name: /tf_static
+    kind: topic
+    role: publish
+    type: tf2_msgs/TFMessage
+    rate: Only when the TCP transform is missing
+    latched: true
+    models: [all]
+    audience: [internal]
+    description: >-
+      Identity tool_link -> TCP static transform sent by the state publisher when base_link -> TCP
+      cannot be looked up (the TCP is normally broadcast by the tools commander).
+
+  - name: /joint_states
+    kind: topic
+    role: subscribe
+    type: sensor_msgs/JointState
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      Current joint positions (first 6 values); the node waits for this topic at startup.
+
+  - name: /niryo_robot/learning_mode/state
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      Learning mode state; switching it on stops the current motion.
+
+  - name: /niryo_robot/learning_mode/activate
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetBool
+    models: [all]
+    audience: [internal]
+    description: >-
+      Deactivate the learning mode before a move / jog, force it during a trajectory recording,
+      activate it after a collision (activation is skipped on Ned2 / Ned3 Pro).
+
+  - name: /niryo_robot_hardware_interface/hardware_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/HardwareStatus
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      Connection / calibration state, checked before accepting a goal or a jog.
+
+  - name: /niryo_robot_rpi/pause_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_arm_commander/PausePlanExecution
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      Pause / resume / cancel requests from the top button (niryo_robot_rpi): PAUSE cancels the
+      current trajectory and holds the goal up to 30 s, RESUME re-executes it, CANCEL aborts it.
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/save_pos_button_status
+    kind: topic
+    role: subscribe
+    type: end_effector_interface/EEButtonStatus
+    qos_note: no queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      End effector "save position" button: a long push starts a trajectory recording, release stops
+      it.
+
+  - name: /niryo_robot/joints_interface/steppers_reset_controller
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [internal]
+    description: >-
+      Reset the steppers controller before each MoveIt execution on Ned and when a plan is stopped /
+      retried.
+
+  - name: /niryo_robot/ttl_driver/send_custom_value
+    kind: service
+    role: client
+    type: ttl_driver/WriteCustomValue
+    models: [all]
+    audience: [internal]
+    description: >-
+      Write the scaled velocity and acceleration profiles of the TTL steppers and Dynamixels when
+      the velocity / acceleration factor changes.
+
+  - name: /niryo_robot_follow_joint_trajectory_controller/state
+    kind: topic
+    role: subscribe
+    type: control_msgs/JointTrajectoryControllerState
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      Tracking error of the controller: an error above the tolerance during a joint jog is treated
+      as a collision (jog disabled, learning mode on).
+
+  - name: /niryo_robot_follow_joint_trajectory_controller/follow_joint_trajectory/goal
+    kind: topic
+    role: subscribe
+    type: control_msgs/FollowJointTrajectoryActionGoal
+    qos_note: no queue_size
+    schema: |-
+      actionlib goal message of control_msgs/FollowJointTrajectory (header, goal_id, goal)
+    models: [all]
+    audience: [internal]
+    description: >-
+      Spies the goals sent by MoveIt to the controller to get the current goal id. A publisher is
+      also created on this topic but never used.
+
+  - name: /niryo_robot_follow_joint_trajectory_controller/follow_joint_trajectory/result
+    kind: topic
+    role: subscribe
+    type: control_msgs/FollowJointTrajectoryActionResult
+    qos_note: no queue_size
+    schema: |-
+      actionlib result message of control_msgs/FollowJointTrajectory (header, status, result)
+    models: [all]
+    audience: [internal]
+    description: >-
+      Result of the controller goal, used to end the robot_action goal (SUCCEEDED / PREEMPTED /
+      ABORTED -> collision).
+
+  - name: /move_group
+    kind: action
+    role: client
+    type: moveit_msgs/MoveGroup
+    models: [all]
+    audience: [internal]
+    description: >-
+      MoveIt planning (plan only) for the "arm" group.
+
+  - name: /execute_trajectory
+    kind: action
+    role: client
+    type: moveit_msgs/ExecuteTrajectory
+    models: [all]
+    audience: [internal]
+    description: >-
+      Execution of the planned trajectories by move_group, which forwards them to the
+      follow_joint_trajectory controller.
+
+  - name: /compute_cartesian_path
+    kind: service
+    role: client
+    type: moveit_msgs/GetCartesianPath
+    models: [all]
+    audience: [internal]
+    description: >-
+      Linear / waypointed moves.
+
+  - name: /compute_fk
+    kind: service
+    role: client
+    type: moveit_msgs/GetPositionFK
+    models: [all]
+    audience: [internal]
+    description: >-
+      Forward kinematics for /niryo_robot/kinematics/forward.
+
+  - name: /compute_ik
+    kind: service
+    role: client
+    type: moveit_msgs/GetPositionIK
+    models: [all]
+    audience: [internal]
+    description: >-
+      Inverse kinematics for /niryo_robot/kinematics/inverse and the pose jog.
+
+  - name: /check_state_validity
+    kind: service
+    role: client
+    type: moveit_msgs/GetStateValidity
+    models: [all]
+    audience: [internal]
+    description: >-
+      Self collision check of joint targets (moves and jog).
+
+  - name: /niryo_robot/robot_command_validation
+    kind: parameter
+    role: read_write
+    type: dict
+    rate: Once at startup
+    schema: |-
+      dict: position_limits.{x,y,z}.{min,max}, rpy_limits.{roll,pitch,yaw}.{min,max}, joint_limits.joint_<1..6>.{min,max}
+    models: [all]
+    audience: [clients, internal]
+    description: >-
+      Command validation limits (position_limits x/y/z in m, rpy_limits in rad); the node writes
+      joint_limits/joint_<n>/{min,max} (rad) from the URDF.
+
+  - name: /niryo_robot/robot_state/rate_publish_state
+    kind: parameter
+    role: read
+    type: float
+    rate: Once at startup
+    schema: |-
+      float (Hz)
+    models: [all]
+    audience: [internal]
+    description: >-
+      Publish rate of /niryo_robot/robot_state in Hz (default 5).
+
+  - name: /niryo_robot_poses_handlers/trajectories_dir
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    schema: |-
+      string (path)
+    models: [all]
+    audience: [internal]
+    description: >-
+      Directory of the saved trajectories, set by the poses handlers.
+
+  - name: /niryo_robot_hardware_interface/joints_interface/<steppers/stepper_N|dynamixels/dxl_N>/<param>
+    kind: parameter
+    role: read
+    type: float
+    rate: On request
+    schema: |-
+      float
+    models: [all]
+    audience: [internal]
+    description: >-
+      Default motor profiles (v_max, a_max for steppers; velocity_profile, acceleration_profile for
+      Dynamixels) read when the velocity / acceleration factor is changed.

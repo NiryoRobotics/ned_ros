@@ -1,0 +1,119 @@
+# Interface contract: Infrastructure. Maintained by hand, see ../README.md
+
+component: Infrastructure
+node: "/rosbridge_websocket\n/rosapi\n/tf2_web_republisher\n/foxglove_spawner\n/foxglove_bridge"
+status: active
+description: >-
+  Third-party nodes and shared parameters started by niryo_robot_bringup: rosbridge (clients and
+  system-software), tf2_web_republisher, Foxglove bridge, shared /niryo_robot parameters.
+
+provides:
+  - key: callRosapi
+    tags: [infrastructure]
+    name: /rosapi/*
+    kind: service
+    role: server
+    type: rosapi/*
+    schema: |-
+      See the rosapi package (Noetic).
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      rosapi services (topics, services, params, node list...) launched with rosbridge.
+
+  - key: republishTransformsForWeb
+    tags: [infrastructure]
+    name: /tf2_web_republisher
+    kind: action
+    role: server
+    type: tf2_web_republisher/TFSubscription
+    schema: |-
+      goal: string[] source_frames, string target_frame, float32 angular_thres, float32 trans_thres, float32 rate
+      ---
+      ---
+      geometry_msgs/TransformStamped[] transforms
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Throttled TF for web clients (roslibjs TFClient), e.g. the 3D view of Niryo Studio.
+
+uses:
+  - name: /niryo_robot/hardware_version
+    kind: parameter
+    role: read
+    type: string
+    schema: |-
+      string
+    models: [all]
+    audience: [internal, clients]
+    description: >-
+      Robot model: one, ned, ned2, ned3pro. Set by the bringup.
+
+  - name: /niryo_robot/simulation_mode
+    kind: parameter
+    role: read
+    type: bool
+    schema: |-
+      bool
+    models: [all]
+    audience: [internal, clients]
+    description: >-
+      True in simulation (RViz / Gazebo).
+
+  - name: /niryo_robot/info/robot_type
+    kind: parameter
+    role: read
+    type: string
+    schema: |-
+      string
+    models: [all]
+    audience: [clients]
+    description: >-
+      "niryo_<hardware_version>".
+
+  - name: /niryo_robot/info/ros_version
+    kind: parameter
+    role: read
+    type: string
+    schema: |-
+      string
+    models: [all]
+    audience: [internal]
+    description: >-
+      ROS distribution, published in software_version.
+
+  - name: /niryo_robot/info/image_version
+    kind: parameter
+    role: read
+    type: string
+    schema: |-
+      string
+    models: [all]
+    audience: [internal]
+    description: >-
+      Raspberry Pi image version, real robot only. Published in software_version.
+
+  - name: /niryo_robot/robot_state/rate_publish_state
+    kind: parameter
+    role: read
+    type: double
+    schema: |-
+      double, 5.0
+    models: [all]
+    audience: [internal]
+    description: >-
+      Rate of /niryo_robot/robot_state (5 Hz).
+
+  - name: /niryo_robot/python_ros_wrapper/*
+    kind: parameter
+    role: read
+    type: int
+    schema: |-
+      service_timeout, action_connection_timeout, action_execute_timeout, action_preempt_timeout (int, s)
+    models: [all]
+    audience: [clients]
+    description: >-
+      Timeouts of the Python ROS wrapper: service_timeout 2 s, action_connection_timeout 20 s,
+      action_execute_timeout 3600 s, action_preempt_timeout 60 s.

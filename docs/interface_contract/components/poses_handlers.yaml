@@ -1,0 +1,347 @@
+# Interface contract: Poses handlers. Maintained by hand, see ../README.md
+
+component: Poses handlers
+node: /niryo_robot_poses_handlers
+status: active
+description: >-
+  Storage of user poses, workspaces, dynamic frames and grips, and conversion of workspace-relative
+  object positions (vision) into robot poses.
+
+provides:
+  - key: getWorkspaceTargetPose
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_target_pose
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/GetTargetPose
+    example: "rosservice call /niryo_robot_poses_handlers/get_target_pose \"{workspace: 'ws1', height_offset: 0.0, x_rel: 0.5, y_rel: 0.5, yaw_rel: 0.0}\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Robot pose to grab an object at (x_rel, y_rel in [0, 1], yaw_rel in rad) in the given
+      workspace, with height_offset in m, using the grip of the current tool (or the TCP if
+      enabled).
+
+  - key: manageSavedPoses
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/manage_pose
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/ManagePose
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Save or delete a named pose (joints, TCP position / rpy / orientation).
+
+  - key: getSavedPose
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_pose
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/GetPose
+    example: "rosservice call /niryo_robot_poses_handlers/get_pose \"name: 'pose1'\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Read a saved pose.
+
+  - key: listSavedPoses
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_pose_list
+    kind: service
+    role: server
+    type: niryo_robot_msgs/GetNameDescriptionList
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Names and descriptions of the saved poses.
+
+  - key: savedPoseList
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/pose_list
+    kind: topic
+    role: publish
+    type: niryo_robot_msgs/BasicObjectArray
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Saved poses (name, description), republished on each change.
+
+  - key: manageWorkspaces
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/manage_workspace
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/ManageWorkspace
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Save a workspace from 4 robot poses or from 4 points, or delete it. Names are truncated to 30
+      characters.
+
+  - key: getWorkspaceRatio
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_workspace_ratio
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/GetWorkspaceRatio
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Width / height ratio of a workspace (used to extract the workspace image in vision).
+
+  - key: getWorkspaceRobotPoses
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_workspace_poses
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/GetWorkspaceRobotPoses
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      The 4 robot poses used to define a workspace.
+
+  - key: getWorkspacePoints
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_workspace_points
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/GetWorkspacePoints
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      The 4 corners of a workspace (m, robot frame).
+
+  - key: getWorkspaceMatrixPoses
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_workspace_matrix_poses
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/GetWorkspaceMatrixPoses
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      The 4 corners of a workspace as Point / Quaternion.
+
+  - key: listWorkspaces
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_workspace_list
+    kind: service
+    role: server
+    type: niryo_robot_msgs/GetNameDescriptionList
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Names and descriptions of the saved workspaces.
+
+  - key: workspaceList
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/workspace_list
+    kind: topic
+    role: publish
+    type: niryo_robot_msgs/BasicObjectArray
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Saved workspaces (name, description), republished on each change.
+
+  - key: manageDynamicFrames
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/manage_dynamic_frame
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/ManageDynamicFrame
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Save a dynamic frame from 3 robot poses or 3 points (origin, x axis, xy plane), edit its name
+      / description, or delete it. The frame is broadcast on /tf.
+
+  - key: getDynamicFrame
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_dynamic_frame
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/GetDynamicFrame
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Read a dynamic frame.
+
+  - key: listDynamicFrames
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_dynamic_frame_list
+    kind: service
+    role: server
+    type: niryo_robot_msgs/GetNameDescriptionList
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Names and descriptions of the dynamic frames.
+
+  - key: dynamicFrameList
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/dynamic_frame_list
+    kind: topic
+    role: publish
+    type: niryo_robot_msgs/BasicObjectArray
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Dynamic frames (name, description), republished on each change.
+
+  - key: transformPose
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/get_transform_pose
+    kind: service
+    role: server
+    type: niryo_robot_poses_handlers/GetTransformPose
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Express a position / rpy given in local_frame into source_frame.
+
+  - key: setRelativeTcpPoseFrame
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/set_relative_transform_frame
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetString
+    example: "rosservice call /niryo_robot_poses_handlers/set_relative_transform_frame \"value: 'my_frame'\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Select the frame in which ~relative_pose is published (empty string disables it).
+
+  - key: armRelativeTcpPoseStatus
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/relative_pose
+    kind: topic
+    role: publish
+    type: geometry_msgs/PoseStamped
+    rate: 30 Hz while a relative frame is set
+    latched: false
+    queue_size: 1
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+
+    description: >-
+      Current TCP pose expressed in the frame set with set_relative_transform_frame.
+
+  - key: tfTransformsStream
+    tags: [poses_handlers]
+    name: /tf
+    kind: topic
+    role: publish
+    type: tf2_msgs/TFMessage
+    rate: 1 Hz
+    latched: false
+    models: [all]
+    audience: [internal, clients]
+    availability: [real, sim]
+  
+    description: >-
+      world -> <dynamic frame> transforms of all saved dynamic frames, used by moves expressed in a
+      frame. Global topic shared with other publishers (robot_state_publisher...): this entry only
+      describes what the poses handlers broadcast.
+
+  - key: trajectoriesDirectoryParam
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/trajectories_dir
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    schema: |-
+      string (path)
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Directory of the saved trajectories, read by the arm commander.
+
+  - key: posesHandlersInitializedParam
+    tags: [poses_handlers]
+    name: /niryo_robot_poses_handlers/initialized
+    kind: parameter
+    role: read_write
+    type: bool
+    rate: Once at startup
+    schema: |-
+      bool
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Set to true at the end of the initialisation of the node.
+
+uses:
+  - name: /niryo_robot_tools_commander/tcp
+    kind: topic
+    role: subscribe
+    type: niryo_robot_tools_commander/TCP
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      TCP enabled state: target poses use the TCP instead of the tool grip when enabled.
+
+  - name: /niryo_robot_tools_commander/current_id
+    kind: topic
+    role: subscribe
+    type: std_msgs/Int32
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      Current tool id, selects the grip used by get_target_pose.
+
+  - name: /niryo_robot/robot_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/RobotState
+    queue_size: 1
+    models: [all]
+    audience: [internal]
+    description: >-
+      Current TCP pose, for ~relative_pose.
+
+  - name: /niryo_robot_tools_commander/tool_list
+    kind: parameter
+    role: read
+    type: list
+    rate: Once at startup
+    schema: |-
+      list of dict
+    models: [all]
+    audience: [internal]
+    description: >-
+      Tool definitions, used to find the grip of each tool.

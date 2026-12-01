@@ -1,0 +1,106 @@
+# Interface contract: Conveyor interface. Maintained by hand, see ../README.md
+
+component: Conveyor interface
+node: "/niryo_robot_hardware_interface\n(sub-namespace /niryo_robot_hardware_interface/conveyor)"
+status: active
+description: >-
+  Management of up to two conveyors on the TTL bus (ids 9, 10) or, on Niryo One / Ned, on the CAN
+  bus (ids 12, 13): attach / detach, control, periodic feedback.
+
+provides:
+  - key: manageConveyors
+    tags: [conveyor_interface]
+    name: /niryo_robot/conveyor/ping_and_set_conveyor
+    kind: service
+    role: server
+    type: conveyor_interface/SetConveyor
+    example: "rosservice call /niryo_robot/conveyor/ping_and_set_conveyor \"{cmd: 1, id: 0}\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Attach a new conveyor (ADD: it gets the first free id of the pool, returned with its
+      hardware_id) or detach one (REMOVE).
+    details: >-
+      ADD looks for a conveyor on the default id (8 on TTL, 6 on CAN) and assigns TTL id 9 or 10, or
+      CAN id 12 or 13. Refused with CALIBRATION_IN_PROGRESS during a calibration. The conveyor
+      feedback is published right after.
+
+  - key: controlConveyor
+    tags: [conveyor_interface]
+    name: /niryo_robot/conveyor/control_conveyor
+    kind: service
+    role: server
+    type: conveyor_interface/ControlConveyor
+    example: "rosservice call /niryo_robot/conveyor/control_conveyor \"{id: 9, control_on: true, speed: 50, direction: 1}\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Run (control_on true) or stop a conveyor: id, speed 0-100 (%), direction 1 forward / -1
+      backward.
+    details: >-
+      INVALID_PARAMETERS if the speed is out of range, CONVEYOR_ID_INVALID if the id is not
+      attached. The direction is multiplied by the assembly direction of the configuration. The
+      command is queued on the bus: SUCCESS does not mean it has been applied.
+
+  - key: getConveyorHardwareId
+    tags: [conveyor_interface]
+    name: /niryo_robot/conveyor/get_hardware_id
+    kind: service
+    role: server
+    type: conveyor_interface/GetHardwareId
+    example: "rosservice call /niryo_robot/conveyor/get_hardware_id \"id: 9\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Hardware (serial) id of an attached conveyor; CONVEYOR_ID_INVALID if the id is not attached.
+
+  - key: conveyorStatus
+    tags: [conveyor_interface]
+    name: /niryo_robot/conveyor/feedback
+    kind: topic
+    role: publish
+    type: conveyor_interface/ConveyorFeedbackArray
+    rate: 2 Hz + after each ping_and_set_conveyor
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      One entry per attached conveyor: conveyor_id, running, speed (%), direction (1 / -1). A
+      conveyor that no longer answers is detached before publishing.
+
+  - key: ttlConveyorIdPoolParam
+    tags: [conveyor_interface]
+    name: /niryo_robot_hardware_interface/conveyor/ttl/pool_id_list
+    kind: parameter
+    role: read
+    type: list
+    rate: Once at startup
+    schema: |-
+      list of int, e.g. [9, 10]
+    models: [all]
+    audience: [modbus]
+    availability: [real, sim]
+    description: >-
+      TTL ids a conveyor can be given ([9, 10]).
+
+  - key: canConveyorIdPoolParam
+    tags: [conveyor_interface, deprecated]
+    name: /niryo_robot_hardware_interface/conveyor/can/pool_id_list
+    kind: parameter
+    role: read
+    type: list
+    rate: Once at startup
+    schema: |-
+      list of int, e.g. [12, 13]
+    models: [niryo_one, ned]
+    audience: [modbus, deprecated_models]
+    availability: [real, sim]
+    description: >-
+      CAN ids a conveyor can be given ([12, 13]; Niryo One / Ned only).
+
+uses: []

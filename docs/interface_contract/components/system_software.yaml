@@ -1,0 +1,44 @@
+# Interface contract: System software. Maintained by hand, see ../README.md
+
+component: System software
+node: system-software (rosbridge client, repository system-software)
+status: active
+description: >-
+  Not a node of this repository: system-software connects to the stack as a rosbridge client. Listed
+  here because it publishes the setting_update topic. Its HTTP / Socket.IO API is not covered by
+  this contract.
+
+provides:
+  - key: settingUpdatedEvent
+    tags: [system_software]
+    name: /niryo_robot_system_api_client/setting_update
+    kind: topic
+    role: publish
+    type: niryo_robot_system_api_client/Setting
+    rate: On change
+    models: [ned, ned2, ned3_pro]
+    audience: [system_software]
+    availability: [real, sim]
+    description: >-
+      Settings changed in system-software (api_key, sharing_allowed, modbus_port...): one message
+      (name, value, type) per change, published through rosbridge.
+
+uses:
+  - name: /niryo_robot_status/advertise_shutdown
+    kind: service
+    role: client
+    type: niryo_robot_msgs/AdvertiseShutdown
+    models: [ned, ned2, ned3_pro]
+    audience: [system_software]
+    description: >-
+      Announces a shutdown, a reboot or an update to the stack: the status switches to that state
+      (LED ring, sound).
+
+  - name: /niryo_robot_status/heartbeat
+    kind: topic
+    role: subscribe
+    type: std_msgs/Empty
+    models: [ned, ned2, ned3_pro]
+    audience: [system_software]
+    description: >-
+      Liveness signal of the stack: system-software considers the stack down after 2 s without it.

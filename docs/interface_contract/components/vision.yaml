@@ -1,0 +1,254 @@
+# Interface contract: Vision. Maintained by hand, see ../README.md
+
+component: Vision
+node: /niryo_robot_vision
+status: active
+description: >-
+  Camera of the Vision Set: compressed video stream, image settings, object detection relative to a
+  workspace, debug images. The source is the USB webcam or a client stream (Gazebo camera in
+  simulation). Launched when vision_enabled.
+
+provides:
+  - key: cameraVideoStream
+    tags: [vision]
+    name: /niryo_robot_vision/compressed_video_stream
+    kind: topic
+    role: publish
+    type: sensor_msgs/CompressedImage
+    rate: 15 Hz while streaming
+    latched: false
+    queue_size: 1
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      JPEG frames of the camera.
+
+  - key: videoStreamActiveStatus
+    tags: [vision]
+    name: /niryo_robot_vision/video_stream_is_active
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: 2 Hz
+    latched: false
+    queue_size: 2
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      True while frames are received from the source.
+
+  - key: cameraIntrinsicsStatus
+    tags: [vision]
+    name: /niryo_robot_vision/camera_intrinsics
+    kind: topic
+    role: publish
+    type: sensor_msgs/CameraInfo
+    rate: Once at startup
+    latched: true
+    queue_size: 1
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Intrinsic matrix and distortion of the camera.
+
+  - key: videoStreamParametersStatus
+    tags: [vision]
+    name: /niryo_robot_vision/video_stream_parameters
+    kind: topic
+    role: publish
+    type: niryo_robot_vision/ImageParameters
+    rate: On change
+    latched: true
+    queue_size: 2
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Current brightness, contrast and saturation factors.
+
+  - key: enableVideoStreaming
+    tags: [vision]
+    name: /niryo_robot_vision/start_stop_video_streaming
+    kind: service
+    role: server
+    type: std_srvs/SetBool
+    example: "rosservice call /niryo_robot_vision/start_stop_video_streaming \"data: true\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Start (true) or stop (false) the stream.
+
+  - key: setVideoSource
+    tags: [vision]
+    name: /niryo_robot_vision/set_source
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetString
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Select the image source: "webcam" or "client" (frames published on ~client_stream).
+
+  - key: setVideoBrightness
+    tags: [vision]
+    name: /niryo_robot_vision/set_brightness
+    kind: service
+    role: server
+    type: niryo_robot_vision/SetImageParameter
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Brightness factor of the stream.
+
+  - key: setVideoContrast
+    tags: [vision]
+    name: /niryo_robot_vision/set_contrast
+    kind: service
+    role: server
+    type: niryo_robot_vision/SetImageParameter
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Contrast factor of the stream.
+
+  - key: setVideoSaturation
+    tags: [vision]
+    name: /niryo_robot_vision/set_saturation
+    kind: service
+    role: server
+    type: niryo_robot_vision/SetImageParameter
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Saturation factor of the stream.
+
+  - key: detectObject
+    tags: [vision]
+    name: /niryo_robot_vision/obj_detection_rel
+    kind: service
+    role: server
+    type: niryo_robot_vision/ObjDetection
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Detect an object (shape, color) in the workspace seen by the camera; returns its pose relative
+      to the workspace (x, y in [0, 1], yaw) and the annotated image.
+
+  - key: getVisionDebugMarkersImage
+    tags: [vision]
+    name: /niryo_robot_vision/debug_markers
+    kind: service
+    role: server
+    type: niryo_robot_vision/DebugMarkers
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Image with the workspace markers drawn.
+
+  - key: getVisionDebugColorImage
+    tags: [vision]
+    name: /niryo_robot_vision/debug_colors
+    kind: service
+    role: server
+    type: niryo_robot_vision/DebugColorDetection
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Image thresholded on a color.
+
+  - key: enableVisionDebugTopics
+    tags: [vision, debug]
+    name: /niryo_robot_vision/debug/activate
+    kind: service
+    role: server
+    type: niryo_robot_vision/ActivateDebugTopics
+    models: [all]
+    audience: [debug, clients]
+    availability: [real, sim]
+    description: >-
+      Enable / disable the publication of the debug image topics.
+
+  - key: visionDebugActiveTopicsStatus
+    tags: [vision, debug]
+    name: /niryo_robot_vision/debug/active_topics
+    kind: topic
+    role: publish
+    type: niryo_robot_vision/ActiveDebugTopics
+    rate: On change
+    latched: true
+    queue_size: 1
+    models: [all]
+    audience: [debug, clients]
+    availability: [real, sim]
+    description: >-
+      Debug topics currently enabled.
+
+  - key: visionDebugColorChannelStream
+    tags: [vision, debug]
+    name: /niryo_robot_vision/debug/<red|green|blue|any>_channel
+    kind: topic
+    role: publish
+    type: sensor_msgs/CompressedImage
+    rate: 15 Hz when activated
+    latched: false
+    queue_size: 1
+    models: [all]
+    audience: [debug, clients]
+    availability: [real, sim]
+    description: >-
+      Color thresholded image, one topic per color.
+
+  - key: visionDebugMarkersStream
+    tags: [vision, debug]
+    name: /niryo_robot_vision/debug/markers
+    kind: topic
+    role: publish
+    type: sensor_msgs/CompressedImage
+    rate: 15 Hz when activated
+    latched: false
+    queue_size: 1
+    models: [all]
+    audience: [debug, clients]
+    availability: [real, sim]
+    description: >-
+      Image with the detected workspace markers.
+
+  - key: clientVideoStream
+    tags: [vision]
+    name: /niryo_robot_vision/client_stream
+    kind: topic
+    role: subscribe
+    type: sensor_msgs/CompressedImage
+    queue_size: 1
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Frames from an external client, used when the source is "client". In Gazebo the simulated
+      camera topic is used instead.
+
+  - key: gazeboCameraStream
+    tags: [vision, simulation]
+    name: /gazebo_camera/image_raw/compressed
+    kind: topic
+    role: subscribe
+    type: sensor_msgs/CompressedImage
+    queue_size: 1
+    models: [all]
+    audience: [simulation]
+    availability: [sim]
+    description: >-
+      Camera of the Gazebo simulation.
+
+uses: []

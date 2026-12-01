@@ -1,0 +1,31 @@
+# Interface contract: TTL debug tools. Maintained by hand, see ../README.md
+
+component: TTL debug tools
+node: "/read_custom_value\n/send_custom_value"
+status: active
+description: >-
+  Command line scripts of ttl_debug_tools to read / write a raw register of a TTL device while the
+  stack runs (the ttl_debug_tools C++ binary talks to the bus directly, without ROS).
+
+provides: []
+
+uses:
+  - name: /niryo_robot/ttl_driver/read_custom_value
+    kind: service
+    role: client
+    type: ttl_driver/ReadCustomValue
+    example: rosrun ttl_debug_tools read_custom_value.py --id 5 --address 112 --size 4
+    models: [all]
+    audience: [debug]
+    description: >-
+      Reads a register and logs the value.
+
+  - name: /niryo_robot/ttl_driver/send_custom_value
+    kind: service
+    role: client
+    type: ttl_driver/WriteCustomValue
+    example: rosrun ttl_debug_tools send_custom_value.py --id 5 --address 112 --value 200 --size 4
+    models: [all]
+    audience: [debug]
+    description: >-
+      Writes a register.

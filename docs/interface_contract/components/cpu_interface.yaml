@@ -1,0 +1,43 @@
+# Interface contract: CPU interface. Maintained by hand, see ../README.md
+
+component: CPU interface
+node: "/niryo_robot_hardware_interface\n(sub-namespace /niryo_robot_hardware_interface/cpu_interface)"
+status: active
+description: >-
+  Raspberry Pi CPU temperature monitoring: temperature in hardware_status, warning then shutdown of
+  the Raspberry Pi above the thresholds. No topic or service of its own.
+
+provides:
+  - key: cpuTemperatureWarnThresholdParam
+    tags: [cpu_interface]
+    name: /niryo_robot_hardware_interface/cpu_interface/temperature_warn_threshold
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    schema: |-
+      int, e.g. 75
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      CPU temperature (degC, default 75) above which a warning is logged and the robot status raises
+      its overheating warning.
+
+  - key: cpuTemperatureShutdownThresholdParam
+    tags: [cpu_interface]
+    name: /niryo_robot_hardware_interface/cpu_interface/temperature_shutdown_threshold
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    schema: |-
+      int, e.g. 85
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      CPU temperature (degC, default 85) above which the Raspberry Pi is shut down (not in
+      simulation).
+
+uses: []

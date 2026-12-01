@@ -1,0 +1,119 @@
+# Interface contract: Reports. Maintained by hand, see ../README.md
+
+component: Reports
+node: /niryo_robot_reports
+status: active
+description: >-
+  Reports to the Niryo cloud: daily reports, test reports, alert reports from metrics thresholds,
+  auto-diagnosis. Its cloud credentials come from system-software. Not launched on Niryo One.
+
+provides:
+  - key: checkCloudConnection
+    tags: [reports]
+    name: /niryo_robot_reports/check_connection
+    kind: service
+    role: server
+    type: niryo_robot_reports/CheckConnection
+    models: [ned, ned2, ned3_pro]
+    audience: [internal, clients]
+    availability: [real, sim]
+    description: >-
+      Ping one cloud micro-service (daily, test, alert or auto-diagnosis reports).
+
+  - key: runAutoDiagnosis
+    tags: [reports]
+    name: /niryo_robot_reports/run_auto_diagnosis
+    kind: service
+    role: server
+    type: niryo_robot_reports/RunAutoDiagnosis
+    models: [ned, ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Run the auto-diagnosis (I2C scan, LED, sound, connection, moves...) and send the report to the
+      cloud.
+
+  - key: dailyReportCommand
+    tags: [reports]
+    name: /niryo_robot_reports/new_day
+    kind: topic
+    role: subscribe
+    type: std_msgs/Empty
+    qos_note: No queue_size
+    example: rostopic pub --once /niryo_robot_reports/new_day std_msgs/Empty "{}"
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Trigger of the daily report, published by a system cron job, once a day and at boot.
+
+  - key: testReportCommand
+    tags: [reports, debug]
+    name: /niryo_robot_reports/test_report
+    kind: topic
+    role: subscribe
+    type: std_msgs/String
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      JSON test report to send to the cloud, published by the end of production tests.
+
+uses:
+  - name: /niryo_robot_system_api_client/setting_update
+    kind: topic
+    role: subscribe
+    type: niryo_robot_system_api_client/Setting
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [system_software]
+    description: >-
+      Settings changed in system-software (api_key, sharing_allowed...), applied to the cloud
+      client. Published by system-software through rosbridge.
+
+  - name: /niryo_robot_status/robot_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_status/RobotStatus
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Status history of the daily report.
+
+  - name: /niryo_robot_programs_manager_v2/execute_program
+    kind: action
+    role: client
+    type: niryo_robot_programs_manager_v2/ExecuteProgram
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Runs the auto-diagnosis program.
+
+  - name: /niryo_robot_rpi/set_led_custom_blinker
+    kind: service
+    role: client
+    type: niryo_robot_rpi/LedBlinker
+    models: [ned]
+    audience: [deprecated_models]
+    description: >-
+      Auto-diagnosis LED test (Niryo One / Ned only).
+
+  - name: /niryo_robot_rpi/scan_i2c_bus
+    kind: service
+    role: client
+    type: niryo_robot_rpi/ScanI2CBus
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Auto-diagnosis I2C test.
+
+  - name: /niryo_robot_sound/set_volume
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Auto-diagnosis sound test.

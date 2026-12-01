@@ -155,6 +155,15 @@ lint:
     - catkin build --profile ${GITLAB_CATKIN_PROFILE_NAME} --make-args roslint -- -j1 niryo_robot_*
     - catkin_lint -W2 --rosdistro noetic --ignore missing_directory --ignore unknown_package --explain src --skip-pkg foxglove_bridge
 
+interface_contract:
+  stage: test
+  needs: []
+  dependencies: []
+  script:
+    - python3 -m pip install --quiet pyyaml jsonschema pytest
+    - python3 -m pytest -q tools/scripts/tests/test_gen_interface_pages.py
+    - python3 tools/scripts/gen_interface_pages.py --check
+
 mirror_github:
   stage: release
   dependencies:

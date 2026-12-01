@@ -1,0 +1,287 @@
+# Interface contract: Tools commander. Maintained by hand, see ../README.md
+
+component: Tools commander
+node: /niryo_robot_tools_commander
+status: active
+description: >-
+  Commander of the end effector tools: tool detection, tool action server (gripper, vacuum pump,
+  electromagnet / digital IO tools) and TCP management.
+
+provides:
+  - key: controlTool
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/action_server
+    kind: action
+    role: server
+    type: niryo_robot_tools_commander/Tool
+    example: "rostopic pub -1 /niryo_robot_tools_commander/action_server/goal niryo_robot_tools_commander/ToolActionGoal \"{goal: {cmd: {cmd_type: 1, tool_id: 11, speed: 500, max_torque_percentage: 100, hold_torque_percentage: 50}}}\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Execute a command on the current tool: open / close a gripper, pull / push air with a vacuum
+      pump, set up / activate / deactivate a digital IO tool (electromagnet).
+    details: >-
+      tool_id must match the current tool id and the command must be available for that tool,
+      otherwise the goal is aborted (TOOL_FAILURE). speed applies to Niryo One / Ned grippers,
+      max_torque_percentage / hold_torque_percentage to Ned2 / Ned3 Pro grippers, gpio to
+      electromagnet / digital IO tools. No feedback is published.
+
+  - key: equippedToolIdStatus
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/current_id
+    kind: topic
+    role: publish
+    type: std_msgs/Int32
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Id of the current tool (0 = no tool, 11/12/13 grippers, 31/32 vacuum pumps, 30
+      electromagnet...).
+
+  - key: updateTool
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/update_tool
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Ping the Dynamixel tool and select it as current tool (no tool if none). TOOL_FAILURE if the
+      ping fails, TOOL_ID_INVALID if the id is unknown.
+
+  - key: equipElectromagnet
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/equip_electromagnet
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    example: "rosservice call /niryo_robot_tools_commander/equip_electromagnet \"value: 30\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Select the electromagnet (value = its tool id, 30) as current tool: it cannot be detected
+      automatically.
+
+  - key: tcpSettingsStatus
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/tcp
+    kind: topic
+    role: publish
+    type: niryo_robot_tools_commander/TCP
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Current TCP: enabled flag and transform tool_link -> TCP (position in m, rpy in rad,
+      quaternion). Republished when the tool or the TCP changes.
+
+  - key: setTcp
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/set_tcp
+    kind: service
+    role: server
+    type: niryo_robot_tools_commander/SetTCP
+    example: "rosservice call /niryo_robot_tools_commander/set_tcp \"{position: {x: 0.05, y: 0.0, z: 0.0}, rpy: {roll: 0.0, pitch: 0.0, yaw: 0.0}}\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Set a custom TCP relative to tool_link (position in m; orientation as quaternion, or rpy in
+      rad if the quaternion is left empty) and enable it. The tcp_version field is not used.
+
+  - key: resetTcp
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/reset_tcp
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Restore the default TCP of the current tool.
+
+  - key: enableTcp
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/enable_tcp
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetBool
+    example: "rosservice call /niryo_robot_tools_commander/enable_tcp \"value: true\""
+    models: [all]
+    audience: [clients, modbus]
+    availability: [real, sim]
+    description: >-
+      Enable / disable the TCP: when disabled, TCP = tool_link (identity transform).
+
+  - key: toolDefinitionsParam
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/tool_list
+    kind: parameter
+    role: read
+    type: list
+    rate: Once at startup
+    schema: |-
+      list of dict: type, id, name, transformation.{translation, quaternion}, available_commands, specs
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Tool definitions (id, name, type, transformation, available_commands, specs).
+
+  - key: toolStateCodesParam
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/state_dict
+    kind: parameter
+    role: read
+    type: dict
+    rate: Once at startup
+    schema: |-
+      dict: state name -> int code
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Tool state codes: ping_ok, gripper_ok, vacuum_pump_pulled...
+
+  - key: toolsCommanderInitializedParam
+    tags: [tools_commander]
+    name: /niryo_robot_tools_commander/initialized
+    kind: parameter
+    role: read_write
+    type: bool
+    rate: Once at startup
+    schema: |-
+      bool
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Set to true at the end of the initialisation of the node.
+
+  - key: tfStaticTransformsStream
+    tags: [tools_commander]
+    name: /tf_static
+    kind: topic
+    role: publish
+    type: tf2_msgs/TFMessage
+    rate: 2 Hz + on change
+    latched: true
+    models: [all]
+    audience: [internal, clients]
+    availability: [real, sim]
+    description: >-
+      Static transform tool_link -> TCP (identity when the TCP is disabled). Global topic shared
+      with other publishers (the arm commander sends an identity TCP transform when none is
+      available).
+
+uses:
+  - name: /niryo_robot_hardware/tools/motor
+    kind: topic
+    role: subscribe
+    type: tools_interface/Tool
+    qos_note: no queue_size
+    models: [all]
+    audience: [internal]
+    description: >-
+      Tool detected by the tools interface; selects the matching tool (unknown id -> No Tool),
+      ignored while an electromagnet is equipped.
+
+  - name: /niryo_robot/tools/ping_and_set_dxl_tool
+    kind: service
+    role: client
+    type: tools_interface/PingDxlTool
+    models: [all]
+    audience: [internal]
+    description: >-
+      Tool detection at startup and on update_tool.
+
+  - name: /niryo_robot/tools/control_gripper
+    kind: service
+    role: client
+    type: tools_interface/ToolCommand
+    models: [all]
+    audience: [internal]
+    description: >-
+      Open / close the gripper (position, speed, hold / max torque of the tool definition).
+
+  - name: /niryo_robot/tools/pull_air_vacuum_pump
+    kind: service
+    role: client
+    type: tools_interface/ToolCommand
+    models: [all]
+    audience: [internal]
+    description: >-
+      Pull air with the vacuum pump.
+
+  - name: /niryo_robot/tools/push_air_vacuum_pump
+    kind: service
+    role: client
+    type: tools_interface/ToolCommand
+    models: [all]
+    audience: [internal]
+    description: >-
+      Push air with the vacuum pump.
+
+  - name: /niryo_robot_rpi/set_digital_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/SetDigitalIO
+    models: [all]
+    audience: [internal]
+    description: >-
+      Activate / deactivate a digital output driving the tool (electromagnet).
+
+  - name: /niryo_robot_rpi/set_digital_io_mode
+    kind: service
+    role: client
+    type: niryo_robot_rpi/SetIOMode
+    models: [niryo_one, ned]
+    audience: [internal]
+    description: >-
+      Configure the tool pin as output when a digital IO tool is set up; skipped on Ned2 / Ned3 Pro.
+
+  - name: /move_group
+    kind: action
+    role: client
+    type: moveit_msgs/MoveGroup
+    models: [all]
+    audience: [simulation]
+    description: >-
+      Gazebo with simulated gripper only: plays the open / close named targets of the MoveIt "tool"
+      group.
+
+  - name: /niryo_robot_rpi/digital_outputs
+    kind: parameter
+    role: read
+    type: list
+    rate: Once at startup
+    schema: |-
+      list
+    models: [all]
+    audience: [internal]
+    description: >-
+      Digital outputs of the rpi (names / pins), read for the digital IO tools.
+
+  - name: /niryo_robot/hardware_version
+    kind: parameter
+    role: read
+    type: string
+    rate: On request
+    schema: |-
+      string
+    models: [all]
+    audience: [internal]
+    description: >-
+      Hardware version (one, ned, ned2, ned3pro), read before setting up a digital IO tool.

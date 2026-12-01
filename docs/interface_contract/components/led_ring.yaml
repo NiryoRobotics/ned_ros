@@ -1,0 +1,122 @@
+# Interface contract: LED ring. Maintained by hand, see ../README.md
+
+component: LED ring
+node: /niryo_robot_led_ring
+status: active
+description: >-
+  LED ring of Ned2 / Ned3 Pro (30 LEDs): robot status display and user animations. Only launched on
+  Ned2 / Ned3 Pro.
+
+provides:
+  - key: ledRingStatus
+    tags: [led_ring]
+    name: /niryo_robot_led_ring/led_ring_status
+    kind: topic
+    role: publish
+    type: niryo_robot_led_ring/LedRingStatus
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Current mode (robot status / user), animation, color and animation period.
+
+  - key: setLedRingAnimation
+    tags: [led_ring]
+    name: /niryo_robot_led_ring/set_user_animation
+    kind: service
+    role: server
+    type: niryo_robot_led_ring/LedUser
+    example: "rosservice call /niryo_robot_led_ring/set_user_animation \"{animation_mode: {animation: 1}, colors: [{r: 255, g: 0, b: 0}], period: 0, iterations: 0, wait_end: false}\""
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Play a user animation (solid, flash, chase, rainbow, snake, custom per-LED colors...) with
+      period, iterations and wait_end. Taken into account only in user mode.
+
+  - key: setLedRingSingleLedColor
+    tags: [led_ring]
+    name: /niryo_robot_led_ring/set_led_color
+    kind: service
+    role: server
+    type: niryo_robot_led_ring/SetLedColor
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Set the color of one LED (id 0-29).
+
+  - key: getLedRingColors
+    tags: [led_ring]
+    name: /niryo_robot_led_ring/get_led_colors
+    kind: service
+    role: server
+    type: niryo_robot_led_ring/GetLedColors
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Colors currently displayed by the 30 LEDs.
+
+  - key: niryoStudioConnectionCommand
+    tags: [led_ring]
+    name: /niryo_robot_user_interface/niryo_studio_connection
+    kind: topic
+    role: subscribe
+    type: niryo_robot_user_interface/ConnectionState
+    qos_note: No queue_size
+    example: "rostopic pub -1 /niryo_robot_user_interface/niryo_studio_connection niryo_robot_user_interface/ConnectionState \"{uuid: 'studio-1', state: 'CONNECTION'}\""
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Connection state of a Niryo Studio client (CONNECTION / OK / CLOSE, with the client uuid); the
+      LED ring flashes purple on a new connection. No publisher in the stack: expected from Niryo
+      Studio through rosbridge (to be confirmed).
+
+uses:
+  - name: /visualization_marker_array
+    kind: topic
+    role: publish
+    type: visualization_msgs/MarkerArray
+    rate: On change, checked at 5 Hz or 20 Hz in simulation
+    latched: true
+    queue_size: 20
+    models: [ned2, ned3_pro]
+    audience: [simulation, clients]
+    description: >-
+      One marker per LED, to display the ring in RViz / a 3D view. Also published by the arm
+      commander (trajectories, debug).
+
+  - name: /niryo_robot_status/robot_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_status/RobotStatus
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Robot status, displayed in robot status mode.
+
+  - name: /niryo_robot/blockly/save_current_point
+    kind: topic
+    role: subscribe
+    type: std_msgs/Int32
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Two purple flashes when a position is saved.
+
+  - name: /niryo_robot/hotspot_button_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_rpi/HotspotButtonStatus
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Feedback of the hotspot button presses.

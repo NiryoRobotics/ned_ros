@@ -1,0 +1,236 @@
+# Interface contract: Status. Maintained by hand, see ../README.md
+
+component: Status
+node: /niryo_robot_status
+status: active
+description: >-
+  Robot status: aggregates the hardware status, motion, program, TCP / learning mode / jog states,
+  node liveness and logs into one RobotStatus; heartbeat for system-software. Not launched on Niryo
+  One.
+
+provides:
+  - key: robotStatus
+    tags: [status]
+    name: /niryo_robot_status/robot_status
+    kind: topic
+    role: publish
+    type: niryo_robot_status/RobotStatus
+    rate: On change (+ 2 Hz while booting when the boot message changes)
+    latched: true
+    queue_size: 10
+    models: [ned, ned2, ned3_pro]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Global status of the robot (booting, calibration needed, standby, moving, running autonomous,
+      learning mode, pause, collision, motor error, estop, shutdown, update...), logs status, out of
+      bounds flag and message.
+
+  - key: stackHeartbeatEvent
+    tags: [status]
+    name: /niryo_robot_status/heartbeat
+    kind: topic
+    role: publish
+    type: std_msgs/Empty
+    rate: 1 Hz
+    latched: false
+    queue_size: 1
+    models: [ned, ned2, ned3_pro]
+    audience: [system_software]
+    availability: [real, sim]
+    description: >-
+      Liveness signal of the stack. system-software considers the stack down after 2 s without it.
+
+  - key: announceShutdown
+    tags: [status]
+    name: /niryo_robot_status/advertise_shutdown
+    kind: service
+    role: server
+    type: niryo_robot_msgs/AdvertiseShutdown
+    models: [ned, ned2, ned3_pro]
+    audience: [system_software, internal]
+    availability: [real, sim]
+    description: >-
+      Announce a shutdown, a reboot or an update: the robot status switches to that state (LED ring,
+      sound).
+
+  - key: reportRosWrapperRunning
+    tags: [status]
+    name: /niryo_robot_status/ping_ros_wrapper
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Ping
+    models: [ned, ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Tells the status node that a Python ROS wrapper instance started (state true) or stopped
+      (false): while a user program is alive the status is RUNNING_AUTONOMOUS.
+    details: >-
+      /niryo_robot_user_interface, /system_software_node and /niryo_robot_modbus are ignored.
+
+  - key: motorDebugActiveStatus
+    tags: [status]
+    name: /niryo_robot_arm_commander/is_debug_motor_active
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Motor debug status. No publisher in the stack.
+
+uses:
+  - name: /niryo_robot_hardware_interface/hardware_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/HardwareStatus
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Motor errors, calibration, CPU overheating.
+
+  - name: /niryo_robot_rpi/pause_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_arm_commander/PausePlanExecution
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      PAUSE status.
+
+  - name: /niryo_robot_arm_commander/is_active
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      MOVING status.
+
+  - name: /niryo_robot/jog_interface/is_enabled
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Jog status.
+
+  - name: /niryo_robot_programs_manager_v2/execute_program/status
+    kind: topic
+    role: subscribe
+    type: actionlib_msgs/GoalStatusArray
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Program running (RUNNING_AUTONOMOUS).
+
+  - name: /niryo_robot_user_interface/is_client_connected
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      TCP client connected (autonomous mode).
+
+  - name: /niryo_robot/learning_mode/state
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      LEARNING_MODE status.
+
+  - name: /niryo_robot/collision_detected
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      COLLISION status (published by the arm commander).
+
+  - name: /joint_states
+    kind: topic
+    role: subscribe
+    type: sensor_msgs/JointState
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Out of bounds detection against the joint limits.
+
+  - name: /niryo_robot_arm_commander/learning_trajectory
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Learning trajectory status.
+
+  - name: /niryo_robot_rpi/estop_status
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [ned3_pro]
+    audience: [internal]
+    description: >-
+      ESTOP status (Ned3 Pro).
+
+  - name: /rosout_agg
+    kind: topic
+    role: subscribe
+    type: rosgraph_msgs/Log
+    qos_note: No queue_size
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Logs of the monitored nodes, mapped to the logs_status field.
+
+  - name: /niryo_robot_arm_commander/get_joints_limit
+    kind: service
+    role: client
+    type: niryo_robot_arm_commander/GetJointLimits
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Joint limits, read at startup.
+
+  - name: <node>/initialized
+    kind: parameter
+    role: read
+    type: bool
+    schema: |-
+      bool, set to true by each node at the end of its init
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Initialisation flags of the configured nodes, checked while booting. See the Common interfaces
+      component.
+
+  - name: /niryo_robot/simulation_mode
+    kind: parameter
+    role: read
+    type: bool
+    schema: |-
+      bool
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Selects the vital nodes to monitor (more nodes on the real robot).

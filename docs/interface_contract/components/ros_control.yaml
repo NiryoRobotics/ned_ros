@@ -1,0 +1,163 @@
+# Interface contract: ROS control. Maintained by hand, see ../README.md
+
+component: ROS control
+node: "/niryo_robot_hardware_interface (controller manager)\n/controller_spawner"
+status: active
+description: >-
+  ros_control controllers of the arm, run by the controller manager of the joints interface:
+  joint_state_controller and niryo_robot_follow_joint_trajectory_controller (position trajectory
+  controller, joints joint_1..joint_6).
+
+provides:
+  - key: jointStatesStream
+    tags: [ros_control]
+    name: /joint_states
+    kind: topic
+    role: publish
+    type: sensor_msgs/JointState
+    rate: 50 Hz
+    latched: false
+    queue_size: 4
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Position (rad), velocity and effort of joint_1..joint_6 as read by the hardware interface.
+
+  - key: followJointTrajectory
+    tags: [ros_control]
+    name: /niryo_robot_follow_joint_trajectory_controller/follow_joint_trajectory
+    kind: action
+    role: server
+    type: control_msgs/FollowJointTrajectory
+    rate: Feedback 10 Hz
+    models: [all]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Execute a joint trajectory (partial joints goals allowed). The commands are written to the
+      motors only when the learning mode is off and the robot is calibrated.
+    details: >-
+      The path tolerance is disabled on Ned3 Pro.
+
+  - key: trajectoryControllerStatus
+    tags: [ros_control]
+    name: /niryo_robot_follow_joint_trajectory_controller/state
+    kind: topic
+    role: publish
+    type: control_msgs/JointTrajectoryControllerState
+    rate: 20 Hz
+    latched: false
+    queue_size: 1
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Desired, actual and error positions / velocities of the joints of the trajectory controller.
+
+  - key: getTrajectoryPointAtTime
+    tags: [ros_control, debug]
+    name: /niryo_robot_follow_joint_trajectory_controller/query_state
+    kind: service
+    role: server
+    type: control_msgs/QueryTrajectoryState
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Position / velocity / acceleration of the active trajectory at a given time.
+
+  - key: listControllers
+    tags: [ros_control, debug]
+    name: /controller_manager/list_controllers
+    kind: service
+    role: server
+    type: controller_manager_msgs/ListControllers
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      List the loaded controllers and their state.
+
+  - key: listControllerTypes
+    tags: [ros_control, debug]
+    name: /controller_manager/list_controller_types
+    kind: service
+    role: server
+    type: controller_manager_msgs/ListControllerTypes
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      List the available controller types.
+
+  - key: loadController
+    tags: [ros_control]
+    name: /controller_manager/load_controller
+    kind: service
+    role: server
+    type: controller_manager_msgs/LoadController
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Load a controller from its parameters.
+
+  - key: unloadController
+    tags: [ros_control]
+    name: /controller_manager/unload_controller
+    kind: service
+    role: server
+    type: controller_manager_msgs/UnloadController
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Unload a controller.
+
+  - key: switchController
+    tags: [ros_control]
+    name: /controller_manager/switch_controller
+    kind: service
+    role: server
+    type: controller_manager_msgs/SwitchController
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Start / stop controllers.
+
+  - key: reloadControllerLibraries
+    tags: [ros_control, debug]
+    name: /controller_manager/reload_controller_libraries
+    kind: service
+    role: server
+    type: controller_manager_msgs/ReloadControllerLibraries
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Reload the controller plugins (requires the controllers to be unloaded).
+
+uses:
+  - name: /niryo_robot_follow_joint_trajectory_controller/command
+    kind: topic
+    role: subscribe
+    type: trajectory_msgs/JointTrajectory
+    queue_size: 1
+    models: [all]
+    audience: [internal]
+    description: >-
+      Trajectory to execute without action feedback (replaces the current one).
+
+  - name: /niryo_robot_follow_joint_trajectory_controller
+    kind: parameter
+    role: read
+    type: dict
+    rate: Once at startup
+    schema: |-
+      dict: {type, joints[], constraints{goal_time, stopped_velocity_tolerance, joint_<n>{trajectory, goal}}, stop_trajectory_duration, state_publish_rate, allow_partial_joints_goal, action_monitor_rate}
+    models: [all]
+    audience: [internal]
+    description: >-
+      Trajectory controller configuration.

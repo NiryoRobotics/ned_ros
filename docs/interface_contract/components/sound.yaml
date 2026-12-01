@@ -1,0 +1,175 @@
+# Interface contract: Sound. Maintained by hand, see ../README.md
+
+component: Sound
+node: /niryo_robot_sound
+status: active
+description: >-
+  Sound of Ned2 / Ned3 Pro: robot sounds on status changes, user sounds, volume, text to speech
+  (needs Internet). Only launched on Ned2 / Ned3 Pro.
+
+provides:
+  - key: playingSoundStatus
+    tags: [sound]
+    name: /niryo_robot_sound/sound
+    kind: topic
+    role: publish
+    type: std_msgs/String
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Name of the sound being played ("" when none).
+
+  - key: soundList
+    tags: [sound]
+    name: /niryo_robot_sound/sound_database
+    kind: topic
+    role: publish
+    type: niryo_robot_sound/SoundList
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      User and robot sounds available (name, duration).
+
+  - key: soundVolumeStatus
+    tags: [sound]
+    name: /niryo_robot_sound/volume
+    kind: topic
+    role: publish
+    type: std_msgs/UInt8
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Current volume (0-200 %).
+
+  - key: playSound
+    tags: [sound]
+    name: /niryo_robot_sound/play
+    kind: service
+    role: server
+    type: niryo_robot_sound/PlaySound
+    example: "rosservice call /niryo_robot_sound/play \"{sound_name: 'ready.wav', start_time_sec: 0, end_time_sec: 0, wait_end: false}\""
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Play a user sound between start_time_sec and end_time_sec (0 = whole sound), optionally
+      waiting for its end.
+
+  - key: overlaySound
+    tags: [sound]
+    name: /niryo_robot_sound/overlay
+    kind: service
+    role: server
+    type: niryo_robot_sound/PlaySound
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Play a sound over the current one.
+
+  - key: stopSound
+    tags: [sound]
+    name: /niryo_robot_sound/stop
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Stop the sound being played.
+
+  - key: setSoundVolume
+    tags: [sound]
+    name: /niryo_robot_sound/set_volume
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    example: "rosservice call /niryo_robot_sound/set_volume \"value: 100\""
+    models: [ned2, ned3_pro]
+    audience: [clients, internal]
+    availability: [real, sim]
+    description: >-
+      Set the volume (0-200 %); the value is persisted.
+
+  - key: manageSounds
+    tags: [sound]
+    name: /niryo_robot_sound/manage
+    kind: service
+    role: server
+    type: niryo_robot_sound/ManageSound
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Add (with the base64 data) or delete a user sound.
+
+  - key: sayText
+    tags: [sound]
+    name: /niryo_robot_sound/text_to_speech
+    kind: service
+    role: server
+    type: niryo_robot_sound/TextToSpeech
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Say a text in one of the supported languages (requires an Internet access).
+
+  - key: shutdownSoundNameParam
+    tags: [sound]
+    name: /niryo_robot_sound/robot_sounds/turn_off_sound
+    kind: parameter
+    role: read
+    type: string
+    schema: |-
+      string
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Name of the shutdown sound.
+
+uses:
+  - name: /niryo_robot_sound/send_sound
+    kind: service
+    role: client
+    type: niryo_robot_sound/ManageSound
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      Called by the sound import of the Python ROS wrapper but served by no node: the import always
+      fails on a service timeout. /niryo_robot_sound/manage is the served equivalent.
+
+  - name: /niryo_robot_status/robot_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_status/RobotStatus
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Robot status: boot, ready, error, calibration, shutdown sounds.
+
+  - name: /niryo_studio_connection
+    kind: topic
+    role: subscribe
+    type: std_msgs/Empty
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      Plays the connection sound. No publisher in the stack: expected from Niryo Studio. Note the
+      LED ring listens to /niryo_robot_user_interface/niryo_studio_connection instead.

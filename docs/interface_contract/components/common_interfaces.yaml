@@ -1,0 +1,46 @@
+# Interface contract: Common interfaces. Maintained by hand, see ../README.md
+
+component: Common interfaces
+node: All nodes
+status: active
+description: >-
+  Conventions shared by the nodes of the stack.
+
+provides:
+  - key: aggregatedLogsStream
+    tags: [common_interfaces, debug]
+    name: /rosout_agg
+    kind: topic
+    role: publish
+    type: rosgraph_msgs/Log
+    rate: On change
+    latched: false
+    models: [all]
+    audience: [internal, debug]
+    availability: [real, sim]
+    description: >-
+      Aggregated logs of all the nodes (rosout).
+
+uses:
+  - name: <node>/initialized
+    kind: parameter
+    role: read_write
+    type: bool
+    schema: |-
+      bool
+    models: [all]
+    audience: [internal]
+    description: >-
+      Set to true by each Python node at the end of its initialisation. niryo_robot_status waits for
+      the configured ones before leaving BOOTING.
+
+  - name: <node>/log_level
+    kind: parameter
+    role: read
+    type: string
+    schema: |-
+      string: DEBUG | INFO | WARN | ERROR
+    models: [all]
+    audience: [debug]
+    description: >-
+      Log level of the node (rosout logger), set from the log_level argument of the launch files.

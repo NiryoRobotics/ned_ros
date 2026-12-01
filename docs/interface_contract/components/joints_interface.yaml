@@ -1,0 +1,232 @@
+# Interface contract: Joints interface. Maintained by hand, see ../README.md
+
+component: Joints interface
+node: "/niryo_robot_hardware_interface\n(sub-namespace /niryo_robot_hardware_interface/joints_interface)"
+status: active
+description: >-
+  ros_control hardware interface of the 6 arm joints (TTL steppers / Dynamixel, or CAN steppers on
+  Niryo One / Ned): controller manager loop, calibration, learning mode (torque off), custom home
+  position.
+
+provides:
+  - key: calibrateMotors
+    tags: [joints_interface]
+    name: /niryo_robot/joints_interface/calibrate_motors
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetInt
+    example: "rosservice call /niryo_robot/joints_interface/calibrate_motors \"value: 1\""
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Calibrate the steppers: value 1 = auto calibration, 2 = manual (Niryo One only; accepted as a
+      no-op SUCCESS on the other robots).
+    details: >-
+      On Niryo One / Ned the learning mode is activated first. The control loop is paused during the
+      calibration and the controller is reset after a success. Status CALIBRATION_NOT_DONE or
+      FAILURE on error.
+
+  - key: requestNewCalibration
+    tags: [joints_interface]
+    name: /niryo_robot/joints_interface/request_new_calibration
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Flag the steppers as needing a calibration (hardware_status.calibration_needed becomes true);
+      the calibration itself is started by calibrate_motors.
+
+  - key: factoryCalibrateMotors
+    tags: [joints_interface, debug]
+    name: /niryo_robot/joints_interface/factory_calibrate_motors
+    kind: service
+    role: server
+    type: joints_interface/FactoryCalibration
+    example: "rosservice call /niryo_robot/joints_interface/factory_calibrate_motors \"{command: 2, ids: [2, 3, 4]}\""
+    models: [ned3_pro]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Ned3 Pro factory calibration of the steppers: START starts it on the given stepper ids, STOP
+      ends it and stores the result. FAILURE on any other hardware version. The control loop is
+      paused during the call.
+
+  - key: resetTrajectoryController
+    tags: [joints_interface]
+    name: /niryo_robot/joints_interface/steppers_reset_controller
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Reset the trajectory controller command to the current encoder position. Always SUCCESS.
+    details: >-
+      Niryo One / Ned: must be called before sending a trajectory, because the steppers may have
+      missed steps; it also resynchronizes the motors. Ned2 / Ned3 Pro: used after a collision; the
+      motor writes are blocked for a short time before the controller is reset.
+
+  - key: enableLearningMode
+    tags: [joints_interface]
+    name: /niryo_robot/learning_mode/activate
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetBool
+    example: "rosservice call /niryo_robot/learning_mode/activate \"value: true\""
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      Activate (true: torque off, the arm can be moved by hand) or deactivate (false: torque on) the
+      learning mode.
+    details: >-
+      Moving with the torque on requires calibrated motors. Refused with CALIBRATION_NOT_DONE during
+      a calibration. Deactivating resets the controller to the current position.
+
+  - key: learningModeStatus
+    tags: [joints_interface]
+    name: /niryo_robot/learning_mode/state
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: On change (and once at startup)
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients, modbus, internal]
+    availability: [real, sim]
+    description: >-
+      True when the learning mode is on (torque off). Initial value: true on Niryo One / Ned, false
+      on Ned2 / Ned3 Pro and in simulation.
+
+  - key: getHomePosition
+    tags: [joints_interface]
+    name: /niryo_robot_joints_interface/get_home_position
+    kind: service
+    role: server
+    type: niryo_robot_msgs/GetFloatList
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Home position of the 6 joints (rad): the custom one stored in the settings database if all
+      joints have one, otherwise the default home position.
+
+  - key: setHomePosition
+    tags: [joints_interface]
+    name: /niryo_robot_joints_interface/set_home_position
+    kind: service
+    role: server
+    type: niryo_robot_msgs/SetFloatList
+    example: "rosservice call /niryo_robot_joints_interface/set_home_position \"values: [0.0, 0.5, -1.25, 0.0, 0.0, 0.0]\""
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Store a custom home position (6 values in rad, each within the joint limits) in the settings
+      database. FAILURE if the count is wrong, a value is out of range or the write to the settings
+      database fails.
+
+  - key: resetHomePosition
+    tags: [joints_interface]
+    name: /niryo_robot_joints_interface/reset_home_position
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Erase the custom home position from the settings database and go back to the default home
+      position. Always SUCCESS.
+
+  - key: jointStepperConfigParam
+    tags: [joints_interface]
+    name: /niryo_robot_hardware_interface/joints_interface/steppers/stepper_<n>
+    kind: parameter
+    role: read
+    type: dict
+    rate: Once at startup
+    schema: |-
+      dict, e.g. {motor_ratio: 0.0872, offset_position: -2.9, default_home_position: 0.0, limit_position_min: -2.9, limit_position_max: 2.9, direction: 1, v_start: 0.0, a_1: 2.199, v_1: 0.628, a_max: 4.363, v_max: 1.571, d_max: 4.363, d_1: 2.143, v_stop: 0.0209, torque_percentage: 100}
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Stepper configuration of joint <n>: offset_position, default_home_position,
+      limit_position_min/max (rad), direction, motor_ratio and velocity profile (rad/s, rad/s^2).
+
+  - key: jointDynamixelConfigParam
+    tags: [joints_interface]
+    name: /niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_<n>
+    kind: parameter
+    role: read
+    type: dict
+    rate: Once at startup
+    schema: |-
+      dict, e.g. {offset_position: -3.1415, default_home_position: 0.0, direction: 1, limit_position_min: -2.093, limit_position_max: 2.089, position_P_gain: 1292, position_I_gain: 163, position_D_gain: 0, velocity_P_gain: 0, velocity_I_gain: 0, FF1_gain: 0, FF2_gain: 0, acceleration_profile: 100, velocity_profile: 200}
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Dynamixel configuration of wrist joint <n>: offset, home position, limits, PID and
+      feed-forward gains, velocity and acceleration profiles.
+
+uses:
+  - name: /niryo_robot_system_api_client/settings/get
+    kind: service
+    role: client
+    type: niryo_robot_system_api_client/GetSettings
+    models: [all]
+    audience: [internal]
+    description: >-
+      Read the custom_home_position_<joint> settings.
+
+  - name: /niryo_robot_system_api_client/settings/set
+    kind: service
+    role: client
+    type: niryo_robot_system_api_client/SetSettings
+    models: [all]
+    audience: [internal]
+    description: >-
+      Write (type float) or erase (empty value) custom_home_position_<joint> settings.
+
+  - name: /niryo_robot_follow_joint_trajectory_controller/follow_joint_trajectory/result
+    kind: topic
+    role: subscribe
+    type: control_msgs/FollowJointTrajectoryActionResult
+    queue_size: 10
+    models: [all]
+    audience: [internal]
+    description: >-
+      Result of each trajectory of the trajectory controller: triggers a motors resynchronization.
+
+  - name: /niryo_robot_joints_interface/initialized
+    kind: parameter
+    role: read_write
+    type: bool
+    rate: Once at startup
+    schema: |-
+      bool
+    models: [all]
+    audience: [internal]
+    description: >-
+      Set to true once the joints interface, its controller manager and its control loop are
+      started.
+
+  - name: /niryo_robot/hardware_version
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    schema: |-
+      string: one | ned | ned2 | ned3pro
+    models: [all]
+    audience: [internal]
+    description: >-
+      Robot model set by the bringup: one, ned, ned2 or ned3pro.

@@ -1,0 +1,861 @@
+# Interface contract: User interface. Maintained by hand, see ../README.md
+
+component: User interface
+node: /niryo_robot_user_interface
+status: active
+description: >-
+  TCP server for PyNiryo: it decodes the JSON commands received on its TCP port and executes them,
+  so most of its ROS interfaces are clients of the rest of the stack. Launched on all models, real
+  robot and simulation.
+
+provides:
+  - key: pyniryoClientConnectedStatus
+    tags: [user_interface]
+    name: /niryo_robot_user_interface/is_client_connected
+    kind: topic
+    role: publish
+    type: std_msgs/Bool
+    rate: On change
+    latched: true
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      True while a TCP (PyNiryo) client is connected to the server, false otherwise (false published
+      at startup).
+
+  - key: pingPyniryoServer
+    tags: [user_interface]
+    name: /niryo_robot_user_interface/ping
+    kind: service
+    role: server
+    type: niryo_robot_msgs/Trigger
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Answers SUCCESS with the node name: lets niryo_robot_status check that the PyNiryo server is
+      alive. Not created on Niryo One.
+
+  - key: blocklyHighlightedBlockEvent
+    tags: [user_interface]
+    name: /niryo_robot_blockly/highlight_block
+    kind: topic
+    role: publish
+    type: std_msgs/String
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Blockly block highlighting. Advertised but never published by this node.
+
+  - key: blocklyBreakPointEvent
+    tags: [user_interface]
+    name: /niryo_robot_blockly/break_point
+    kind: topic
+    role: publish
+    type: std_msgs/Int32
+    latched: false
+    queue_size: 10
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      Blockly break points. Advertised but never published by this node.
+
+  - key: pyniryoServerPortParam
+    tags: [user_interface]
+    name: /niryo_robot_user_interface/tcp_port
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    models: [all]
+    audience: [clients]
+    availability: [real, sim]
+    description: >-
+      TCP port of the PyNiryo server (default 40001). system-software opens / closes this port under
+      the interface name "tcp_server".
+
+  - key: pyniryoServerIpAddressParam
+    tags: [user_interface, debug]
+    name: /niryo_robot_user_interface/ip_address
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    models: [all]
+    audience: [debug]
+    availability: [real, sim]
+    description: >-
+      Read but ignored: the server always binds on all interfaces.
+
+  - key: pyniryoServerInitializedParam
+    tags: [user_interface]
+    name: /niryo_robot_user_interface/initialized
+    kind: parameter
+    role: read_write
+    type: bool
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    availability: [real, sim]
+    description: >-
+      Set to true once the TCP server is listening, false if the socket could not be opened.
+
+uses:
+  - name: /niryo_robot/python_ros_wrapper/service_timeout
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    models: [all]
+    audience: [clients]
+    description: >-
+      Timeout of the service calls of every Python ROS wrapper instance (TCP server, Modbus, user
+      programs). Default 2 s, set by this package.
+
+  - name: /niryo_robot/python_ros_wrapper/action_connection_timeout
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    models: [all]
+    audience: [clients]
+    description: >-
+      Timeout to connect to an action server. Default 20 s.
+
+  - name: /niryo_robot/python_ros_wrapper/action_execute_timeout
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    models: [all]
+    audience: [clients]
+    description: >-
+      Maximum duration of an action goal. Default 3600 s.
+
+  - name: /niryo_robot/python_ros_wrapper/action_preempt_timeout
+    kind: parameter
+    role: read
+    type: int
+    rate: Once at startup
+    models: [all]
+    audience: [clients]
+    description: >-
+      Timeout to preempt an action goal. Default 60 s.
+
+  - name: /niryo_robot/hardware_version
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    description: >-
+      Enables the ping service (ned, ned2, ned3pro) and the LED ring / sound / custom button helpers
+      (ned2, ned3pro only).
+
+  - name: /niryo_robot/simulation_mode
+    kind: parameter
+    role: read
+    type: bool
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    description: >-
+      Read at startup by the embedded Python ROS wrapper.
+
+  - name: /niryo_robot_tools_commander/state_dict
+    kind: parameter
+    role: read
+    type: dict
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    description: >-
+      Tool command states.
+
+  - name: /niryo_robot_arm_commander/joint_controller_name
+    kind: parameter
+    role: read
+    type: string
+    rate: Once at startup
+    models: [all]
+    audience: [internal]
+    description: >-
+      Used to build the follow_joint_trajectory action name (action client never used by a TCP
+      command).
+
+  - name: /niryo_robot_tools_commander/tool_list
+    kind: parameter
+    role: read
+    type: list
+    rate: On request
+    models: [all]
+    audience: [internal]
+    description: >-
+      Tool specs (positions, torque limits) read by GET_GRIPPER_SPECS.
+
+  - name: /niryo_robot_status/ping_ros_wrapper
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Ping
+    models: [ned, ned2, ned3_pro]
+    audience: [internal]
+    description: >-
+      Called at startup (node name, true) and at shutdown (false) to register this node as a Python
+      ROS wrapper user.
+
+  - name: /niryo_robot_arm_commander/robot_action
+    kind: action
+    role: client
+    type: niryo_robot_arm_commander/RobotMove
+    models: [all]
+    audience: [clients]
+    description: >-
+      All arm motions: MOVE, MOVE_JOINTS, MOVE_POSE, MOVE_LINEAR_POSE, SHIFT_(LINEAR_)POSE,
+      MOVE_TO_HOME_POSE, MOVE_(LINEAR_)RELATIVE, PICK*/PLACE*, EXECUTE_TRAJECTORY*, VISION_PICK,
+      MOVE_TO_OBJECT. Refused while the collision flag is raised.
+
+  - name: /niryo_robot_tools_commander/action_server
+    kind: action
+    role: client
+    type: niryo_robot_tools_commander/Tool
+    models: [all]
+    audience: [clients]
+    description: >-
+      Tool actuation: OPEN/CLOSE_GRIPPER, PULL/PUSH_AIR_VACUUM_PUMP,
+      SETUP/ACTIVATE/DEACTIVATE_ELECTROMAGNET, GRASP/RELEASE_WITH_TOOL, pick and place sequences.
+
+  - name: /niryo_robot/joints_interface/calibrate_motors
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [all]
+    audience: [clients]
+    description: >-
+      CALIBRATE (1 = auto, 2 = manual), only if hardware_status says calibration is needed.
+
+  - name: /niryo_robot/learning_mode/activate
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetBool
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_LEARNING_MODE.
+
+  - name: /niryo_robot_arm_commander/set_max_velocity_scaling_factor
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_ARM_MAX_VELOCITY (percentage).
+
+  - name: /niryo_robot/jog_interface/enable
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetBool
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_JOG_CONTROL.
+
+  - name: /niryo_robot/jog_interface/jog_shift_commander
+    kind: service
+    role: client
+    type: niryo_robot_arm_commander/JogShift
+    models: [all]
+    audience: [clients]
+    description: >-
+      JOG_JOINTS, JOG_POSE, JOG.
+
+  - name: /niryo_robot_joints_interface/get_home_position
+    kind: service
+    role: client
+    type: niryo_robot_msgs/GetFloatList
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_HOME_POSE, MOVE_TO_HOME_POSE.
+
+  - name: /niryo_robot_joints_interface/set_home_position
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetFloatList
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_HOME_POSE.
+
+  - name: /niryo_robot_joints_interface/reset_home_position
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients]
+    description: >-
+      RESET_HOME_POSE.
+
+  - name: /niryo_robot/kinematics/forward
+    kind: service
+    role: client
+    type: niryo_robot_arm_commander/GetFK
+    models: [all]
+    audience: [clients]
+    description: >-
+      FORWARD_KINEMATICS.
+
+  - name: /niryo_robot/kinematics/inverse
+    kind: service
+    role: client
+    type: niryo_robot_arm_commander/GetIK
+    models: [all]
+    audience: [clients]
+    description: >-
+      INVERSE_KINEMATICS.
+
+  - name: /niryo_robot_poses_handlers/get_pose
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/GetPose
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_POSE_SAVED.
+
+  - name: /niryo_robot_poses_handlers/manage_pose
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/ManagePose
+    models: [all]
+    audience: [clients]
+    description: >-
+      SAVE_POSE, DELETE_POSE.
+
+  - name: /niryo_robot_poses_handlers/pose_list
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/BasicObjectArray
+    qos_note: One message read on demand, 2 s timeout
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_SAVED_POSE_LIST.
+
+  - name: /niryo_robot_arm_commander/manage_trajectory
+    kind: service
+    role: client
+    type: niryo_robot_arm_commander/ManageTrajectory
+    models: [all]
+    audience: [clients]
+    description: >-
+      EXECUTE_REGISTERED_TRAJECTORY, SAVE_TRAJECTORY, SAVE_LAST_LEARNED_TRAJECTORY,
+      UPDATE_TRAJECTORY_INFOS, DELETE_TRAJECTORY, CLEAN_TRAJECTORY_MEMORY.
+
+  - name: /niryo_robot_arm_commander/get_trajectory
+    kind: service
+    role: client
+    type: niryo_robot_arm_commander/GetTrajectory
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_TRAJECTORY_SAVED.
+
+  - name: /niryo_robot_arm_commander/trajectory_list
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/BasicObjectArray
+    qos_note: One message read on demand, 2 s timeout
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_SAVED_TRAJECTORY_LIST.
+
+  - name: /niryo_robot_poses_handlers/manage_dynamic_frame
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/ManageDynamicFrame
+    models: [all]
+    audience: [clients]
+    description: >-
+      SAVE_DYNAMIC_FRAME_FROM_POSES / _FROM_POINTS, EDIT_DYNAMIC_FRAME, DELETE_DYNAMIC_FRAME.
+
+  - name: /niryo_robot_poses_handlers/get_dynamic_frame
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/GetDynamicFrame
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_SAVED_DYNAMIC_FRAME.
+
+  - name: /niryo_robot_poses_handlers/dynamic_frame_list
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/BasicObjectArray
+    qos_note: One message read on demand, 2 s timeout
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_SAVED_DYNAMIC_FRAME_LIST.
+
+  - name: /tf
+    kind: topic
+    role: subscribe
+    type: tf2_msgs/TFMessage
+    qos_note: tf2_ros.TransformListener
+    models: [all]
+    audience: [clients]
+    description: >-
+      tf2 listener created on first use, when a pose carries a frame (MOVE with metadata.frame,
+      MOVE_POSE / MOVE_LINEAR_POSE with a frame, MOVE_(LINEAR_)RELATIVE): the pose is converted to
+      the world frame (lookup timeout 4 s). /tf_static is subscribed too.
+
+  - name: /niryo_robot_tools_commander/update_tool
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients]
+    description: >-
+      UPDATE_TOOL.
+
+  - name: /niryo_robot_tools_commander/equip_electromagnet
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [all]
+    audience: [clients]
+    description: >-
+      SETUP_ELECTROMAGNET (tool id 30), followed by a SETUP_DIGITAL_IO tool action.
+
+  - name: /niryo_robot_tools_commander/enable_tcp
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetBool
+    models: [all]
+    audience: [clients]
+    description: >-
+      ENABLE_TCP.
+
+  - name: /niryo_robot_tools_commander/set_tcp
+    kind: service
+    role: client
+    type: niryo_robot_tools_commander/SetTCP
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_TCP.
+
+  - name: /niryo_robot_tools_commander/reset_tcp
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients]
+    description: >-
+      RESET_TCP.
+
+  - name: /niryo_robot/tools/reboot
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [all]
+    audience: [clients]
+    description: >-
+      TOOL_REBOOT.
+
+  - name: /niryo_robot/tools/control_gripper
+    kind: service
+    role: client
+    type: tools_interface/ToolCommand
+    models: [all]
+    audience: [clients]
+    description: >-
+      CONTROL_GRIPPER (position, speed, max / hold torque).
+
+  - name: /niryo_robot_tools_commander/current_id
+    kind: topic
+    role: subscribe
+    type: std_msgs/Int32
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_CURRENT_TOOL_ID, GRASP/RELEASE_WITH_TOOL (tool dispatch).
+
+  - name: /niryo_robot_tools_commander/tcp
+    kind: topic
+    role: subscribe
+    type: niryo_robot_tools_commander/TCP
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_TCP.
+
+  - name: /niryo_robot_hardware/tools/motor
+    kind: topic
+    role: subscribe
+    type: tools_interface/Tool
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_CURRENT_TOOL_POSITION.
+
+  - name: /niryo_robot_rpi/set_digital_io_mode
+    kind: service
+    role: client
+    type: niryo_robot_rpi/SetIOMode
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_PIN_MODE.
+
+  - name: /niryo_robot_rpi/set_digital_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/SetDigitalIO
+    models: [all]
+    audience: [clients]
+    description: >-
+      DIGITAL_WRITE.
+
+  - name: /niryo_robot_rpi/get_digital_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/GetDigitalIO
+    models: [all]
+    audience: [clients]
+    description: >-
+      DIGITAL_READ.
+
+  - name: /niryo_robot_rpi/set_analog_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/SetAnalogIO
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      ANALOG_WRITE.
+
+  - name: /niryo_robot_rpi/get_analog_io
+    kind: service
+    role: client
+    type: niryo_robot_rpi/GetAnalogIO
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      ANALOG_READ.
+
+  - name: /niryo_robot_rpi/digital_io_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_rpi/DigitalIOState
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_DIGITAL_IO_STATE.
+
+  - name: /niryo_robot_rpi/analog_io_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_rpi/AnalogIOState
+    qos_note: No queue_size (subscriber created on first use)
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      GET_ANALOG_IO_STATE.
+
+  - name: /joint_states
+    kind: topic
+    role: subscribe
+    type: sensor_msgs/JointState
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_JOINTS (all the positions of the message).
+
+  - name: /niryo_robot/robot_state
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/RobotState
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_POSE, GET_POSE_QUAT.
+
+  - name: /niryo_robot/learning_mode/state
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_LEARNING_MODE.
+
+  - name: /niryo_robot/collision_detected
+    kind: topic
+    role: subscribe
+    type: std_msgs/Bool
+    qos_note: No queue_size
+    models: [all]
+    audience: [clients]
+    description: >-
+      Latches the collision flag (GET_COLLISION_DETECTED / CLEAR_COLLISION_DETECTED). While the flag
+      is set every motion command fails.
+
+  - name: /niryo_robot_hardware_interface/hardware_status
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/HardwareStatus
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_HARDWARE_STATUS; CALIBRATE polls it until the calibration is over.
+
+  - name: /niryo_robot/conveyor/ping_and_set_conveyor
+    kind: service
+    role: client
+    type: conveyor_interface/SetConveyor
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_CONVEYOR (cmd ADD), UNSET_CONVEYOR (cmd REMOVE).
+
+  - name: /niryo_robot/conveyor/control_conveyor
+    kind: service
+    role: client
+    type: conveyor_interface/ControlConveyor
+    models: [all]
+    audience: [clients]
+    description: >-
+      CONTROL_CONVEYOR.
+
+  - name: /niryo_robot/conveyor/feedback
+    kind: topic
+    role: subscribe
+    type: conveyor_interface/ConveyorFeedbackArray
+    qos_note: No queue_size (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_CONVEYORS_FEEDBACK, GET_CONNECTED_CONVEYORS_ID, conveyor number to hardware id resolution.
+
+  - name: /niryo_robot_vision/compressed_video_stream
+    kind: topic
+    role: subscribe
+    type: sensor_msgs/CompressedImage
+    qos_note: queue 1 (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_IMAGE_COMPRESSED (JPEG payload).
+
+  - name: /niryo_robot_vision/camera_intrinsics
+    kind: topic
+    role: subscribe
+    type: sensor_msgs/CameraInfo
+    qos_note: queue 1 (subscriber created on first use)
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_CAMERA_INTRINSICS.
+
+  - name: /niryo_robot_vision/video_stream_parameters
+    kind: topic
+    role: subscribe
+    type: niryo_robot_vision/ImageParameters
+    qos_note: One message read on demand
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_IMAGE_PARAMETERS.
+
+  - name: /niryo_robot_vision/set_brightness
+    kind: service
+    role: client
+    type: niryo_robot_vision/SetImageParameter
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_IMAGE_BRIGHTNESS.
+
+  - name: /niryo_robot_vision/set_contrast
+    kind: service
+    role: client
+    type: niryo_robot_vision/SetImageParameter
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_IMAGE_CONTRAST.
+
+  - name: /niryo_robot_vision/set_saturation
+    kind: service
+    role: client
+    type: niryo_robot_vision/SetImageParameter
+    models: [all]
+    audience: [clients]
+    description: >-
+      SET_IMAGE_SATURATION.
+
+  - name: /niryo_robot_vision/obj_detection_rel
+    kind: service
+    role: client
+    type: niryo_robot_vision/ObjDetection
+    models: [all]
+    audience: [clients]
+    description: >-
+      DETECT_OBJECT, GET_TARGET_POSE_FROM_CAM, VISION_PICK, MOVE_TO_OBJECT.
+
+  - name: /niryo_robot_poses_handlers/get_target_pose
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/GetTargetPose
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_TARGET_POSE_FROM_REL, GET_TARGET_POSE_FROM_CAM, VISION_PICK, MOVE_TO_OBJECT.
+
+  - name: /niryo_robot_poses_handlers/manage_workspace
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/ManageWorkspace
+    models: [all]
+    audience: [clients]
+    description: >-
+      SAVE_WORKSPACE_FROM_POSES / _FROM_POINTS, DELETE_WORKSPACE.
+
+  - name: /niryo_robot_poses_handlers/get_workspace_ratio
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/GetWorkspaceRatio
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_WORKSPACE_RATIO; also called before every object detection.
+
+  - name: /niryo_robot_poses_handlers/get_workspace_poses
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/GetWorkspaceRobotPoses
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_WORKSPACE_POSES.
+
+  - name: /niryo_robot_poses_handlers/get_workspace_points
+    kind: service
+    role: client
+    type: niryo_robot_poses_handlers/GetWorkspacePoints
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_WORKSPACE_POINTS.
+
+  - name: /niryo_robot_poses_handlers/workspace_list
+    kind: topic
+    role: subscribe
+    type: niryo_robot_msgs/BasicObjectArray
+    qos_note: One message read on demand, 2 s timeout
+    models: [all]
+    audience: [clients]
+    description: >-
+      GET_WORKSPACE_LIST.
+
+  - name: /niryo_robot_led_ring/set_user_animation
+    kind: service
+    role: client
+    type: niryo_robot_led_ring/LedUser
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      All LED_RING_* commands except LED_RING_SET_LED.
+
+  - name: /niryo_robot_led_ring/set_led_color
+    kind: service
+    role: client
+    type: niryo_robot_led_ring/SetLedColor
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      LED_RING_SET_LED.
+
+  - name: /niryo_robot_sound/play
+    kind: service
+    role: client
+    type: niryo_robot_sound/PlaySound
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      PLAY_SOUND.
+
+  - name: /niryo_robot_sound/set_volume
+    kind: service
+    role: client
+    type: niryo_robot_msgs/SetInt
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      SET_VOLUME.
+
+  - name: /niryo_robot_sound/stop
+    kind: service
+    role: client
+    type: niryo_robot_msgs/Trigger
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      STOP_SOUND.
+
+  - name: /niryo_robot_sound/text_to_speech
+    kind: service
+    role: client
+    type: niryo_robot_sound/TextToSpeech
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      SAY.
+
+  - name: /niryo_robot_sound/sound_database
+    kind: topic
+    role: subscribe
+    type: niryo_robot_sound/SoundList
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      GET_SOUNDS, GET_SOUND_DURATION (subscribed at startup on Ned2 / Ned3 Pro).
+
+  - name: /niryo_robot_sound/sound
+    kind: topic
+    role: subscribe
+    type: std_msgs/String
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      Currently played sound (subscribed at startup, not used by a TCP command).
+
+  - name: /niryo_robot_hardware_interface/end_effector_interface/custom_button_status
+    kind: topic
+    role: subscribe
+    type: end_effector_interface/EEButtonStatus
+    qos_note: No queue_size
+    models: [ned2, ned3_pro]
+    audience: [clients]
+    description: >-
+      CUSTOM_BUTTON_STATE (subscribed at startup on Ned2 / Ned3 Pro).
