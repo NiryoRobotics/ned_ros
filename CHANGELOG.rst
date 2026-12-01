@@ -9,7 +9,7 @@ ___________
 
 * Supports multithreading and asynchronous modes when using PyNiryo
 * Add ``get_workspace_points`` to the ros_wrapper API, and add both ``get_workspace_points`` and ``get_workspace_poses`` to the TCP server
-* Add ``niryo_robot_bringup/config/ros_interfaces.yaml``, the catalog of the ROS services, topics, actions and params of the Ned2 and Ned3pro under stable keys, served by the system software, and ``check_ros_interfaces.py``, which compares it with the ROS graph of a running stack (run by the CI on the Ned2 and Ned3pro simulations)
+* Generate ``niryo_robot_bringup/config/ros_interfaces.json`` from the interface contract, the dictionary of the provided ROS interfaces under their contract keys, served by the system software, and add ``check_ros_interfaces.py``, which checks it against the ROS graph of a running stack (run by the CI on the Ned2 and Ned3pro simulations)
 
 **Improvements**
 
