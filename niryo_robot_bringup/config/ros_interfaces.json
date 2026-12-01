@@ -1,0 +1,2614 @@
+{
+  "actions": {
+    "controlTool": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/action_server",
+      "type": "niryo_robot_tools_commander/ToolAction"
+    },
+    "executeProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/execute_program",
+      "type": "niryo_robot_programs_manager_v2/ExecuteProgramAction"
+    },
+    "followJointTrajectory": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_follow_joint_trajectory_controller/follow_joint_trajectory",
+      "type": "control_msgs/FollowJointTrajectoryAction"
+    },
+    "moveArm": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/robot_action",
+      "type": "niryo_robot_arm_commander/RobotMoveAction"
+    },
+    "republishTransformsForWeb": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/tf2_web_republisher",
+      "type": "tf2_web_republisher/TFSubscriptionAction"
+    }
+  },
+  "params": {
+    "armCommanderInitializedParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/initialized",
+      "type": "bool"
+    },
+    "canConveyorIdPoolParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "niryo_one",
+        "ned"
+      ],
+      "name": "/niryo_robot_hardware_interface/conveyor/can/pool_id_list",
+      "type": "list"
+    },
+    "cpuTemperatureShutdownThresholdParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/cpu_interface/temperature_shutdown_threshold",
+      "type": "int"
+    },
+    "cpuTemperatureWarnThresholdParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/cpu_interface/temperature_warn_threshold",
+      "type": "int"
+    },
+    "jointDynamixelConfigParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/joints_interface/dynamixels/dxl_<n>",
+      "type": "dict"
+    },
+    "jointStepperConfigParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/joints_interface/steppers/stepper_<n>",
+      "type": "dict"
+    },
+    "legacyProgramsManagerInitializedParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/initialized",
+      "type": "bool"
+    },
+    "modbusServerAddressParam": {
+      "availability": [
+        "real"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_modbus/server_address",
+      "type": "string"
+    },
+    "modbusServerPortParam": {
+      "availability": [
+        "real"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_modbus/server_port",
+      "type": "int"
+    },
+    "posesHandlersInitializedParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/initialized",
+      "type": "bool"
+    },
+    "programsManagerInitializedParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/initialized",
+      "type": "bool"
+    },
+    "pyniryoServerInitializedParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_user_interface/initialized",
+      "type": "bool"
+    },
+    "pyniryoServerIpAddressParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_user_interface/ip_address",
+      "type": "string"
+    },
+    "pyniryoServerPortParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_user_interface/tcp_port",
+      "type": "int"
+    },
+    "rpiHardwareVersionParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/hardware_version",
+      "type": "string"
+    },
+    "shutdownSoundNameParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/robot_sounds/turn_off_sound",
+      "type": "string"
+    },
+    "toolDefinitionsParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/tool_list",
+      "type": "list"
+    },
+    "toolStateCodesParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/state_dict",
+      "type": "dict"
+    },
+    "toolsCommanderInitializedParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/initialized",
+      "type": "bool"
+    },
+    "trajectoriesDirectoryParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/trajectories_dir",
+      "type": "string"
+    },
+    "ttlConveyorIdPoolParam": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/conveyor/ttl/pool_id_list",
+      "type": "list"
+    }
+  },
+  "services": {
+    "announceShutdown": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_status/advertise_shutdown",
+      "type": "niryo_robot_msgs/AdvertiseShutdown"
+    },
+    "blinkBaseLed": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "niryo_one",
+        "ned"
+      ],
+      "name": "/niryo_robot_rpi/set_led_custom_blinker",
+      "type": "niryo_robot_rpi/LedBlinker"
+    },
+    "calibrateMotors": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/joints_interface/calibrate_motors",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "callRosapi": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/rosapi/*",
+      "type": "rosapi/*"
+    },
+    "checkCloudConnection": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_reports/check_connection",
+      "type": "niryo_robot_reports/CheckConnection"
+    },
+    "closeGripperMotor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/tools/close_gripper",
+      "type": "tools_interface/ToolCommand"
+    },
+    "computeForwardKinematics": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/kinematics/forward",
+      "type": "niryo_robot_arm_commander/GetFK"
+    },
+    "computeInverseKinematics": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/kinematics/inverse",
+      "type": "niryo_robot_arm_commander/GetIK"
+    },
+    "computeWaypointedTrajectory": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/compute_waypointed_trajectory",
+      "type": "niryo_robot_arm_commander/ComputeTrajectory"
+    },
+    "controlConveyor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/conveyor/control_conveyor",
+      "type": "conveyor_interface/ControlConveyor"
+    },
+    "controlGripperMotor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/tools/control_gripper",
+      "type": "tools_interface/ToolCommand"
+    },
+    "createProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/create_program",
+      "type": "niryo_robot_programs_manager_v2/CreateProgram"
+    },
+    "deleteProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/delete_program",
+      "type": "niryo_robot_programs_manager_v2/DeleteProgram"
+    },
+    "detectObject": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/obj_detection_rel",
+      "type": "niryo_robot_vision/ObjDetection"
+    },
+    "detectToolMotor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/tools/ping_and_set_dxl_tool",
+      "type": "tools_interface/PingDxlTool"
+    },
+    "enableJog": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/jog_interface/enable",
+      "type": "niryo_robot_msgs/SetBool"
+    },
+    "enableLearningMode": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/learning_mode/activate",
+      "type": "niryo_robot_msgs/SetBool"
+    },
+    "enableTcp": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/enable_tcp",
+      "type": "niryo_robot_msgs/SetBool"
+    },
+    "enableVideoStreaming": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/start_stop_video_streaming",
+      "type": "niryo_robot_msgs/SetBool"
+    },
+    "enableVisionDebugTopics": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/debug/activate",
+      "type": "niryo_robot_vision/ActivateDebugTopics"
+    },
+    "equipElectromagnet": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/equip_electromagnet",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "executeAutorunProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/execute_program_autorun",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "executeLegacyAutorunProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/execute_program_autorun",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "executeLegacyProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/execute_program",
+      "type": "niryo_robot_programs_manager/ExecuteProgram"
+    },
+    "factoryCalibrateMotors": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot/joints_interface/factory_calibrate_motors",
+      "type": "joints_interface/FactoryCalibration"
+    },
+    "getAnalogIo": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_rpi/get_analog_io",
+      "type": "niryo_robot_rpi/GetAnalogIO"
+    },
+    "getConveyorHardwareId": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/conveyor/get_hardware_id",
+      "type": "conveyor_interface/GetHardwareId"
+    },
+    "getDatabaseSetting": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_database/settings/get",
+      "type": "niryo_robot_system_api_client/GetSettings"
+    },
+    "getDigitalIo": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/get_digital_io",
+      "type": "niryo_robot_rpi/GetDigitalIO"
+    },
+    "getDynamicFrame": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_dynamic_frame",
+      "type": "niryo_robot_poses_handlers/GetDynamicFrame"
+    },
+    "getHomePosition": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_joints_interface/get_home_position",
+      "type": "niryo_robot_msgs/GetFloatList"
+    },
+    "getJointLimits": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/get_joints_limit",
+      "type": "niryo_robot_arm_commander/GetJointLimits"
+    },
+    "getLedRingColors": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_led_ring/get_led_colors",
+      "type": "niryo_robot_led_ring/GetLedColors"
+    },
+    "getLegacyProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/get_program",
+      "type": "niryo_robot_programs_manager/GetProgram"
+    },
+    "getLegacyProgramAutorunSettings": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/get_program_autorun_infos",
+      "type": "niryo_robot_programs_manager/GetProgramAutorunInfos"
+    },
+    "getMetric": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_metrics/get_metric",
+      "type": "niryo_robot_metrics/GetMetric"
+    },
+    "getProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/get_program",
+      "type": "niryo_robot_programs_manager_v2/GetProgram"
+    },
+    "getProgramAutorunSettings": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/get_program_autorun_infos",
+      "type": "niryo_robot_programs_manager_v2/GetProgramAutorunInfos"
+    },
+    "getSavedPose": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_pose",
+      "type": "niryo_robot_poses_handlers/GetPose"
+    },
+    "getSavedTrajectory": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/get_trajectory",
+      "type": "niryo_robot_arm_commander/GetTrajectory"
+    },
+    "getSetting": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_system_api_client/settings/get",
+      "type": "niryo_robot_system_api_client/GetSettings"
+    },
+    "getTrajectoryPointAtTime": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_follow_joint_trajectory_controller/query_state",
+      "type": "control_msgs/QueryTrajectoryState"
+    },
+    "getVisionDebugColorImage": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/debug_colors",
+      "type": "niryo_robot_vision/DebugColorDetection"
+    },
+    "getVisionDebugMarkersImage": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/debug_markers",
+      "type": "niryo_robot_vision/DebugMarkers"
+    },
+    "getWorkspaceMatrixPoses": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_workspace_matrix_poses",
+      "type": "niryo_robot_poses_handlers/GetWorkspaceMatrixPoses"
+    },
+    "getWorkspacePoints": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_workspace_points",
+      "type": "niryo_robot_poses_handlers/GetWorkspacePoints"
+    },
+    "getWorkspaceRatio": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_workspace_ratio",
+      "type": "niryo_robot_poses_handlers/GetWorkspaceRatio"
+    },
+    "getWorkspaceRobotPoses": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_workspace_poses",
+      "type": "niryo_robot_poses_handlers/GetWorkspaceRobotPoses"
+    },
+    "getWorkspaceTargetPose": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_target_pose",
+      "type": "niryo_robot_poses_handlers/GetTargetPose"
+    },
+    "isArmCommandActive": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/is_active",
+      "type": "niryo_robot_msgs/GetBool"
+    },
+    "jogArm": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/jog_interface/jog_shift_commander",
+      "type": "niryo_robot_arm_commander/JogShift"
+    },
+    "listControllerTypes": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/controller_manager/list_controller_types",
+      "type": "controller_manager_msgs/ListControllerTypes"
+    },
+    "listControllers": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/controller_manager/list_controllers",
+      "type": "controller_manager_msgs/ListControllers"
+    },
+    "listDynamicFrames": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_dynamic_frame_list",
+      "type": "niryo_robot_msgs/GetNameDescriptionList"
+    },
+    "listLegacyPrograms": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/get_program_list",
+      "type": "niryo_robot_programs_manager/GetProgramList"
+    },
+    "listMetrics": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_metrics/available_metrics",
+      "type": "niryo_robot_msgs/GetStringList"
+    },
+    "listPrograms": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/get_program_list",
+      "type": "niryo_robot_programs_manager_v2/GetProgramList"
+    },
+    "listSavedPoses": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_pose_list",
+      "type": "niryo_robot_msgs/GetNameDescriptionList"
+    },
+    "listSavedTrajectories": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/get_trajectory_list",
+      "type": "niryo_robot_msgs/GetNameDescriptionList"
+    },
+    "listWorkspaces": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_workspace_list",
+      "type": "niryo_robot_msgs/GetNameDescriptionList"
+    },
+    "loadController": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/controller_manager/load_controller",
+      "type": "controller_manager_msgs/LoadController"
+    },
+    "manageConveyors": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/conveyor/ping_and_set_conveyor",
+      "type": "conveyor_interface/SetConveyor"
+    },
+    "manageDynamicFrames": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/manage_dynamic_frame",
+      "type": "niryo_robot_poses_handlers/ManageDynamicFrame"
+    },
+    "manageLegacyPrograms": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/manage_program",
+      "type": "niryo_robot_programs_manager/ManageProgram"
+    },
+    "manageSavedPoses": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/manage_pose",
+      "type": "niryo_robot_poses_handlers/ManagePose"
+    },
+    "manageSavedTrajectories": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/manage_trajectory",
+      "type": "niryo_robot_arm_commander/ManageTrajectory"
+    },
+    "manageSounds": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/manage",
+      "type": "niryo_robot_sound/ManageSound"
+    },
+    "manageWorkspaces": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/manage_workspace",
+      "type": "niryo_robot_poses_handlers/ManageWorkspace"
+    },
+    "openGripperMotor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/tools/open_gripper",
+      "type": "tools_interface/ToolCommand"
+    },
+    "overlaySound": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/overlay",
+      "type": "niryo_robot_sound/PlaySound"
+    },
+    "pingPyniryoServer": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/ping",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "playSound": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/play",
+      "type": "niryo_robot_sound/PlaySound"
+    },
+    "pullVacuumPumpMotor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/tools/pull_air_vacuum_pump",
+      "type": "tools_interface/ToolCommand"
+    },
+    "purgeRosLogs": {
+      "availability": [
+        "real"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/purge_ros_logs",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "pushVacuumPumpMotor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/tools/push_air_vacuum_pump",
+      "type": "tools_interface/ToolCommand"
+    },
+    "readDynamixelPid": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/ttl_driver/read_pid_value",
+      "type": "ttl_driver/ReadPIDValue"
+    },
+    "readStepperVelocityProfile": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot/ttl_driver/read_velocity_profile",
+      "type": "ttl_driver/ReadVelocityProfile"
+    },
+    "readTtlRegister": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/ttl_driver/read_custom_value",
+      "type": "ttl_driver/ReadCustomValue"
+    },
+    "rebootMotors": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/reboot_motors",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "rebootToolMotor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/tools/reboot",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "reloadControllerLibraries": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/controller_manager/reload_controller_libraries",
+      "type": "controller_manager_msgs/ReloadControllerLibraries"
+    },
+    "reportRosWrapperRunning": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_status/ping_ros_wrapper",
+      "type": "niryo_robot_msgs/Ping"
+    },
+    "requestNewCalibration": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/joints_interface/request_new_calibration",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "resetHomePosition": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_joints_interface/reset_home_position",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "resetTcp": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/reset_tcp",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "resetTrajectoryController": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/joints_interface/steppers_reset_controller",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "runAutoDiagnosis": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_reports/run_auto_diagnosis",
+      "type": "niryo_robot_reports/RunAutoDiagnosis"
+    },
+    "sayText": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/text_to_speech",
+      "type": "niryo_robot_sound/TextToSpeech"
+    },
+    "scanI2cBus": {
+      "availability": [
+        "real"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_rpi/scan_i2c_bus",
+      "type": "niryo_robot_rpi/ScanI2CBus"
+    },
+    "setAnalogIo": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_rpi/set_analog_io",
+      "type": "niryo_robot_rpi/SetAnalogIO"
+    },
+    "setArmMaxAcceleration": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/set_acceleration_factor",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "setArmMaxVelocity": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/set_max_velocity_scaling_factor",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "setBaseLedColor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "niryo_one",
+        "ned"
+      ],
+      "name": "/niryo_robot/rpi/set_led_state",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "setDatabaseSetting": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_database/settings/set",
+      "type": "niryo_robot_system_api_client/SetSettings"
+    },
+    "setDigitalIo": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/set_digital_io",
+      "type": "niryo_robot_rpi/SetDigitalIO"
+    },
+    "setDigitalIoMode": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "niryo_one",
+        "ned"
+      ],
+      "name": "/niryo_robot_rpi/set_digital_io_mode",
+      "type": "niryo_robot_rpi/SetIOMode"
+    },
+    "setDynamixelLeds": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/ttl_driver/set_dxl_leds",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "setEndEffectorDigitalInput": {
+      "availability": [
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state",
+      "type": "niryo_robot_msgs/SetBool"
+    },
+    "setEndEffectorDigitalOutput": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_hardware_interface/end_effector_interface/set_ee_io_state",
+      "type": "end_effector_interface/SetEEDigitalOut"
+    },
+    "setHomePosition": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_joints_interface/set_home_position",
+      "type": "niryo_robot_msgs/SetFloatList"
+    },
+    "setLedRingAnimation": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_led_ring/set_user_animation",
+      "type": "niryo_robot_led_ring/LedUser"
+    },
+    "setLedRingSingleLedColor": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_led_ring/set_led_color",
+      "type": "niryo_robot_led_ring/SetLedColor"
+    },
+    "setLegacyProgramAutorun": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/set_program_autorun",
+      "type": "niryo_robot_programs_manager/SetProgramAutorun"
+    },
+    "setProgramAutorun": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/set_program_autorun",
+      "type": "niryo_robot_programs_manager_v2/SetProgramAutorun"
+    },
+    "setRelativeTcpPoseFrame": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/set_relative_transform_frame",
+      "type": "niryo_robot_msgs/SetString"
+    },
+    "setRosLogPurgeOnStartup": {
+      "availability": [
+        "real"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/set_purge_ros_log_on_startup",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "setSetting": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_system_api_client/settings/set",
+      "type": "niryo_robot_system_api_client/SetSettings"
+    },
+    "setSimulatedTool": {
+      "availability": [
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/tools/change",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "setSoundVolume": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/set_volume",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "setTcp": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/set_tcp",
+      "type": "niryo_robot_tools_commander/SetTCP"
+    },
+    "setTopButtonMode": {
+      "availability": [
+        "real"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/rpi/change_button_mode",
+      "type": "niryo_robot_msgs/SetInt"
+    },
+    "setVideoBrightness": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/set_brightness",
+      "type": "niryo_robot_vision/SetImageParameter"
+    },
+    "setVideoContrast": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/set_contrast",
+      "type": "niryo_robot_vision/SetImageParameter"
+    },
+    "setVideoSaturation": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/set_saturation",
+      "type": "niryo_robot_vision/SetImageParameter"
+    },
+    "setVideoSource": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/set_source",
+      "type": "niryo_robot_msgs/SetString"
+    },
+    "shutdownRobot": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/shutdown_rpi",
+      "type": "niryo_robot_msgs/AdvertiseShutdown"
+    },
+    "startMotorsReport": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/launch_motors_report",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "stopArm": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/stop_command",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "stopLegacyProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/stop_program",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "stopMotorsReport": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/stop_motors_report",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "stopProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/stop_execution",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "stopSound": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/stop",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "switchController": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/controller_manager/switch_controller",
+      "type": "controller_manager_msgs/SwitchController"
+    },
+    "transformPose": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/get_transform_pose",
+      "type": "niryo_robot_poses_handlers/GetTransformPose"
+    },
+    "unloadController": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/controller_manager/unload_controller",
+      "type": "controller_manager_msgs/UnloadController"
+    },
+    "updateProgram": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/update_program",
+      "type": "niryo_robot_programs_manager_v2/UpdateProgram"
+    },
+    "updateTool": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/update_tool",
+      "type": "niryo_robot_msgs/Trigger"
+    },
+    "writeDynamixelPid": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/ttl_driver/write_pid_value",
+      "type": "ttl_driver/WritePIDValue"
+    },
+    "writeStepperVelocityProfile": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot/ttl_driver/write_velocity_profile",
+      "type": "ttl_driver/WriteVelocityProfile"
+    },
+    "writeTtlRegister": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/ttl_driver/send_custom_value",
+      "type": "ttl_driver/WriteCustomValue"
+    }
+  },
+  "topics": {
+    "aggregatedLogsStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/rosout_agg",
+      "type": "rosgraph_msgs/Log"
+    },
+    "analogIoStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_rpi/analog_io_state",
+      "type": "niryo_robot_rpi/AnalogIOState"
+    },
+    "armCommandActiveStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/is_active",
+      "type": "std_msgs/Bool"
+    },
+    "armMaxAccelerationStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/max_acceleration_scaling_factor",
+      "type": "std_msgs/Int32"
+    },
+    "armMaxVelocityStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/max_velocity_scaling_factor",
+      "type": "std_msgs/Int32"
+    },
+    "armRelativeTcpPoseStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/relative_pose",
+      "type": "geometry_msgs/PoseStamped"
+    },
+    "armTcpPoseStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/robot_state",
+      "type": "niryo_robot_msgs/RobotState"
+    },
+    "baseLedColorStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "niryo_one",
+        "ned"
+      ],
+      "name": "/niryo_robot/rpi/led_state",
+      "type": "std_msgs/Int8"
+    },
+    "blocklyBreakPointEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_blockly/break_point",
+      "type": "std_msgs/Int32"
+    },
+    "blocklyHighlightedBlockEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_blockly/highlight_block",
+      "type": "std_msgs/String"
+    },
+    "cameraIntrinsicsStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/camera_intrinsics",
+      "type": "sensor_msgs/CameraInfo"
+    },
+    "cameraVideoStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/compressed_video_stream",
+      "type": "sensor_msgs/CompressedImage"
+    },
+    "clientVideoStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/client_stream",
+      "type": "sensor_msgs/CompressedImage"
+    },
+    "collisionDetectedEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/collision_detected",
+      "type": "std_msgs/Bool"
+    },
+    "conveyorStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/conveyor/feedback",
+      "type": "conveyor_interface/ConveyorFeedbackArray"
+    },
+    "customButtonStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_hardware_interface/end_effector_interface/custom_button_status",
+      "type": "end_effector_interface/EEButtonStatus"
+    },
+    "dailyReportCommand": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_reports/new_day",
+      "type": "std_msgs/Empty"
+    },
+    "databaseSettingUpdatedEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_database/setting_update",
+      "type": "niryo_robot_database/Setting"
+    },
+    "digitalIoStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/digital_io_state",
+      "type": "niryo_robot_rpi/DigitalIOState"
+    },
+    "dynamicFrameList": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/dynamic_frame_list",
+      "type": "niryo_robot_msgs/BasicObjectArray"
+    },
+    "emergencyStopStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_rpi/estop_status",
+      "type": "std_msgs/Bool"
+    },
+    "endEffectorCollisionStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot/end_effector_interface/collision_detected",
+      "type": "std_msgs/Bool"
+    },
+    "endEffectorIoStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_hardware_interface/end_effector_interface/io_state",
+      "type": "end_effector_interface/EEIOState"
+    },
+    "equippedToolIdStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/current_id",
+      "type": "std_msgs/Int32"
+    },
+    "freeDriveButtonStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_hardware_interface/end_effector_interface/free_drive_button_status",
+      "type": "end_effector_interface/EEButtonStatus"
+    },
+    "gazeboCameraStream": {
+      "availability": [
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/gazebo_camera/image_raw/compressed",
+      "type": "sensor_msgs/CompressedImage"
+    },
+    "hardwareCollisionStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/hardware_interface/collision_detected",
+      "type": "std_msgs/Bool"
+    },
+    "hardwareStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/hardware_status",
+      "type": "niryo_robot_msgs/HardwareStatus"
+    },
+    "hotspotButtonStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot/hotspot_button_state",
+      "type": "niryo_robot_rpi/HotspotButtonStatus"
+    },
+    "jogEnabledStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/jog_interface/is_enabled",
+      "type": "std_msgs/Bool"
+    },
+    "jogErrorEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/jog_interface/errors",
+      "type": "std_msgs/String"
+    },
+    "jogJointsCommand": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/send_jog_joints_command",
+      "type": "niryo_robot_arm_commander/CommandJog"
+    },
+    "jogPoseCommand": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/send_jog_command_ik",
+      "type": "niryo_robot_arm_commander/CommandJog"
+    },
+    "jointStatesStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/joint_states",
+      "type": "sensor_msgs/JointState"
+    },
+    "learningModeStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/learning_mode/state",
+      "type": "std_msgs/Bool"
+    },
+    "ledRingStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_led_ring/led_ring_status",
+      "type": "niryo_robot_led_ring/LedRingStatus"
+    },
+    "legacyProgramList": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/program_list",
+      "type": "niryo_robot_programs_manager/ProgramList"
+    },
+    "legacyProgramRunningStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager/program_is_running",
+      "type": "niryo_robot_programs_manager/ProgramIsRunning"
+    },
+    "motorDebugActiveStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_arm_commander/is_debug_motor_active",
+      "type": "std_msgs/Bool"
+    },
+    "moveitTrajectoryExecutionCommand": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/trajectory_execution_event",
+      "type": "std_msgs/String"
+    },
+    "niryoStudioConnectionCommand": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_user_interface/niryo_studio_connection",
+      "type": "niryo_robot_user_interface/ConnectionState"
+    },
+    "niryoStudioHeartbeatCommand": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned3_pro"
+      ],
+      "name": "/niryo_studio_connection",
+      "type": "std_msgs/Empty"
+    },
+    "playingSoundStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/sound",
+      "type": "std_msgs/String"
+    },
+    "programList": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_programs_manager_v2/program_list",
+      "type": "niryo_robot_programs_manager_v2/ProgramList"
+    },
+    "programPauseStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/pause_state",
+      "type": "niryo_robot_arm_commander/PausePlanExecution"
+    },
+    "pyniryoClientConnectedStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_user_interface/is_client_connected",
+      "type": "std_msgs/Bool"
+    },
+    "robotStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_status/robot_status",
+      "type": "niryo_robot_status/RobotStatus"
+    },
+    "rosLogStatus": {
+      "availability": [
+        "real"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/ros_log_status",
+      "type": "niryo_robot_rpi/LogStatus"
+    },
+    "savePositionButtonStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_hardware_interface/end_effector_interface/save_pos_button_status",
+      "type": "end_effector_interface/EEButtonStatus"
+    },
+    "savePositionRequestedEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/blockly/save_current_point",
+      "type": "std_msgs/Int32"
+    },
+    "savedPoseList": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/pose_list",
+      "type": "niryo_robot_msgs/BasicObjectArray"
+    },
+    "savedTrajectoryList": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_arm_commander/trajectory_list",
+      "type": "niryo_robot_msgs/BasicObjectArray"
+    },
+    "settingUpdatedEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_system_api_client/setting_update",
+      "type": "niryo_robot_system_api_client/Setting"
+    },
+    "softwareVersionsStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware_interface/software_version",
+      "type": "niryo_robot_msgs/SoftwareVersion"
+    },
+    "soundList": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/sound_database",
+      "type": "niryo_robot_sound/SoundList"
+    },
+    "soundVolumeStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_sound/volume",
+      "type": "std_msgs/UInt8"
+    },
+    "stackHeartbeatEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_status/heartbeat",
+      "type": "std_msgs/Empty"
+    },
+    "storageStatus": {
+      "availability": [
+        "real"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_rpi/storage_status",
+      "type": "niryo_robot_rpi/StorageStatus"
+    },
+    "tcpSettingsStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_tools_commander/tcp",
+      "type": "niryo_robot_tools_commander/TCP"
+    },
+    "testReportCommand": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned",
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_reports/test_report",
+      "type": "std_msgs/String"
+    },
+    "tfStaticTransformsStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/tf_static",
+      "type": "tf2_msgs/TFMessage"
+    },
+    "tfTransformsStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/tf",
+      "type": "tf2_msgs/TFMessage"
+    },
+    "toolMotorStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_hardware/tools/motor",
+      "type": "tools_interface/Tool"
+    },
+    "trajectoryControllerCommand": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_follow_joint_trajectory_controller/command",
+      "type": "trajectory_msgs/JointTrajectory"
+    },
+    "trajectoryControllerStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_follow_joint_trajectory_controller/state",
+      "type": "control_msgs/JointTrajectoryControllerState"
+    },
+    "trajectoryRecordedEvent": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot/blockly/save_trajectory",
+      "type": "std_msgs/Int32"
+    },
+    "trajectoryRecordingStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_arm_commander/learning_trajectory",
+      "type": "std_msgs/Bool"
+    },
+    "ttlStepperCalibrationStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "ned2",
+        "ned3_pro"
+      ],
+      "name": "/niryo_robot_hardware_interface/ttl_driver/calibration_status",
+      "type": "ttl_driver/CalibrationStatus"
+    },
+    "userButtonPressedStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot/rpi/is_button_pressed",
+      "type": "std_msgs/Bool"
+    },
+    "videoStreamActiveStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/video_stream_is_active",
+      "type": "std_msgs/Bool"
+    },
+    "videoStreamParametersStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/video_stream_parameters",
+      "type": "niryo_robot_vision/ImageParameters"
+    },
+    "visionDebugActiveTopicsStatus": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/debug/active_topics",
+      "type": "niryo_robot_vision/ActiveDebugTopics"
+    },
+    "visionDebugColorChannelStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/debug/<red|green|blue|any>_channel",
+      "type": "sensor_msgs/CompressedImage"
+    },
+    "visionDebugMarkersStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_vision/debug/markers",
+      "type": "sensor_msgs/CompressedImage"
+    },
+    "visualizationMarkersStream": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/visualization_marker_array",
+      "type": "visualization_msgs/MarkerArray"
+    },
+    "workspaceList": {
+      "availability": [
+        "real",
+        "sim"
+      ],
+      "models": [
+        "all"
+      ],
+      "name": "/niryo_robot_poses_handlers/workspace_list",
+      "type": "niryo_robot_msgs/BasicObjectArray"
+    }
+  }
+}

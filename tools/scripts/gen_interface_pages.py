@@ -3,8 +3,9 @@
 
 Reads docs/interface_contract/components/*.yaml, checks them against
 contract.schema.json and the cross-file rules, then renders one Markdown page
-per component plus an index into docs/interface_contract/pages/.
-With --check nothing is written: the script fails when the pages are not up to date.
+per component plus an index into docs/interface_contract/pages/, and the dictionary of the
+provided interfaces read by the robot API (niryo_robot_bringup/config/ros_interfaces.json).
+With --check nothing is written: the script fails when the pages or the dictionary are not up to date.
 """
 import argparse
 import json
@@ -19,8 +20,10 @@ from jsonschema.exceptions import SchemaError
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT_DIR = ROOT / 'docs' / 'interface_contract'
+DICTIONARY_PATH = ROOT / 'niryo_robot_bringup' / 'config' / 'ros_interfaces.json'
 
 EXT_OF_KIND = {'topic': 'msg', 'service': 'srv', 'action': 'action'}
+SECTION_OF_KIND = {'topic': 'topics', 'service': 'services', 'action': 'actions', 'parameter': 'params'}
 IGNORED_DIRS = ('ros-foxglove-bridge', 'docs', 'build', 'devel', 'install', 'fixtures')
 LEGEND = [
     ('kind', 'topic, service, action, parameter'),
@@ -327,6 +330,24 @@ def render_index(components: List[dict]) -> str:
     return '\n'.join(lines) + '\n'
 
 
+def render_dictionary(components: List[dict]) -> str:
+    """JSON of the provided interfaces, by section then key: ROS name, type, models and availability."""
+    sections = {section: {} for section in SECTION_OF_KIND.values()}  # type: Dict[str, Dict[str, dict]]
+    for comp in components:
+        for entry in comp.get('provides') or []:
+            item = {
+                'name': entry['name'],
+                # Action clients (roslib) take the <package>/<Name>Action type
+                'type': entry['type'] + 'Action' if entry['kind'] == 'action' else entry['type'],
+                'models': entry['models'],
+                'availability': entry['availability'],
+            }
+            if entry.get('deprecated'):
+                item['deprecated'] = entry['deprecated']
+            sections[SECTION_OF_KIND[entry['kind']]][entry['key']] = item
+    return json.dumps(sections, indent=2, sort_keys=True) + '\n'
+
+
 # --- Generation and CLI --------------------------------------------------------------------------
 def _warnings(components: List[dict], resolver: TypeResolver) -> List[str]:
     out = []
@@ -368,7 +389,7 @@ def _load_schema(contract_dir: Path) -> dict:
     return schema
 
 
-def _prepare(contract_dir: Path, workspace: Path) -> Tuple[Dict[str, str], List[str]]:
+def _prepare(contract_dir: Path, workspace: Path) -> Tuple[Dict[str, str], str, List[str]]:
     contract_dir = Path(contract_dir)
     schema = _load_schema(contract_dir)
     components = load_components(contract_dir / 'components')
@@ -379,7 +400,7 @@ def _prepare(contract_dir: Path, workspace: Path) -> Tuple[Dict[str, str], List[
     pages = {'index.md': render_index(components)}
     for comp in components:
         pages[comp['_slug'] + '.md'] = render_component(comp, resolver)
-    return pages, _warnings(components, resolver)
+    return pages, render_dictionary(components), _warnings(components, resolver)
 
 
 def generate(contract_dir: Path, workspace: Path) -> Dict[str, str]:
@@ -389,13 +410,14 @@ def generate(contract_dir: Path, workspace: Path) -> Dict[str, str]:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--check', action='store_true', help='do not write, fail if the pages are not up to date')
+    parser.add_argument('--check', action='store_true', help='do not write, fail if the pages or the dictionary are not up to date')
     parser.add_argument('--contract-dir', type=Path, default=CONTRACT_DIR)
     parser.add_argument('--workspace', type=Path, default=ROOT)
+    parser.add_argument('--dictionary', type=Path, default=DICTIONARY_PATH)
     args = parser.parse_args(argv)
 
     try:
-        pages, warnings = _prepare(args.contract_dir, args.workspace)
+        pages, dictionary, warnings = _prepare(args.contract_dir, args.workspace)
     except ContractError as exc:
         print(exc)
         return 2
@@ -406,6 +428,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     existing = sorted(p.name for p in pages_dir.glob('*.md')) if pages_dir.is_dir() else []
     if args.check:
         problems = []
+        if not args.dictionary.exists():
+            problems.append('missing: ' + args.dictionary.name)
+        elif args.dictionary.read_text(encoding='utf-8') != dictionary:
+            problems.append('differs: ' + args.dictionary.name)
         for name in sorted(pages):
             path = pages_dir / name
             if not path.exists():
@@ -416,7 +442,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         for problem in problems:
             print(problem)
         if problems:
-            print('The pages are not up to date: run tools/scripts/gen_interface_pages.py')
+            print('The pages or the dictionary are not up to date: run tools/scripts/gen_interface_pages.py')
             return 1
         return 0
 
@@ -424,9 +450,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     for name in existing:
         if name not in pages:
             (pages_dir / name).unlink()
-    for name, content in pages.items():
+    outputs = [(pages_dir / name, content) for name, content in pages.items()] + [(args.dictionary, dictionary)]
+    for path, content in outputs:
         # newline='\n': identical bytes on every platform (Path.write_text has no newline argument in Python 3.8).
-        with (pages_dir / name).open('w', encoding='utf-8', newline='\n') as f:
+        with path.open('w', encoding='utf-8', newline='\n') as f:
             f.write(content)
     return 0
 

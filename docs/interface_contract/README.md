@@ -17,7 +17,8 @@ Not covered: PyNiryo TCP protocol, Modbus registers, system-software HTTP / Sock
 | `contract.schema.json` | JSON Schema of a component file. |
 | `external_types.yaml` | Definitions of types that are not in this repository (std_msgs, actionlib...). |
 | `pages/` | GENERATED Markdown (index + one page per component), committed. Never edit by hand. |
-| `../../tools/scripts/gen_interface_pages.py` | Validates the contract and renders `pages/`. |
+| `../../niryo_robot_bringup/config/ros_interfaces.json` | GENERATED dictionary of the `provides` (key -> name, type, models, availability), committed. Served by the robot API. Never edit by hand. |
+| `../../tools/scripts/gen_interface_pages.py` | Validates the contract and renders `pages/` and the dictionary. |
 
 Type definitions are resolved from the `.msg` / `.srv` / `.action` files of this repository, then from
 `external_types.yaml`, never from `/opt/ros`, so the pages are identical on every machine. Do not copy
@@ -186,8 +187,8 @@ list it in `uses`.
 
 ## Workflow
 
-After any change run `python3 tools/scripts/gen_interface_pages.py`, then commit the YAML and the
-regenerated `pages/` together. Needs PyYAML and jsonschema. After a change to the generator itself,
+After any change run `python3 tools/scripts/gen_interface_pages.py`, then commit the YAML, the
+regenerated `pages/` and the dictionary together. Needs PyYAML and jsonschema. After a change to the generator itself,
 also run `python3 -m pytest -q tools/scripts/tests/test_gen_interface_pages.py`.
 
 | Change | What to do |
@@ -201,18 +202,19 @@ also run `python3 -m pytest -q tools/scripts/tests/test_gen_interface_pages.py`.
 
 | Command | Effect |
 |---|---|
-| `python3 tools/scripts/gen_interface_pages.py` | Validate, then regenerate `pages/`. Exit 2 on a validation error. |
-| `python3 tools/scripts/gen_interface_pages.py --check` | Validate and fail (exit 1) if `pages/` is out of date; writes nothing. Exit 2 on a validation error. |
+| `python3 tools/scripts/gen_interface_pages.py` | Validate, then regenerate `pages/` and the dictionary. Exit 2 on a validation error. |
+| `python3 tools/scripts/gen_interface_pages.py --check` | Validate and fail (exit 1) if `pages/` or the dictionary is out of date; writes nothing. Exit 2 on a validation error. |
 
-Options `--contract-dir` and `--workspace` change the contract directory and the workspace searched
-for `.msg` / `.srv` / `.action` files. A type that cannot be resolved is only a warning.
+Options `--contract-dir`, `--workspace` and `--dictionary` change the contract directory, the workspace
+searched for `.msg` / `.srv` / `.action` files and the dictionary path. A type that cannot be resolved is
+only a warning.
 
 ## CI
 
 Job `interface_contract` (stage `test`, no ROS build) runs the generator tests, then `--check`. It
 fails when a component file does not match the schema (key format included), when a `key` does not
 follow the nature vocabulary, when a description exceeds 40 words, when a `key` or a (name, kind) pair in
-`provides` is duplicated, or when `pages/` was not regenerated.
+`provides` is duplicated, or when `pages/` or the dictionary was not regenerated.
 
 Known gaps:
 

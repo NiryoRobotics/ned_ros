@@ -252,7 +252,8 @@ def test_cell_escapes_newline_and_pipe():
 
 
 def run(tmp_path, *extra):
-    return g.main(list(extra) + ['--contract-dir', str(tmp_path / 'contract'), '--workspace', str(WS)])
+    return g.main(list(extra) + ['--contract-dir', str(tmp_path / 'contract'), '--workspace', str(WS),
+                                 '--dictionary', str(tmp_path / 'ros_interfaces.json')])
 
 
 @pytest.fixture
@@ -393,3 +394,77 @@ def test_details_rendered_collapsed_after_description(r):
 def test_no_details_block_without_details(r):
     assert '<summary>Details</summary>' not in entry_page(r)
 
+
+
+# --- Dictionary of the provided interfaces ---------------------------------------------------------
+def dictionary(components):
+    return json.loads(g.render_dictionary(components))
+
+
+def test_dictionary_has_one_section_per_kind():
+    assert sorted(dictionary(load(OK))) == ['actions', 'params', 'services', 'topics']
+
+
+def test_dictionary_entry_by_key_in_its_section():
+    d = dictionary(load(OK))
+    assert d['topics'] == {'alphaStatus': {'name': '/alpha/status', 'type': 'std_msgs/String', 'models': ['all'],
+                                           'availability': ['real', 'sim']}}
+    assert d['services'] == {'betaDoIt': {'name': '/beta/do_it', 'type': 'std_srvs/Trigger', 'models': ['all'],
+                                          'availability': ['real']}}
+    assert d['actions'] == {} and d['params'] == {}
+
+
+def test_dictionary_leaves_out_the_uses():
+    assert '/beta/do_it' not in [e['name'] for e in dictionary(load(OK))['topics'].values()]
+
+
+def test_dictionary_action_type_is_the_action_type(work):
+    edit(work / 'beta.yaml', lambda d: d['provides'][0].update(key='doBeta', kind='action', type='pkg_a/Do'))
+    assert dictionary(load(work))['actions']['doBeta']['type'] == 'pkg_a/DoAction'
+
+
+def test_dictionary_parameter(work):
+    edit(work / 'alpha.yaml', lambda d: d['provides'][0].update(key='alphaPortParam', kind='parameter', role='read',
+                                                                  type='int'))
+    assert dictionary(load(work))['params']['alphaPortParam']['type'] == 'int'
+
+
+def test_dictionary_keeps_deprecated(work):
+    edit(work / 'alpha.yaml', lambda d: d['provides'][0].update(deprecated='5.9.0, replaced by alphaNewStatus'))
+    assert dictionary(load(work))['topics']['alphaStatus']['deprecated'] == '5.9.0, replaced by alphaNewStatus'
+
+
+def test_dictionary_does_not_depend_on_the_order_of_the_entries(work):
+    def add_second(d):
+        d['provides'].append(dict(d['provides'][0], key='alphaOtherStatus', name='/alpha/other'))
+    edit(work / 'alpha.yaml', add_second)
+    before = g.render_dictionary(load(work))
+    edit(work / 'alpha.yaml', lambda d: d['provides'].reverse())
+    assert g.render_dictionary(load(work)) == before
+    assert before.endswith('\n')
+
+
+def test_check_detects_missing_dictionary(contract, capsys):
+    assert run(contract) == 0
+    (contract / 'ros_interfaces.json').unlink()
+    capsys.readouterr()
+    assert run(contract, '--check') == 1
+    assert 'ros_interfaces.json' in capsys.readouterr().out
+
+
+def test_check_detects_stale_dictionary(contract, capsys):
+    assert run(contract) == 0
+    edit(contract / 'contract' / 'components' / 'beta.yaml', lambda d: d['provides'][0].update(name='/beta/do'))
+    # the pages differ too: regenerate them alone to see the dictionary in the report
+    pages_only = g.generate(contract / 'contract', WS)
+    for name, content in pages_only.items():
+        (contract / 'contract' / 'pages' / name).write_text(content, encoding='utf-8')
+    capsys.readouterr()
+    assert run(contract, '--check') == 1
+    assert capsys.readouterr().out.startswith('differs: ros_interfaces.json')
+
+
+def test_generate_writes_the_dictionary_with_lf_only(contract):
+    assert run(contract) == 0
+    content = (contract / 'ros_interfaces.json').read_bytes()
+    assert b'\r' not in content and json.loads(content.decode('utf-8'))['services']['betaDoIt']['name'] == '/beta/do_it'
