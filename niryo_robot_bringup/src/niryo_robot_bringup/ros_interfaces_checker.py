@@ -1,60 +1,59 @@
 """
-Compares config/ros_interfaces.yaml with the ROS graph of a running stack, in both directions.
+Checks that the entries of config/ros_interfaces.json that exist on a robot are on its ROS graph, with their type.
 """
-import re
 from typing import Any, Dict, Iterable, List, Optional
 
 SECTIONS = ('services', 'topics', 'actions', 'params')
 ACTION_TOPICS = ('goal', 'cancel', 'status', 'feedback', 'result')
+# Contract model name of each /niryo_robot/hardware_version
+MODEL_OF_HARDWARE_VERSION = {'ned3pro': 'ned3_pro'}
 
-# Names that change on every boot, and the checker's own anonymous node
-VOLATILE = re.compile(r'^(/roslaunch/uris/.*|/run_id|.*/move_group_commander_wrappers_.*|/check_ros_interfaces_.*)$')
-# Compatibility aliases registered by niryo_robot_system_api_client, listed under their current names only
-ALIASES = {
-    '/niryo_robot_database/settings/get',
-    '/niryo_robot_database/settings/set',
-    '/niryo_robot_database/setting_update',
+# Registered only when a client uses it, or only by Gazebo
+UNCHECKED = {'/niryo_robot_vision/client_stream', '/gazebo_camera/image_raw/compressed'}
+# Registered once the system API answers, which does not run with the simulation
+UNCHECKED_IN_SIMULATION = {
+    '/niryo_robot_reports/run_auto_diagnosis',
+    '/niryo_robot_reports/new_day',
+    '/niryo_robot_reports/test_report',
 }
-# Registered only when a client uses them
-ON_DEMAND = {'/niryo_robot_vision/client_stream'}
 
-# section -> namespace -> type (None for params)
+# section -> name -> type (None for params)
 Interfaces = Dict[str, Dict[str, Optional[str]]]
 
 
-def check(catalog: Dict[str, Any],
+def check(dictionary: Dict[str, Any],
           hardware_version: str,
           simulation: bool,
           services: Dict[str, str],
           topics: Dict[str, str],
           params: Iterable[str]) -> List[str]:
     """
-    Return one line per difference between the catalog entries that exist on this robot and the graph.
+    Return one line per entry expected on this robot that is missing from the graph or has another type.
     services and topics map each name to its type; params is the list of param names.
     """
-    expected = expected_interfaces(catalog, hardware_version, simulation)
-    return compare(expected, live_interfaces(services, topics, params))
-
-
-def expected_interfaces(catalog: Dict[str, Any], hardware_version: str, simulation: bool) -> Interfaces:
-    """
-    Catalog entries whose 'only' conditions match the robot.
-    """
-    expected: Interfaces = {section: {} for section in SECTIONS}
+    live = live_interfaces(services, topics, params)
+    problems = []
     for section in SECTIONS:
-        for entries in (catalog.get(section) or {}).values():
-            for entry in entries.values():
-                if _is_available(entry.get('only'), hardware_version, simulation):
-                    expected[section][entry['namespace']] = entry.get('type')
-    return expected
+        kind = section[:-1]
+        for key, entry in sorted((dictionary.get(section) or {}).items(), key=lambda item: item[1]['name']):
+            name = entry['name']
+            if not _is_expected(entry, hardware_version, simulation):
+                continue
+            present = _param_exists(name, live['params']) if section == 'params' else name in live[section]
+            if not present:
+                problems.append(f'missing {kind} {name} ({key}): in the dictionary but not on the graph')
+            elif section != 'params' and live[section][name] != entry['type']:
+                problems.append(f'type mismatch {kind} {name} ({key}): dictionary {entry["type"]} != graph '
+                                f'{live[section][name]}')
+    return problems
 
 
 def live_interfaces(services: Dict[str, str], topics: Dict[str, str], params: Iterable[str]) -> Interfaces:
     """
-    Graph interfaces without volatile names nor aliases. An action server (its five topics) becomes one action,
-    typed after its goal topic without the 'Goal' suffix.
+    Graph interfaces. An action server (its five topics) becomes one action, typed after its goal topic without the
+    'Goal' suffix.
     """
-    keep = {name: type_ for name, type_ in topics.items() if not _ignored(name)}
+    keep = dict(topics)
     goals = {name[:-len('/goal')] for name in keep if name.endswith('/goal')}
     actions: Dict[str, Optional[str]] = {}
     for name in sorted(goals):
@@ -63,51 +62,18 @@ def live_interfaces(services: Dict[str, str], topics: Dict[str, str], params: It
             actions[name] = goal_type[:-len('Goal')] if goal_type.endswith('Goal') else goal_type
             for sub in ACTION_TOPICS:
                 del keep[f'{name}/{sub}']
-    return {
-        'services': {
-            name: type_
-            for name, type_ in services.items() if not _ignored(name)
-        },
-        'topics': dict(keep),
-        'actions': actions,
-        'params': {
-            name: None
-            for name in params if not _ignored(name)
-        },
-    }
+    return {'services': dict(services), 'topics': keep, 'actions': actions, 'params': {name: None for name in params}}
 
 
-def compare(expected: Interfaces, live: Interfaces) -> List[str]:
-    """
-    Missing, unlisted and mistyped interfaces, sorted by section.
-    """
-    problems = []
-    for section in SECTIONS:
-        kind = section[:-1]
-        exp, got = expected[section], live[section]
-        for name in sorted(set(exp) - set(got) - ON_DEMAND):
-            problems.append(f'missing {kind} {name}: in the catalog but not on the graph')
-        for name in sorted(set(got) - set(exp)):
-            type_ = f' ({got[name]})' if got[name] else ''
-            problems.append(f'unlisted {kind} {name}{type_}: add it to ros_interfaces.yaml')
-        for name in sorted(set(exp) & set(got)):
-            if section != 'params' and exp[name] != got[name]:
-                problems.append(f'type mismatch {kind} {name}: catalog {exp[name]} != graph {got[name]}')
-    return problems
-
-
-def _ignored(name: str) -> bool:
-    return bool(VOLATILE.match(name)) or name in ALIASES
-
-
-def _is_available(only: Any, hardware_version: str, simulation: bool) -> bool:
-    if only is None:
-        return True
-    conditions = only if isinstance(only, list) else [only]
-    return any(_matches(condition, hardware_version, simulation) for condition in conditions)
-
-
-def _matches(condition: Dict[str, Any], hardware_version: str, simulation: bool) -> bool:
-    if 'hardware_version' in condition and hardware_version not in condition['hardware_version']:
+def _is_expected(entry: Dict[str, Any], hardware_version: str, simulation: bool) -> bool:
+    name = entry['name']
+    if '<' in name or '*' in name or name in UNCHECKED or (simulation and name in UNCHECKED_IN_SIMULATION):
         return False
-    return 'simulation' not in condition or condition['simulation'] == simulation
+    model = MODEL_OF_HARDWARE_VERSION.get(hardware_version, hardware_version)
+    models_match = 'all' in entry['models'] or model in entry['models']
+    return models_match and ('sim' if simulation else 'real') in entry['availability']
+
+
+def _param_exists(name: str, params: Dict[str, Optional[str]]) -> bool:
+    # A dict param is listed by the master as its leaves
+    return name in params or any(param.startswith(name + '/') for param in params)

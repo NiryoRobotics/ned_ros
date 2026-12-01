@@ -23,7 +23,6 @@
   <exec_depend>niryo_robot_reports</exec_depend>
   <exec_depend>niryo_robot_sound</exec_depend>
   <exec_depend>niryo_robot_vision</exec_depend>
-  <exec_depend>python3-yaml</exec_depend>
   <exec_depend>rosgraph</exec_depend>
   <exec_depend>rospkg</exec_depend>
   <exec_depend>rospy</exec_depend>

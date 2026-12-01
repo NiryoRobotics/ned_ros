@@ -140,7 +140,7 @@ test_job:
   allow_failure: true
   when: manual
 
-# Starts the simulated stack and fails when niryo_robot_bringup/config/ros_interfaces.yaml differs from its ROS graph
+# Starts the simulated stack and fails when an entry of niryo_robot_bringup/config/ros_interfaces.json is not on its ROS graph
 .abstract_check_ros_interfaces:
   stage: test
   needs:

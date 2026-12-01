@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Checks config/ros_interfaces.yaml against the running stack, in both directions.
-Exits with 1 when an entry is not on the graph, an interface of the graph has no entry, or a type differs.
+Checks config/ros_interfaces.json against the running stack.
+Exits with 1 when an entry expected on this robot is not on the graph or has another type.
 """
 import argparse
+import json
 import os
 import socket
 import sys
@@ -14,7 +15,6 @@ import rosgraph
 import rospkg
 import rospy
 import rosservice
-import yaml
 
 from niryo_robot_bringup.ros_interfaces_checker import check
 from niryo_robot_python_ros_wrapper.ros_wrapper import NiryoRosWrapper
@@ -43,11 +43,11 @@ def read_graph():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--catalog',
+    parser.add_argument('--dictionary',
                         default=os.path.join(rospkg.RosPack().get_path('niryo_robot_bringup'),
                                              'config',
-                                             'ros_interfaces.yaml'),
-                        help='catalog to check (default: the installed one)')
+                                             'ros_interfaces.json'),
+                        help='dictionary to check (default: the installed one)')
     parser.add_argument('--timeout',
                         type=float,
                         default=60.0,
@@ -62,20 +62,20 @@ def main():
     simulation = bool(rospy.get_param('/niryo_robot/simulation_mode', False))
     hardware_version = rospy.get_param('/niryo_robot/hardware_version')
 
-    with open(args.catalog) as catalog_file:
-        catalog = yaml.safe_load(catalog_file)
+    with open(args.dictionary) as dictionary_file:
+        dictionary = json.load(dictionary_file)
 
     socket.setdefaulttimeout(3.0)
     deadline = time.monotonic() + args.timeout
     while True:
-        problems = check(catalog, hardware_version, simulation, *read_graph())
+        problems = check(dictionary, hardware_version, simulation, *read_graph())
         if not problems or time.monotonic() > deadline or rospy.is_shutdown():
             break
         time.sleep(RETRY_PERIOD)
 
     for problem in problems:
         print(problem)
-    print(f'{args.catalog} on {hardware_version} (simulation: {simulation}): '
+    print(f'{args.dictionary} on {hardware_version} (simulation: {simulation}): '
           f'{len(problems)} difference(s) with the ROS graph')
     return 1 if problems else 0
 

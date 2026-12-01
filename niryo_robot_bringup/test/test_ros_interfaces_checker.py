@@ -1,144 +1,140 @@
 #!/usr/bin/env python3
 import unittest
 
-from niryo_robot_bringup.ros_interfaces_checker import check, live_interfaces
+from niryo_robot_bringup.ros_interfaces_checker import check
 
-SERVICE = {'namespace': '/niryo_robot/tools/open_gripper', 'type': 'tools_interface/ToolCommand'}
-TOPIC = {'namespace': '/joint_states', 'type': 'sensor_msgs/JointState'}
-ACTION = {'namespace': '/niryo_robot_arm_commander/robot_action', 'type': 'niryo_robot_arm_commander/RobotMoveAction'}
-PARAM = {'namespace': '/niryo_robot/hardware_version'}
-
-
-def action_topics(namespace, action_type):
-    return {
-        f'{namespace}/goal': f'{action_type}Goal',
-        f'{namespace}/cancel': 'actionlib_msgs/GoalID',
-        f'{namespace}/status': 'actionlib_msgs/GoalStatusArray',
-        f'{namespace}/feedback': f'{action_type}Feedback',
-        f'{namespace}/result': f'{action_type}Result',
-    }
+SERVICE = {'name': '/niryo_robot/tools/open_gripper', 'type': 'tools_interface/ToolCommand'}
+TOPIC = {'name': '/joint_states', 'type': 'sensor_msgs/JointState'}
+ACTION = {'name': '/niryo_robot_arm_commander/robot_action', 'type': 'niryo_robot_arm_commander/RobotMoveAction'}
+PARAM = {'name': '/niryo_robot/hardware_version', 'type': 'string'}
+EVERYWHERE = {'models': ['all'], 'availability': ['real', 'sim']}
 
 
-def catalog(**sections):
-    result = {'services': {}, 'topics': {}, 'actions': {}, 'params': {}}
-    result.update(sections)
+def entry(base, **changes):
+    result = dict(base, **EVERYWHERE)
+    result.update(changes)
     return result
 
 
-def full_catalog():
-    return catalog(services={'TOOLS': {
-        'OPEN_GRIPPER': dict(SERVICE)
-    }},
-                   topics={'JOINTS': {
-                       'JOINT_STATES': dict(TOPIC)
-                   }},
-                   actions={'ARM': {
-                       'ROBOT_ACTION': dict(ACTION)
-                   }},
-                   params={'SYSTEM': {
-                       'HARDWARE_VERSION': dict(PARAM)
-                   }})
+def action_topics(name, action_type):
+    return {
+        f'{name}/goal': f'{action_type}Goal',
+        f'{name}/cancel': 'actionlib_msgs/GoalID',
+        f'{name}/status': 'actionlib_msgs/GoalStatusArray',
+        f'{name}/feedback': f'{action_type}Feedback',
+        f'{name}/result': f'{action_type}Result',
+    }
+
+
+def full_dictionary():
+    return {
+        'services': {
+            'openGripper': entry(SERVICE)
+        },
+        'topics': {
+            'jointStatesStream': entry(TOPIC)
+        },
+        'actions': {
+            'moveArm': entry(ACTION)
+        },
+        'params': {
+            'hardwareVersionParam': entry(PARAM)
+        },
+    }
 
 
 def full_graph():
-    topics = {TOPIC['namespace']: TOPIC['type']}
-    topics.update(action_topics(ACTION['namespace'], ACTION['type']))
-    return {'services': {SERVICE['namespace']: SERVICE['type']}, 'topics': topics, 'params': [PARAM['namespace']]}
+    topics = {TOPIC['name']: TOPIC['type']}
+    topics.update(action_topics(ACTION['name'], ACTION['type']))
+    return {'services': {SERVICE['name']: SERVICE['type']}, 'topics': topics, 'params': [PARAM['name']]}
 
 
-def run(table, graph, hardware_version='ned2', simulation=False):
-    return check(table, hardware_version, simulation, graph['services'], graph['topics'], graph['params'])
+def run(dictionary, graph, hardware_version='ned2', simulation=False):
+    return check(dictionary, hardware_version, simulation, graph['services'], graph['topics'], graph['params'])
 
 
 class TestRosInterfacesChecker(unittest.TestCase):
 
-    def test_matching_catalog_and_graph_has_no_problem(self):
-        self.assertEqual([], run(full_catalog(), full_graph()))
+    def test_matching_dictionary_and_graph_has_no_problem(self):
+        self.assertEqual([], run(full_dictionary(), full_graph()))
 
     def test_entry_missing_from_the_graph_is_reported_in_each_section(self):
         cases = [
-            ('services', lambda g: g['services'].pop(SERVICE['namespace']), SERVICE['namespace']),
-            ('topics', lambda g: g['topics'].pop(TOPIC['namespace']), TOPIC['namespace']),
-            ('actions', lambda g: g['topics'].pop(ACTION['namespace'] + '/goal'), ACTION['namespace']),
-            ('params', lambda g: g['params'].remove(PARAM['namespace']), PARAM['namespace']),
+            ('services', lambda g: g['services'].pop(SERVICE['name']), SERVICE['name']),
+            ('topics', lambda g: g['topics'].pop(TOPIC['name']), TOPIC['name']),
+            ('actions', lambda g: g['topics'].pop(ACTION['name'] + '/goal'), ACTION['name']),
+            ('params', lambda g: g['params'].remove(PARAM['name']), PARAM['name']),
         ]
-        for section, remove, namespace in cases:
+        for section, remove, name in cases:
             graph = full_graph()
             remove(graph)
-            problems = run(full_catalog(), graph)
-            self.assertTrue(any(p.startswith('missing') and namespace in p for p in problems), (section, problems))
+            problems = run(full_dictionary(), graph)
+            self.assertEqual(1, len(problems), (section, problems))
+            self.assertTrue(problems[0].startswith('missing') and name in problems[0], (section, problems))
 
-    def test_interface_missing_from_the_catalog_is_reported_in_each_section(self):
+    def test_interfaces_of_the_graph_without_entry_are_not_reported(self):
         graph = full_graph()
         graph['services']['/niryo_robot/new_service'] = 'niryo_robot_msgs/Trigger'
         graph['topics']['/niryo_robot/new_topic'] = 'std_msgs/Bool'
         graph['topics'].update(action_topics('/niryo_robot/new_action', 'niryo_robot_msgs/NewAction'))
         graph['params'].append('/niryo_robot/new_param')
-        problems = run(full_catalog(), graph)
-        for namespace in ('/niryo_robot/new_service',
-                          '/niryo_robot/new_topic',
-                          '/niryo_robot/new_action',
-                          '/niryo_robot/new_param'):
-            self.assertTrue(any(p.startswith('unlisted') and namespace in p for p in problems), (namespace, problems))
-        self.assertEqual(4, len(problems), problems)
+        self.assertEqual([], run(full_dictionary(), graph))
 
     def test_type_mismatch_is_reported_for_services_topics_and_actions(self):
         graph = full_graph()
-        graph['services'][SERVICE['namespace']] = 'tools_interface/Other'
-        graph['topics'][TOPIC['namespace']] = 'std_msgs/Other'
-        graph['topics'].update(action_topics(ACTION['namespace'], 'niryo_robot_arm_commander/OtherAction'))
-        problems = run(full_catalog(), graph)
+        graph['services'][SERVICE['name']] = 'tools_interface/Other'
+        graph['topics'][TOPIC['name']] = 'std_msgs/Other'
+        graph['topics'].update(action_topics(ACTION['name'], 'niryo_robot_arm_commander/OtherAction'))
+        problems = run(full_dictionary(), graph)
         self.assertEqual(3, len(problems), problems)
         self.assertTrue(all(p.startswith('type mismatch') for p in problems), problems)
 
-    def test_only_conditions_follow_the_robot(self):
-        table = full_catalog()
-        table['services']['TOOLS']['CHANGE'] = {
-            'namespace': '/niryo_robot/tools/change', 'type': 'niryo_robot_msgs/SetInt', 'only': {
-                'simulation': True
-            }
-        }
-        table['params']['SYSTEM']['A'] = {
-            'namespace': '/a', 'only': [{
-                'hardware_version': ['ned3pro']
-            }, {
-                'simulation': True
-            }]
-        }
-        self.assertEqual([], run(table, full_graph(), 'ned2', False))
-        problems = run(table, full_graph(), 'ned3pro', False)
-        self.assertEqual(['missing param /a: in the catalog but not on the graph'], problems)
-        self.assertEqual(2, len(run(table, full_graph(), 'ned2', True)))
+    def test_models_and_availability_follow_the_robot(self):
+        dictionary = full_dictionary()
+        dictionary['services']['changeTool'] = entry({'name': '/a', 'type': 'x/A'}, availability=['sim'])
+        dictionary['services']['scanBus'] = entry({'name': '/b', 'type': 'x/B'}, models=['ned3_pro'])
+        dictionary['services']['calibrateOne'] = entry({'name': '/c', 'type': 'x/C'}, models=['niryo_one', 'ned'])
+        self.assertEqual([], run(dictionary, full_graph(), 'ned2', False))
+        self.assertEqual(['missing service /a (changeTool): in the dictionary but not on the graph'],
+                         run(dictionary, full_graph(), 'ned2', True))
+        self.assertEqual(['missing service /b (scanBus): in the dictionary but not on the graph'],
+                         run(dictionary, full_graph(), 'ned3pro', False))
 
-    def test_action_topics_are_not_reported_as_topics(self):
+    def test_names_with_a_placeholder_are_not_checked(self):
+        dictionary = full_dictionary()
+        dictionary['services']['callRosapi'] = entry({'name': '/rosapi/*', 'type': 'rosapi/*'})
+        dictionary['params']['stepperParam'] = entry({'name': '/steppers/stepper_<n>', 'type': 'dict'})
+        self.assertEqual([], run(dictionary, full_graph()))
+
+    def test_dict_param_exists_through_its_leaves(self):
+        dictionary = full_dictionary()
+        dictionary['params']['stateCodesParam'] = entry({'name': '/tools/state_dict', 'type': 'dict'})
         graph = full_graph()
-        graph['topics'].update(action_topics('/niryo_robot/new_action', 'niryo_robot_msgs/NewAction'))
-        problems = run(full_catalog(), graph)
-        self.assertEqual(
-            ['unlisted action /niryo_robot/new_action (niryo_robot_msgs/NewAction): add it to '
-             'ros_interfaces.yaml'],
-            problems)
+        graph['params'] += ['/tools/state_dict/ping_ok', '/tools/state_dict/timeout']
+        self.assertEqual([], run(dictionary, graph))
+        graph['params'] = [PARAM['name'], '/tools/state_dict_other']
+        self.assertEqual(1, len(run(dictionary, graph)))
 
-    def test_incomplete_action_topics_stay_topics(self):
-        live = live_interfaces({}, {'/a/goal': 'x/AGoal', '/a/result': 'x/AResult'}, [])
-        self.assertEqual({'/a/goal': 'x/AGoal', '/a/result': 'x/AResult'}, live['topics'])
-        self.assertEqual({}, live['actions'])
-
-    def test_volatile_names_aliases_on_demand_and_the_checker_itself_are_ignored(self):
-        graph = full_graph()
-        graph['params'] += ['/run_id', '/roslaunch/uris/host_localhost__42595']
-        graph['services']['/move_group_commander_wrappers_1234_5678/get_loggers'] = 'roscpp/GetLoggers'
-        graph['services']['/niryo_robot_database/settings/get'] = 'niryo_robot_database/GetSettings'
-        graph['services']['/niryo_robot_database/settings/set'] = 'niryo_robot_database/SetSettings'
-        graph['topics']['/niryo_robot_database/setting_update'] = 'niryo_robot_database/Setting'
-        graph['services']['/check_ros_interfaces_1234_5678/get_loggers'] = 'roscpp/GetLoggers'
-        table = full_catalog()
-        table['topics']['VISION'] = {
-            'CLIENT_STREAM': {
-                'namespace': '/niryo_robot_vision/client_stream', 'type': 'sensor_msgs/CompressedImage'
-            }
-        }
-        self.assertEqual([], run(table, graph))
+    def test_interfaces_registered_on_demand_or_by_absent_programs_are_not_checked(self):
+        dictionary = full_dictionary()
+        dictionary['topics']['clientVideoStream'] = entry({
+            'name': '/niryo_robot_vision/client_stream', 'type': 'sensor_msgs/CompressedImage'
+        })
+        dictionary['topics']['gazeboCameraStream'] = entry(
+            {
+                'name': '/gazebo_camera/image_raw/compressed', 'type': 'sensor_msgs/CompressedImage'
+            },
+            availability=['sim'])
+        dictionary['services']['runAutoDiagnosis'] = entry({
+            'name': '/niryo_robot_reports/run_auto_diagnosis', 'type': 'niryo_robot_reports/RunAutoDiagnosis'
+        })
+        self.assertEqual([], run(dictionary, full_graph(), 'ned2', True))
+        # On the real robot the system API runs, so the reports interfaces are expected
+        self.assertEqual([
+            'missing service /niryo_robot_reports/run_auto_diagnosis (runAutoDiagnosis): in the dictionary but not '
+            'on the graph'
+        ],
+                         run(dictionary, full_graph(), 'ned2', False))
 
 
 if __name__ == '__main__':
