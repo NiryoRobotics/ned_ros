@@ -17,18 +17,18 @@ _Generated from `components/rpi.yaml` — do not edit._
 | [`setDigitalIoMode`](#setdigitaliomode) | service | `/niryo_robot_rpi/set_digital_io_mode` | niryo_one, ned | ✓ / ✓ |
 | [`getAnalogIo`](#getanalogio) | service | `/niryo_robot_rpi/get_analog_io` | ned2, ned3_pro | ✓ / ✓ |
 | [`setAnalogIo`](#setanalogio) | service | `/niryo_robot_rpi/set_analog_io` | ned2, ned3_pro | ✓ / ✓ |
-| [`scanI2cBus`](#scani2cbus) | service | `/niryo_robot_rpi/scan_i2c_bus` | ned2, ned3_pro | ✓ / ✓ |
+| [`scanI2cBus`](#scani2cbus) | service | `/niryo_robot_rpi/scan_i2c_bus` | ned2, ned3_pro | ✓ / ✗ |
 | [`emergencyStopStatus`](#emergencystopstatus) | topic | `/niryo_robot_rpi/estop_status` | ned3_pro | ✓ / ✓ |
 | [`shutdownRobot`](#shutdownrobot) | service | `/niryo_robot_rpi/shutdown_rpi` | all | ✓ / ✓ |
 | [`programPauseStatus`](#programpausestatus) | topic | `/niryo_robot_rpi/pause_state` | all | ✓ / ✓ |
-| [`setTopButtonMode`](#settopbuttonmode) | service | `/niryo_robot/rpi/change_button_mode` | all | ✓ / ✓ |
+| [`setTopButtonMode`](#settopbuttonmode) | service | `/niryo_robot/rpi/change_button_mode` | all | ✓ / ✗ |
 | [`userButtonPressedStatus`](#userbuttonpressedstatus) | topic | `/niryo_robot/rpi/is_button_pressed` | all | ✓ / ✓ |
 | [`savePositionRequestedEvent`](#savepositionrequestedevent) | topic | `/niryo_robot/blockly/save_current_point` | all | ✓ / ✓ |
 | [`hotspotButtonStatus`](#hotspotbuttonstatus) | topic | `/niryo_robot/hotspot_button_state` | ned2, ned3_pro | ✓ / ✓ |
-| [`storageStatus`](#storagestatus) | topic | `/niryo_robot_rpi/storage_status` | all | ✓ / ✓ |
-| [`rosLogStatus`](#roslogstatus) | topic | `/niryo_robot_rpi/ros_log_status` | all | ✓ / ✓ |
-| [`purgeRosLogs`](#purgeroslogs) | service | `/niryo_robot_rpi/purge_ros_logs` | all | ✓ / ✓ |
-| [`setRosLogPurgeOnStartup`](#setroslogpurgeonstartup) | service | `/niryo_robot_rpi/set_purge_ros_log_on_startup` | all | ✓ / ✓ |
+| [`storageStatus`](#storagestatus) | topic | `/niryo_robot_rpi/storage_status` | all | ✓ / ✗ |
+| [`rosLogStatus`](#roslogstatus) | topic | `/niryo_robot_rpi/ros_log_status` | all | ✓ / ✗ |
+| [`purgeRosLogs`](#purgeroslogs) | service | `/niryo_robot_rpi/purge_ros_logs` | all | ✓ / ✗ |
+| [`setRosLogPurgeOnStartup`](#setroslogpurgeonstartup) | service | `/niryo_robot_rpi/set_purge_ros_log_on_startup` | all | ✓ / ✗ |
 | [`baseLedColorStatus`](#baseledcolorstatus) | topic | `/niryo_robot/rpi/led_state` | niryo_one, ned | ✓ / ✓ |
 | [`setBaseLedColor`](#setbaseledcolor) | service | `/niryo_robot/rpi/set_led_state` | niryo_one, ned | ✓ / ✓ |
 | [`blinkBaseLed`](#blinkbaseled) | service | `/niryo_robot_rpi/set_led_custom_blinker` | niryo_one, ned | ✓ / ✓ |

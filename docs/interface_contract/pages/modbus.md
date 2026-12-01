@@ -12,7 +12,6 @@ _Generated from `components/modbus.yaml` — do not edit._
 |---|---|---|---|---|
 | [`modbusServerAddressParam`](#modbusserveraddressparam) | parameter | `/niryo_robot_modbus/server_address` | all | ✓ / ✗ |
 | [`modbusServerPortParam`](#modbusserverportparam) | parameter | `/niryo_robot_modbus/server_port` | all | ✓ / ✗ |
-| [`pingModbusServer`](#pingmodbusserver) | service | `/niryo_robot_modbus/ping` | ned, ned2, ned3_pro | ✓ / ✗ |
 
 ### modbusServerAddressParam
 
@@ -38,28 +37,11 @@ The port is written to the system API database when the setting does not exist.
 
 </details>
 
-### pingModbusServer
-
-`#modbus`
-
-**Service** (server) · `/niryo_robot_modbus/ping`  
-Type: `niryo_robot_msgs/Trigger` · audience: internal
-
-Answers SUCCESS with the node name: lets niryo_robot_status check that the Modbus server is alive.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
-
 ## Dependencies
 
 | Name | Kind | Role | Type | Audience |
 |---|---|---|---|---|
+| `/ping` | service | server | `niryo_robot_msgs/Trigger` | internal |
 | `/niryo_robot_system_api_client/setting_update` | topic | subscribe | `niryo_robot_system_api_client/Setting` | system_software, modbus |
 | `/niryo_robot_status/ping_ros_wrapper` | service | client | `niryo_robot_msgs/Ping` | internal |
 | `/niryo_robot_blockly/highlight_block` | topic | publish | `std_msgs/String` | internal |

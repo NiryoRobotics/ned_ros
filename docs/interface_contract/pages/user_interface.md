@@ -11,7 +11,7 @@ _Generated from `components/user_interface.yaml` — do not edit._
 | Key | Kind | Name | Models | Real / Sim |
 |---|---|---|---|---|
 | [`pyniryoClientConnectedStatus`](#pyniryoclientconnectedstatus) | topic | `/niryo_robot_user_interface/is_client_connected` | all | ✓ / ✓ |
-| [`pingPyniryoServer`](#pingpyniryoserver) | service | `/niryo_robot_user_interface/ping` | ned, ned2, ned3_pro | ✓ / ✓ |
+| [`pingPyniryoServer`](#pingpyniryoserver) | service | `/ping` | ned, ned2, ned3_pro | ✓ / ✓ |
 | [`blocklyHighlightedBlockEvent`](#blocklyhighlightedblockevent) | topic | `/niryo_robot_blockly/highlight_block` | all | ✓ / ✓ |
 | [`blocklyBreakPointEvent`](#blocklybreakpointevent) | topic | `/niryo_robot_blockly/break_point` | all | ✓ / ✓ |
 | [`pyniryoServerPortParam`](#pyniryoserverportparam) | parameter | `/niryo_robot_user_interface/tcp_port` | all | ✓ / ✓ |
@@ -39,10 +39,10 @@ bool data
 
 `#user_interface`
 
-**Service** (server) · `/niryo_robot_user_interface/ping`  
+**Service** (server) · `/ping`  
 Type: `niryo_robot_msgs/Trigger` · audience: internal
 
-Answers SUCCESS with the node name: lets niryo_robot_status check that the PyNiryo server is alive. Not created on Niryo One.
+Global name registered by every node that builds a NiryoRosWrapper (this node, the Modbus server): the master keeps the last registration. Not created on Niryo One.
 
 <details><summary>Definition (from the interface file)</summary>
 

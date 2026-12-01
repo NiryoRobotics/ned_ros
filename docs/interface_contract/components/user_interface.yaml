@@ -27,7 +27,7 @@ provides:
 
   - key: pingPyniryoServer
     tags: [user_interface]
-    name: /niryo_robot_user_interface/ping
+    name: /ping
     kind: service
     role: server
     type: niryo_robot_msgs/Trigger
@@ -35,8 +35,8 @@ provides:
     audience: [internal]
     availability: [real, sim]
     description: >-
-      Answers SUCCESS with the node name: lets niryo_robot_status check that the PyNiryo server is
-      alive. Not created on Niryo One.
+      Global name registered by every node that builds a NiryoRosWrapper (this node, the Modbus
+      server): the master keeps the last registration. Not created on Niryo One.
 
   - key: blocklyHighlightedBlockEvent
     tags: [user_interface]

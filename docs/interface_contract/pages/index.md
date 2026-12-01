@@ -15,7 +15,7 @@ Generated from `components/*.yaml` — do not edit. Rules: see the [README](../R
 | [Joints interface](joints_interface.md) | `/niryo_robot_hardware_interface`<br>`(sub-namespace /niryo_robot_hardware_interface/joints_interface)` | 11 | 5 |
 | [LED ring](led_ring.md) | `/niryo_robot_led_ring` | 5 | 4 |
 | [Metrics](metrics.md) | `/niryo_robot_metrics` | 2 | 0 |
-| [Modbus](modbus.md) | `/niryo_robot_modbus` | 3 | 49 |
+| [Modbus](modbus.md) | `/niryo_robot_modbus` | 2 | 50 |
 | [Poses handlers](poses_handlers.md) | `/niryo_robot_poses_handlers` | 22 | 4 |
 | [Program player](program_player.md) | `/program_player` | 1 | 6 |
 | [Programs manager v1](programs_manager_v1.md) | `/niryo_robot_programs_manager` | 11 | 1 |

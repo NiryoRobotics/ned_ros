@@ -116,22 +116,22 @@ float64 saturation_factor
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/start_stop_video_streaming`  
-Type: `std_srvs/SetBool` · audience: clients
+Type: `niryo_robot_msgs/SetBool` · audience: clients
 
 Start (true) or stop (false) the stream.
 
 Example:
 
 ```
-rosservice call /niryo_robot_vision/start_stop_video_streaming "data: true"
+rosservice call /niryo_robot_vision/start_stop_video_streaming "value: true"
 ```
 
 <details><summary>Definition (from the interface file)</summary>
 
 ```
-bool data
+bool value
 ---
-bool success
+int32 status
 string message
 ```
 </details>

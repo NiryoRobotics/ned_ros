@@ -113,7 +113,7 @@ provides:
     type: niryo_robot_rpi/ScanI2CBus
     models: [ned2, ned3_pro]
     audience: [internal]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       Scan the I2C bus and report the missing components (MCP, DAC, ADC, sound card).
 
@@ -169,7 +169,7 @@ provides:
     type: niryo_robot_msgs/SetInt
     models: [all]
     audience: [clients]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       Change the action of the top button (e.g. trigger the autorun program, nothing...).
 
@@ -231,7 +231,7 @@ provides:
     queue_size: 10
     models: [all]
     audience: [clients]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       ROS log size and disk space (MB), purge-on-startup flag.
 
@@ -246,7 +246,7 @@ provides:
     queue_size: 10
     models: [all]
     audience: [clients]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       ROS log size and available disk space (MB), purge-on-startup flag.
 
@@ -258,7 +258,7 @@ provides:
     type: niryo_robot_msgs/SetInt
     models: [all]
     audience: [clients]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       Delete the ROS logs (the request value is ignored).
 
@@ -270,7 +270,7 @@ provides:
     type: niryo_robot_msgs/SetInt
     models: [all]
     audience: [clients]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       Enable (1) or disable (0) the purge of the ROS logs at startup.
 

@@ -74,8 +74,8 @@ provides:
     name: /niryo_robot_vision/start_stop_video_streaming
     kind: service
     role: server
-    type: std_srvs/SetBool
-    example: "rosservice call /niryo_robot_vision/start_stop_video_streaming \"data: true\""
+    type: niryo_robot_msgs/SetBool
+    example: "rosservice call /niryo_robot_vision/start_stop_video_streaming \"value: true\""
     models: [all]
     audience: [clients]
     availability: [real, sim]

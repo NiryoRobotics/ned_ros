@@ -37,20 +37,17 @@ provides:
     details: >-
       The port is written to the system API database when the setting does not exist.
 
-  - key: pingModbusServer
-    tags: [modbus]
-    name: /niryo_robot_modbus/ping
+uses:
+  - name: /ping
     kind: service
     role: server
     type: niryo_robot_msgs/Trigger
     models: [ned, ned2, ned3_pro]
     audience: [internal]
-    availability: [real]
     description: >-
-      Answers SUCCESS with the node name: lets niryo_robot_status check that the Modbus server is
-      alive.
+      Registered by the NiryoRosWrapper of this node under the same global name as the PyNiryo server:
+      the master keeps the last registration.
 
-uses:
   - name: /niryo_robot_system_api_client/setting_update
     kind: topic
     role: subscribe
