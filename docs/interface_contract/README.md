@@ -1,7 +1,6 @@
 # ROS interface contract
 
-Single source of truth for the ROS interfaces of the stack (topics, services, actions, parameters),
-maintained by hand next to the code.
+Single source of truth for the ROS interfaces of the stack (topics, services, actions, parameters).
 
 ## Layout
 
