@@ -1,27 +1,21 @@
 # ROS interface contract
 
 Single source of truth for the ROS interfaces of the stack (topics, services, actions, parameters),
-maintained by hand next to the code. It replaces the generated `Ned stack API.xlsx`.
-
-Planned consumers (none is in place yet): the Niryo Studio (NS) dictionary, a runtime conformance
-check in CI, and the public Sphinx documentation. `docs/packages/descriptions.yaml` and the Sphinx
-`.. rosdoc::` directive are to be replaced by this contract later; until then they stay as they are.
-
-Not covered: PyNiryo TCP protocol, Modbus registers, system-software HTTP / Socket.IO.
+maintained by hand next to the code.
 
 ## Layout
 
-| Path | Content |
-|---|---|
-| `components/<slug>.yaml` | SOURCE, one file per component. Edit these. |
-| `contract.schema.json` | JSON Schema of a component file. |
-| `external_types.yaml` | Definitions of types that are not in this repository (std_msgs, actionlib...). |
-| `pages/` | GENERATED Markdown (index + one page per component), committed. Never edit by hand. |
+| Path                                                     | Content                                                                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/<slug>.yaml`                               | SOURCE, one file per component. Edit these.                                                                                                 |
+| `contract.schema.json`                                 | JSON Schema of a component file.                                                                                                            |
+| `external_types.yaml`                                  | Definitions of types that are not in this repository (std_msgs, actionlib...).                                                              |
+| `pages/`                                               | GENERATED Markdown (index + one page per component), committed. Never edit by hand.                                                         |
 | `../../niryo_robot_bringup/config/ros_interfaces.json` | GENERATED dictionary of the `provides` (key -> name, type, models, availability), committed. Served by the robot API. Never edit by hand. |
-| `../../tools/scripts/gen_interface_pages.py` | Validates the contract and renders `pages/` and the dictionary. |
+| `../../tools/scripts/gen_interface_pages.py`           | Validates the contract and renders `pages/` and the dictionary.                                                                           |
 
 Type definitions are resolved from the `.msg` / `.srv` / `.action` files of this repository, then from
-`external_types.yaml`, never from `/opt/ros`, so the pages are identical on every machine. Do not copy
+`external_types.yaml`. Do not copy
 a schema into the contract: `schema` is only for interfaces with no interface file (parameters...).
 
 ## Format
@@ -71,18 +65,18 @@ uses:                           # interfaces of other components this one depend
 All top-level fields and all fields shown without "optional" are required (a `uses` entry has no
 `key`, `tags` or `availability`). Unknown fields are rejected.
 
-| Field | Allowed values |
-|---|---|
-| `status` | `active`, `obsolete` |
-| `kind` | `topic`, `service`, `action`, `parameter` |
-| `role` | topic: `publish` / `subscribe`; service, action: `server` / `client`; parameter: `read` / `read_write` |
-| `models` | `all`, `niryo_one`, `ned`, `ned2`, `ned3_pro` |
-| `audience` | `clients`, `system_software`, `modbus`, `internal`, `debug`, `simulation`, `deprecated_models` |
-| `availability` | `real`, `sim` (where the interface exists: on the real robot, in simulation, or both) |
-| `to_confirm` | `audience`, `models`, `availability`: fields not yet proven by the code. Rendered as a warning badge; resolve it when you verify the field, then remove it. |
-| `description` | 1-2 sentences, 40 words at most (checked on every component, `provides` and `uses` entry). See "Writing a description". |
-| `details` | Optional text placed right after `description`, rendered collapsed under the entry. |
-| `key` | `^[a-z][a-zA-Z0-9]*$`: one camelCase word, e.g. `hardwareStatus`. See below. |
+| Field            | Allowed values                                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`       | `active`, `obsolete`                                                                                                                                          |
+| `kind`         | `topic`, `service`, `action`, `parameter`                                                                                                                 |
+| `role`         | topic: `publish` / `subscribe`; service, action: `server` / `client`; parameter: `read` / `read_write`                                                |
+| `models`       | `all`, `niryo_one`, `ned`, `ned2`, `ned3_pro`                                                                                                           |
+| `audience`     | `clients`, `system_software`, `modbus`, `internal`, `debug`, `simulation`, `deprecated_models`                                                      |
+| `availability` | `real`, `sim` (where the interface exists: on the real robot, in simulation, or both)                                                                         |
+| `to_confirm`   | `audience`, `models`, `availability`: fields not yet proven by the code. Rendered as a warning badge; resolve it when you verify the field, then remove it. |
+| `description`  | 1-2 sentences, 40 words at most (checked on every component, `provides` and `uses` entry). See "Writing a description".                                       |
+| `details`      | Optional text placed right after `description`, rendered collapsed under the entry.                                                                             |
+| `key`          | `^[a-z][a-zA-Z0-9]*$`: one camelCase word, e.g. `hardwareStatus`. See below.                                                                                  |
 
 ### Choosing a `key`
 
@@ -94,17 +88,17 @@ the whole stack, whatever the case (the anchors of the pages are the lower-cased
 
 The nature is a closed vocabulary, checked by the generator:
 
-| Nature of the interface | Form | Examples |
-|---|---|---|
-| Topic published: current state (periodic, latched or republished on change) | noun phrase + `Status` | `hardwareStatus`, `jogEnabledStatus`, `conveyorStatus`, `learningModeStatus` |
-| Topic published: one-shot event (only when something happens) | noun phrase + `Event` | `collisionDetectedEvent`, `trajectoryRecordedEvent`, `stackHeartbeatEvent` |
-| Topic published: list | noun phrase + `List` | `savedPoseList`, `programList` |
-| Topic published: image, video or continuous data flow (camera, tf, joint states, logs, markers) | noun phrase + `Stream` | `cameraVideoStream`, `jointStatesStream`, `tfTransformsStream` |
+| Nature of the interface                                                                                                | Form                                       | Examples                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Topic published: current state (periodic, latched or republished on change)                                            | noun phrase + `Status`                   | `hardwareStatus`, `jogEnabledStatus`, `conveyorStatus`, `learningModeStatus` |
+| Topic published: one-shot event (only when something happens)                                                          | noun phrase + `Event`                    | `collisionDetectedEvent`, `trajectoryRecordedEvent`, `stackHeartbeatEvent`     |
+| Topic published: list                                                                                                  | noun phrase + `List`                     | `savedPoseList`, `programList`                                                   |
+| Topic published: image, video or continuous data flow (camera, tf, joint states, logs, markers)                        | noun phrase + `Stream`                   | `cameraVideoStream`, `jointStatesStream`, `tfTransformsStream`                 |
 | Topic the stack subscribes to, carrying a command written by a client; or topic published as a command to another node | noun phrase + `Command`, no leading verb | `jogPoseCommand`, `niryoStudioHeartbeatCommand`, `trajectoryControllerCommand` |
-| Topic the stack subscribes to, carrying a flow (image, video) | noun phrase + `Stream` | `clientVideoStream`, `gazeboCameraStream` |
-| Topic the stack subscribes to, carrying a state | noun phrase + `Status` | `hardwareCollisionStatus`, `motorDebugActiveStatus` |
-| Service, action (one key per action: goal, feedback and result derive from it) | verb + feature, none of the suffixes above | `moveArm`, `enableJog`, `listSavedPoses`, `setLedRingAnimation` |
-| Parameter | noun phrase + `Param` | `modbusServerPortParam`, `cpuTemperatureWarnThresholdParam` |
+| Topic the stack subscribes to, carrying a flow (image, video)                                                          | noun phrase + `Stream`                   | `clientVideoStream`, `gazeboCameraStream`                                        |
+| Topic the stack subscribes to, carrying a state                                                                        | noun phrase + `Status`                   | `hardwareCollisionStatus`, `motorDebugActiveStatus`                              |
+| Service, action (one key per action: goal, feedback and result derive from it)                                         | verb + feature, none of the suffixes above | `moveArm`, `enableJog`, `listSavedPoses`, `setLedRingAnimation`              |
+| Parameter                                                                                                              | noun phrase + `Param`                    | `modbusServerPortParam`, `cpuTemperatureWarnThresholdParam`                      |
 
 - A subscribed topic ends with `Command`, `Stream` or `Status`; `Event` and `List` are reserved to
   published topics.
@@ -174,11 +168,11 @@ After:
 
 ### `provides` or `uses`
 
-| Put in `provides` | Put in `uses` |
-|---|---|
-| Topics the component publishes | Topics it subscribes to, when another component publishes them |
-| Services and actions it serves | Services and actions it calls (clients) |
-| Parameters under the namespace of one of its nodes | Parameters of other components |
+| Put in `provides`                                                                                 | Put in `uses`                                                                                                                              |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Topics the component publishes                                                                      | Topics it subscribes to, when another component publishes them                                                                               |
+| Services and actions it serves                                                                      | Services and actions it calls (clients)                                                                                                      |
+| Parameters under the namespace of one of its nodes                                                  | Parameters of other components                                                                                                               |
 | Topics it subscribes to when nobody in the stack publishes them (command topics written by clients) | actionlib sub-topics (`/goal`, `/result`, `/feedback`, `/status`, `/cancel`) of another component's action, whoever publishes them |
 
 A (ROS name, kind) pair is in at most one `provides` of the whole stack (a topic and a service may
@@ -191,18 +185,18 @@ After any change run `python3 tools/scripts/gen_interface_pages.py`, then commit
 regenerated `pages/` and the dictionary together. Needs PyYAML and jsonschema. After a change to the generator itself,
 also run `python3 -m pytest -q tools/scripts/tests/test_gen_interface_pages.py`.
 
-| Change | What to do |
-|---|---|
-| Add | Add an entry to `provides` (or `uses`) of the component file with a new unique `key` (see "Choosing a `key`"). Pick `availability` and `models` from the launch files; if unsure, say so in `to_confirm`. |
-| Modify | Edit the entry in place. Keep the `key`. |
-| Rename (topic, service, type...) | Change `name` / `type` only. Keep the `key`: consumers such as NS identify the interface by its key, so it stays unaffected. |
-| Delete | First mark it `deprecated: "<version>, replaced by <key>"` and keep it for one release. Remove the entry in the following release. |
+| Change                           | What to do                                                                                                                                                                                                              |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add                              | Add an entry to `provides` (or `uses`) of the component file with a new unique `key` (see "Choosing a `key`"). Pick `availability` and `models` from the launch files; if unsure, say so in `to_confirm`. |
+| Modify                           | Edit the entry in place. Keep the `key`.                                                                                                                                                                              |
+| Rename (topic, service, type...) | Change `name` / `type` only. Keep the `key`: consumers such as NS identify the interface by its key, so it stays unaffected.                                                                                      |
+| Delete                           | First mark it `deprecated: "<version>, replaced by <key>"` and keep it for one release. Remove the entry in the following release.                                                                                    |
 
 ## Commands
 
-| Command | Effect |
-|---|---|
-| `python3 tools/scripts/gen_interface_pages.py` | Validate, then regenerate `pages/` and the dictionary. Exit 2 on a validation error. |
+| Command                                                  | Effect                                                                                                                   |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `python3 tools/scripts/gen_interface_pages.py`         | Validate, then regenerate `pages/` and the dictionary. Exit 2 on a validation error.                                   |
 | `python3 tools/scripts/gen_interface_pages.py --check` | Validate and fail (exit 1) if `pages/` or the dictionary is out of date; writes nothing. Exit 2 on a validation error. |
 
 Options `--contract-dir`, `--workspace` and `--dictionary` change the contract directory, the workspace
