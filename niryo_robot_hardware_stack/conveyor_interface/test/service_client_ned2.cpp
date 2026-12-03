@@ -18,12 +18,14 @@
 */
 
 #include "conveyor_interface/conveyor_interface_core.hpp"
+#include <future>  // NOLINT [build/c++11]
 #include <gtest/gtest.h>
 #include <memory>
 #include <ros/ros.h>
 #include <ros/service_client.h>
 
 #include <string>
+#include <vector>
 
 static std::unique_ptr<ros::NodeHandle> nh;
 
@@ -327,6 +329,79 @@ TEST_F(ConveyorInterfaceTestSuiteAuto, RemoveConveyorWrongId)
   client.call(srv);
 
   EXPECT_EQ(srv.response.status, niryo_robot_msgs::CommandStatus::NO_CONVEYOR_FOUND);
+}
+
+//************************
+//    One conveyor on the default id
+// concurrentSetConveyor : simultaneous scans register the conveyor only once
+
+TEST_F(ConveyorInterfaceTestSuiteAuto, concurrentSetConveyor)
+{
+  constexpr int ROUNDS = 20;
+  constexpr int SCANS = 4;
+  const std::string service = "/niryo_robot/conveyor/ping_and_set_conveyor";
+
+  // persistent clients, connected beforehand, so that the scans reach the server together
+  std::vector<ros::ServiceClient> clients;
+  for (int i = 0; i < SCANS; ++i)
+  {
+    clients.push_back(nh->serviceClient<conveyor_interface::SetConveyor>(service, true));
+    ASSERT_TRUE(clients.back().waitForExistence(ros::Duration(1)));
+
+    conveyor_interface::SetConveyor warm_up;
+    warm_up.request.id = 7;
+    warm_up.request.cmd = conveyor_interface::SetConveyor::Request::REMOVE;
+    ASSERT_TRUE(clients.back().call(warm_up));
+  }
+
+  for (int round = 0; round < ROUNDS; ++round)
+  {
+    std::promise<void> go;
+    std::shared_future<void> start = go.get_future().share();
+
+    std::vector<std::future<conveyor_interface::SetConveyor::Response>> scans;
+    for (auto &client : clients)
+    {
+      scans.push_back(std::async(std::launch::async, [&client, start]() {
+        conveyor_interface::SetConveyor srv;
+        srv.request.cmd = conveyor_interface::SetConveyor::Request::ADD;
+        start.wait();
+        EXPECT_TRUE(client.call(srv));
+        return srv.response;
+      }));
+    }
+    go.set_value();
+
+    int successes = 0;
+    for (auto &scan : scans)
+    {
+      auto response = scan.get();
+      if (niryo_robot_msgs::CommandStatus::SUCCESS == response.status)
+      {
+        ++successes;
+        EXPECT_EQ(response.id, 9) << "round " << round;
+      }
+      else
+      {
+        EXPECT_EQ(response.status, niryo_robot_msgs::CommandStatus::NO_CONVEYOR_FOUND) << "round " << round;
+      }
+    }
+    ASSERT_EQ(successes, 1) << "round " << round;
+
+    // put the conveyor back on the default id for the next round
+    conveyor_interface::SetConveyor srv_rm;
+    srv_rm.request.id = 9;
+    srv_rm.request.cmd = conveyor_interface::SetConveyor::Request::REMOVE;
+    clients.front().call(srv_rm);
+    ASSERT_EQ(srv_rm.response.status, niryo_robot_msgs::CommandStatus::SUCCESS) << "round " << round;
+  }
+
+  // no second registration is left on id 9
+  conveyor_interface::SetConveyor srv_rm;
+  srv_rm.request.id = 9;
+  srv_rm.request.cmd = conveyor_interface::SetConveyor::Request::REMOVE;
+  clients.front().call(srv_rm);
+  EXPECT_EQ(srv_rm.response.status, niryo_robot_msgs::CommandStatus::NO_CONVEYOR_FOUND);
 }
 
 //************************
