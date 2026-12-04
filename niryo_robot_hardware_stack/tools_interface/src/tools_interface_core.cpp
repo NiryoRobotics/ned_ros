@@ -271,10 +271,10 @@ void ToolsInterfaceCore::startServices(ros::NodeHandle &nh)
                                                       &ToolsInterfaceCore::_callbackPingAndSetTool, this);
 
   _open_gripper_server =
-      nh.advertiseService("/niryo_robot/tools/open_gripper", &ToolsInterfaceCore::_callbackControlGripper, this);
+      nh.advertiseService("/niryo_robot/tools/open_gripper", &ToolsInterfaceCore::_callbackOpenGripper, this);
 
   _close_gripper_server =
-      nh.advertiseService("/niryo_robot/tools/close_gripper", &ToolsInterfaceCore::_callbackControlGripper, this);
+      nh.advertiseService("/niryo_robot/tools/close_gripper", &ToolsInterfaceCore::_callbackCloseGripper, this);
 
   _control_gripper_server =
       nh.advertiseService("/niryo_robot/tools/control_gripper", &ToolsInterfaceCore::_callbackControlGripper, this);
@@ -468,6 +468,30 @@ bool ToolsInterfaceCore::_callbackToolReboot(niryo_robot_msgs::Trigger::Request 
 }
 
 /**
+ * @brief ToolsInterfaceCore::_callbackOpenGripper
+ * @param req
+ * @param res
+ * @return
+ */
+bool ToolsInterfaceCore::_callbackOpenGripper(tools_interface::ToolCommand::Request &req,
+                                              tools_interface::ToolCommand::Response &res)
+{
+  return _controlGripper(req, res, ToolState::GRIPPER_STATE_OPEN);
+}
+
+/**
+ * @brief ToolsInterfaceCore::_callbackCloseGripper
+ * @param req
+ * @param res
+ * @return
+ */
+bool ToolsInterfaceCore::_callbackCloseGripper(tools_interface::ToolCommand::Request &req,
+                                               tools_interface::ToolCommand::Response &res)
+{
+  return _controlGripper(req, res, ToolState::GRIPPER_STATE_CLOSE);
+}
+
+/**
  * @brief ToolsInterfaceCore::_callbackControlGripper
  * @param req
  * @param res
@@ -475,6 +499,20 @@ bool ToolsInterfaceCore::_callbackToolReboot(niryo_robot_msgs::Trigger::Request 
  */
 bool ToolsInterfaceCore::_callbackControlGripper(tools_interface::ToolCommand::Request &req,
                                                  tools_interface::ToolCommand::Response &res)
+{
+  return _controlGripper(req, res, ToolState::GRIPPER_STATE_OK);
+}
+
+/**
+ * @brief ToolsInterfaceCore::_controlGripper
+ * @param req
+ * @param res : GRIPPER_STATE_OK if the command succeeds, whatever the service called
+ * @param success_state : tool state to publish if the command succeeds. The position cannot tell whether a gripper
+ * holding an object is open or closed, only the service called knows it
+ * @return
+ */
+bool ToolsInterfaceCore::_controlGripper(tools_interface::ToolCommand::Request &req,
+                                         tools_interface::ToolCommand::Response &res, int success_state)
 {
   lock_guard<mutex> lck(_tool_mutex);
   res.state = ToolState::TOOL_STATE_WRONG_ID;
@@ -489,13 +527,13 @@ bool ToolsInterfaceCore::_callbackControlGripper(tools_interface::ToolCommand::R
     // the hold torque. Without object the gripper reaches the goal and stops pushing by itself.
     _toolCommand(req.position, req.hold_torque, req.speed);
 
-    _toolState->setState(gripperCommandState(motion_stopped, _toolState->getHardwareError()));
-    if (ToolState::GRIPPER_STATE_OK != _toolState->getState())
-      ROS_WARN("ToolsInterfaceCore::_callbackControlGripper - gripper command failed: %s",
-               ToolState::TOOL_STATE_TIMEOUT == _toolState->getState() ? "still moving after the timeout" :
-                                                                         _toolState->getHardwareErrorMessage().c_str());
+    res.state = gripperCommandState(motion_stopped, _toolState->getHardwareError());
+    if (ToolState::GRIPPER_STATE_OK != res.state)
+      ROS_WARN("ToolsInterfaceCore::_controlGripper - gripper command failed: %s",
+               ToolState::TOOL_STATE_TIMEOUT == res.state ? "still moving after the timeout" :
+                                                            _toolState->getHardwareErrorMessage().c_str());
 
-    res.state = _toolState->getState();
+    _toolState->setState(ToolState::GRIPPER_STATE_OK == res.state ? success_state : res.state);
   }
 
   return true;

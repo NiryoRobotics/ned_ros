@@ -5081,6 +5081,16 @@
           "value": 4
         },
         {
+          "name": "GRIPPER_STATE_OPEN",
+          "type": "int8",
+          "value": 16
+        },
+        {
+          "name": "GRIPPER_STATE_CLOSE",
+          "type": "int8",
+          "value": 17
+        },
+        {
           "name": "GRIPPER_STATE_OK",
           "type": "int8",
           "value": 18

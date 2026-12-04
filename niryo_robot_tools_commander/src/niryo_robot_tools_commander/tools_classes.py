@@ -167,7 +167,8 @@ class Gripper(Tool):
             raise ValueError(f'Unknown gripper state: {state}')
 
     def open_gripper(self, cmd):
-        return self.__control_gripper(self.open_position,
+        return self.__control_gripper(self.ros_command_interface.open_gripper,
+                                      self.open_position,
                                       cmd.speed,
                                       cmd.hold_torque_percentage,
                                       cmd.max_torque_percentage,
@@ -175,20 +176,27 @@ class Gripper(Tool):
                                       self.open_max_torque)
 
     def close_gripper(self, cmd):
-        return self.__control_gripper(self.close_position,
+        return self.__control_gripper(self.ros_command_interface.close_gripper,
+                                      self.close_position,
                                       cmd.speed,
                                       cmd.hold_torque_percentage,
                                       cmd.max_torque_percentage,
                                       self.close_hold_torque,
                                       self.close_max_torque)
 
-    def __control_gripper(self, position, speed, hold_torque_percentage, max_torque_percentage, hold_torque,
+    def __control_gripper(self,
+                          command,
+                          position,
+                          speed,
+                          hold_torque_percentage,
+                          max_torque_percentage,
+                          hold_torque,
                           max_torque):
         # The percentages scale the torque used to move and the torque used to hold, each one has its own reference
         hold_torque = int(hold_torque * (hold_torque_percentage / 100))
         max_torque = int(max_torque * (max_torque_percentage / 100))
 
-        state = self.ros_command_interface.control_gripper(self._id, position, speed, hold_torque, max_torque)
+        state = command(self._id, position, speed, hold_torque, max_torque)
         return self.return_gripper_status(state)
 
     def update_params(self,

@@ -191,7 +191,8 @@ Static transform tool_link -> TCP (identity when the TCP is disabled). Global to
 |---|---|---|---|---|
 | `/niryo_robot_hardware/tools/motor` | topic | subscribe | `tools_interface/Tool` | internal |
 | `/niryo_robot/tools/ping_and_set_dxl_tool` | service | client | `tools_interface/PingDxlTool` | internal |
-| `/niryo_robot/tools/control_gripper` | service | client | `tools_interface/ToolCommand` | internal |
+| `/niryo_robot/tools/open_gripper` | service | client | `tools_interface/ToolCommand` | internal |
+| `/niryo_robot/tools/close_gripper` | service | client | `tools_interface/ToolCommand` | internal |
 | `/niryo_robot/tools/pull_air_vacuum_pump` | service | client | `tools_interface/ToolCommand` | internal |
 | `/niryo_robot/tools/push_air_vacuum_pump` | service | client | `tools_interface/ToolCommand` | internal |
 | `/niryo_robot_rpi/set_digital_io` | service | client | `niryo_robot_rpi/SetDigitalIO` | internal |

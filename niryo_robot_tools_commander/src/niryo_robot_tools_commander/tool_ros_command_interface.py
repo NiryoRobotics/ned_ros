@@ -18,7 +18,8 @@ class ToolRosCommandInterface:
         self._digital_outputs = rospy.get_param("/niryo_robot_rpi/digital_outputs")
 
         namespace = rospy.get_param("~namespace_topics")
-        self.__service_control_gripper = rospy.ServiceProxy(namespace + 'control_gripper', ToolCommand)
+        self.__service_open_gripper = rospy.ServiceProxy(namespace + 'open_gripper', ToolCommand)
+        self.__service_close_gripper = rospy.ServiceProxy(namespace + 'close_gripper', ToolCommand)
 
         self.__service_pull_air_vacuum_pump = rospy.ServiceProxy(namespace + 'pull_air_vacuum_pump', ToolCommand)
         self.__service_push_air_vacuum_pump = rospy.ServiceProxy(namespace + 'push_air_vacuum_pump', ToolCommand)
@@ -34,12 +35,22 @@ class ToolRosCommandInterface:
 
     # Gripper
 
-    def control_gripper(self, gripper_id, position, speed, hold_torque, max_torque):
-        resp = self.__service_control_gripper(id=gripper_id,
-                                              position=position,
-                                              speed=speed,
-                                              hold_torque=hold_torque,
-                                              max_torque=max_torque)
+    # The hardware publishes "open" or "close" as the tool state according to the service called
+
+    def open_gripper(self, gripper_id, position, speed, hold_torque, max_torque):
+        resp = self.__service_open_gripper(id=gripper_id,
+                                           position=position,
+                                           speed=speed,
+                                           hold_torque=hold_torque,
+                                           max_torque=max_torque)
+        return resp.state
+
+    def close_gripper(self, gripper_id, position, speed, hold_torque, max_torque):
+        resp = self.__service_close_gripper(id=gripper_id,
+                                            position=position,
+                                            speed=speed,
+                                            hold_torque=hold_torque,
+                                            max_torque=max_torque)
         return resp.state
 
     # Vacuum

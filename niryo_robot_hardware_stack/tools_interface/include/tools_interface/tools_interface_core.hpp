@@ -100,6 +100,9 @@ private:
   bool _callbackOpenGripper(tools_interface::ToolCommand::Request &req, tools_interface::ToolCommand::Response &res);
   bool _callbackCloseGripper(tools_interface::ToolCommand::Request &req, tools_interface::ToolCommand::Response &res);
   bool _callbackControlGripper(tools_interface::ToolCommand::Request &req, tools_interface::ToolCommand::Response &res);
+  // move the gripper and publish success_state as the tool state if the command succeeds
+  bool _controlGripper(tools_interface::ToolCommand::Request &req, tools_interface::ToolCommand::Response &res,
+                       int success_state);
 
   bool _callbackToolReboot(niryo_robot_msgs::Trigger::Request &, niryo_robot_msgs::Trigger::Response &res);
 

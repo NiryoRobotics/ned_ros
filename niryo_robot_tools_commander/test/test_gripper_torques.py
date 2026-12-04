@@ -45,9 +45,17 @@ class FakeRosCommandInterface:
 
     def __init__(self, state):
         self.calls = []
+        self.services = []
         self.state = state
 
-    def control_gripper(self, gripper_id, position, speed, hold_torque, max_torque):
+    def open_gripper(self, gripper_id, position, speed, hold_torque, max_torque):
+        return self.__call('open_gripper', position, hold_torque, max_torque)
+
+    def close_gripper(self, gripper_id, position, speed, hold_torque, max_torque):
+        return self.__call('close_gripper', position, hold_torque, max_torque)
+
+    def __call(self, service, position, hold_torque, max_torque):
+        self.services.append(service)
         self.calls.append({'position': position, 'hold_torque': hold_torque, 'max_torque': max_torque})
         return self.state
 
@@ -87,6 +95,27 @@ class TestGripperTorques(unittest.TestCase):
         gripper.close_gripper(Command(speed=500, max_torque_percentage=100, hold_torque_percentage=100))
 
         self.assertEqual(ros_command_interface.calls, [{'position': 230, 'hold_torque': 160, 'max_torque': 1000}])
+
+
+class TestGripperServices(unittest.TestCase):
+    """
+    The hardware publishes "open" or "close" as the tool state according to the service called,
+    clients such as NiryoStudio and the modbus server rely on it
+    """
+
+    def test_open_calls_the_open_gripper_service(self):
+        gripper, ros_command_interface = make_gripper(CURRENT_BASED_SPECS)
+
+        gripper.open_gripper(Command(speed=500, max_torque_percentage=100, hold_torque_percentage=100))
+
+        self.assertEqual(ros_command_interface.services, ['open_gripper'])
+
+    def test_close_calls_the_close_gripper_service(self):
+        gripper, ros_command_interface = make_gripper(CURRENT_BASED_SPECS)
+
+        gripper.close_gripper(Command(speed=500, max_torque_percentage=100, hold_torque_percentage=100))
+
+        self.assertEqual(ros_command_interface.services, ['close_gripper'])
 
 
 class TestGripperCommandValidation(unittest.TestCase):

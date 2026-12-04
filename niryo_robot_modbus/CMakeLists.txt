@@ -38,6 +38,7 @@ endif()
 
 if(CATKIN_ENABLE_TESTING)
   catkin_add_nosetests(test/test_conveyor_entries.py)
+  catkin_add_nosetests(test/test_tool_actuation_entry.py)
 
   ##########################
   ## Static code analysis ##

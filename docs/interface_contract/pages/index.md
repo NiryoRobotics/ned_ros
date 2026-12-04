@@ -27,7 +27,7 @@ Generated from `components/*.yaml` — do not edit. Rules: see the [README](../R
 | [Status](status.md) | `/niryo_robot_status` | 5 | 15 |
 | [System API client](system_api_client.md) | `/niryo_robot_system_api_client` | 5 | 2 |
 | [System software](system_software.md) | `system-software (rosbridge client, repository system-software)` | 1 | 2 |
-| [Tools commander](tools_commander.md) | `/niryo_robot_tools_commander` | 12 | 10 |
+| [Tools commander](tools_commander.md) | `/niryo_robot_tools_commander` | 12 | 11 |
 | [Tools interface](tools_interface.md) | `/niryo_robot_hardware_interface`<br>`(sub-namespace /niryo_robot_hardware_interface/tools_interface)` | 9 | 0 |
 | [TTL debug tools](ttl_debug_tools.md) | `/read_custom_value`<br>`/send_custom_value` | 0 | 2 |
 | [TTL driver](ttl_driver.md) | `/niryo_robot_hardware_interface`<br>`(sub-namespace /niryo_robot_hardware_interface/ttl_driver)` | 9 | 0 |

@@ -171,6 +171,67 @@ protected:
     id = srv_ping.response.tool.id;
   }
 
+  static bool isGripper()
+  {
+    return id == 11 || id == 12 || id == 13;
+  }
+
+  /**
+   * @brief Call a gripper service with the position, speed and torques of the config
+   * @param service : open_gripper, close_gripper or control_gripper
+   * @param action : "open" or "close", the config values to send
+   * @return the state returned by the service
+   */
+  static int gripperCommand(const std::string &service, const std::string &action)
+  {
+    tools_interface::ToolCommand srv;
+
+    XmlRpc::XmlRpcValue filters;
+    nh_g->getParam("tool_list", filters);
+
+    for (int i = 0; i < filters.size(); i++)
+    {
+      if (static_cast<int>(filters[i]["id"]) == id)
+      {
+        srv.request.id = static_cast<uint8_t>(id);
+        srv.request.position = static_cast<uint16_t>(static_cast<int>(filters[i]["specs"][action + "_position"]));
+        srv.request.speed = static_cast<uint16_t>(static_cast<int>(filters[i]["specs"][action + "_speed"]));
+        srv.request.hold_torque = static_cast<int16_t>(static_cast<int>(filters[i]["specs"][action + "_hold_torque"]));
+        srv.request.max_torque = static_cast<int16_t>(static_cast<int>(filters[i]["specs"][action + "_max_torque"]));
+        break;
+      }
+    }
+
+    auto client = nh_g->serviceClient<tools_interface::ToolCommand>("/niryo_robot/tools/" + service);
+    EXPECT_TRUE(client.waitForExistence(ros::Duration(1)));
+    EXPECT_TRUE(client.call(srv));
+
+    return srv.response.state;
+  }
+
+  /**
+   * @brief Read the state published on the tool topic
+   * @param expected : the reading stops as soon as this state is published
+   * @return the last state published after 3 seconds at most, -1 if nothing was published
+   */
+  static int publishedState(int expected)
+  {
+    int state = -1;
+    ros::Time end = ros::Time::now() + ros::Duration(3);
+
+    while (state != expected && ros::Time::now() < end)
+    {
+      auto msg =
+          ros::topic::waitForMessage<tools_interface::Tool>("/niryo_robot_hardware/tools/motor", ros::Duration(1));
+      if (msg)
+        state = msg->state;
+
+      ros::Duration(0.1).sleep();
+    }
+
+    return state;
+  }
+
   static int id;
 };
 
@@ -310,6 +371,50 @@ TEST_F(ToolTestControlSuite, closeToolWrongId)
 
   int res = common::model::ToolState::GRIPPER_STATE_OK;
   EXPECT_NE(srv.response.state, res);
+}
+
+/**
+ * @brief Clients (NiryoStudio, modbus) read on the tool topic whether the gripper was opened or closed: the position
+ * cannot tell it when the gripper holds an object. The service still answers GRIPPER_STATE_OK
+ */
+TEST_F(ToolTestControlSuite, openGripperPublishesTheOpenState)
+{
+  ASSERT_NE(id, -1);
+  if (!isGripper())
+    return;
+
+  EXPECT_EQ(gripperCommand("open_gripper", "open"), common::model::ToolState::GRIPPER_STATE_OK + 0);
+
+  EXPECT_EQ(publishedState(common::model::ToolState::GRIPPER_STATE_OPEN),
+            common::model::ToolState::GRIPPER_STATE_OPEN + 0);
+}
+
+TEST_F(ToolTestControlSuite, closeGripperPublishesTheCloseState)
+{
+  ASSERT_NE(id, -1);
+  if (!isGripper())
+    return;
+
+  EXPECT_EQ(gripperCommand("close_gripper", "close"), common::model::ToolState::GRIPPER_STATE_OK + 0);
+
+  EXPECT_EQ(publishedState(common::model::ToolState::GRIPPER_STATE_CLOSE),
+            common::model::ToolState::GRIPPER_STATE_CLOSE + 0);
+}
+
+/**
+ * @brief A position asked with control_gripper is neither open nor closed
+ */
+TEST_F(ToolTestControlSuite, controlGripperPublishesTheOkState)
+{
+  ASSERT_NE(id, -1);
+  if (!isGripper())
+    return;
+
+  gripperCommand("close_gripper", "close");
+
+  EXPECT_EQ(gripperCommand("control_gripper", "open"), common::model::ToolState::GRIPPER_STATE_OK + 0);
+
+  EXPECT_EQ(publishedState(common::model::ToolState::GRIPPER_STATE_OK), common::model::ToolState::GRIPPER_STATE_OK + 0);
 }
 
 TEST_F(ToolTestControlSuite, PullAirVacuumPump)

@@ -28,7 +28,7 @@ _Generated from `components/tools_interface.yaml` — do not edit._
 latched: yes · queue size: 1  
 Type: [`tools_interface/Tool`](types.md#tools_interfacetool) · audience: internal
 
-Current tool: id (-1 / 0 if none), motor type, position and state (ping, gripper or vacuum pump state). The tool is unset after 3 consecutive failed pings.
+Current tool: id (-1 / 0 if none), motor type, position and state (ping state, or result of the last command: GRIPPER_STATE_OPEN / CLOSE / OK, VACUUM_PUMP_STATE_PULLED / PUSHED, TIMEOUT, HARDWARE_ERROR). The tool is unset after 3 consecutive failed pings.
 
 ### detectToolMotor
 
@@ -46,7 +46,7 @@ Scan the TTL bus for a known tool, register and initialize it. Returns the tool 
 **Service** (server) · `/niryo_robot/tools/control_gripper`  
 Type: [`tools_interface/ToolCommand`](types.md#tools_interfacetoolcommand) · audience: clients, internal
 
-Move the gripper id to position at speed with max_torque, wait until it stops, then apply hold_torque. Returns GRIPPER_STATE_OK, TIMEOUT, HARDWARE_ERROR or WRONG_ID.
+Move the gripper id to position at speed with max_torque, wait until it stops, then apply hold_torque. Returns GRIPPER_STATE_OK, TIMEOUT, HARDWARE_ERROR or WRONG_ID. On success the tool topic publishes GRIPPER_STATE_OK.
 
 Example:
 
@@ -61,7 +61,7 @@ rosservice call /niryo_robot/tools/control_gripper "{id: 11, position: 2300, spe
 **Service** (server) · `/niryo_robot/tools/open_gripper`  
 Type: [`tools_interface/ToolCommand`](types.md#tools_interfacetoolcommand) · audience: internal
 
-Same behaviour as control_gripper.
+Same motion and returned state as control_gripper. On success the tool topic publishes GRIPPER_STATE_OPEN: the position cannot tell whether a gripper holding an object is open.
 
 ### closeGripperMotor
 
@@ -70,7 +70,7 @@ Same behaviour as control_gripper.
 **Service** (server) · `/niryo_robot/tools/close_gripper`  
 Type: [`tools_interface/ToolCommand`](types.md#tools_interfacetoolcommand) · audience: internal
 
-Same behaviour as control_gripper.
+Same motion and returned state as control_gripper. On success the tool topic publishes GRIPPER_STATE_CLOSE: the position cannot tell whether a gripper holding an object is closed.
 
 ### pullVacuumPumpMotor
 

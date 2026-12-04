@@ -68,7 +68,9 @@ class ToolActuationEntry(ABCRegisterEntry):
                                             pin_id=PinID.DO4)
 
     def get(self) -> bool:
-        return self._ros_wrapper.is_tool_open()
+        # The state tells the last tool command: the position cannot tell whether a gripper holding an object is closed
+        tool_state = self._ros_wrapper.get_current_tool_state()
+        return tool_state in (Tool.GRIPPER_STATE_CLOSE, Tool.VACUUM_PUMP_STATE_PULLED)
 
     def set(self, value: bool) -> None:
         tool_id = self._ros_wrapper.get_current_tool_id()

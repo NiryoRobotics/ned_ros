@@ -62,6 +62,8 @@ public:
   static constexpr int TOOL_STATE_TIMEOUT = 0x04;
   static constexpr int TOOL_STATE_HARDWARE_ERROR = 0x05;
 
+  static constexpr int GRIPPER_STATE_OPEN = 0x10;
+  static constexpr int GRIPPER_STATE_CLOSE = 0x11;
   static constexpr int GRIPPER_STATE_OK = 0x12;
 
   static constexpr int VACUUM_PUMP_STATE_PULLED = 0x20;

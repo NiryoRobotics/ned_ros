@@ -5087,6 +5087,8 @@ Used by: [`toolMotorStatus`](tools_interface.md#toolmotorstatus), [`tools_interf
 | `TOOL_STATE_PING_ERROR` | `int8` | `2` |  |
 | `TOOL_STATE_WRONG_ID` | `int8` | `3` |  |
 | `TOOL_STATE_TIMEOUT` | `int8` | `4` |  |
+| `GRIPPER_STATE_OPEN` | `int8` | `16` |  |
+| `GRIPPER_STATE_CLOSE` | `int8` | `17` |  |
 | `GRIPPER_STATE_OK` | `int8` | `18` |  |
 | `VACUUM_PUMP_STATE_PULLED` | `int8` | `32` |  |
 | `VACUUM_PUMP_STATE_PUSHED` | `int8` | `33` |  |
@@ -5114,7 +5116,9 @@ int8 TOOL_STATE_PING_ERROR    = 2
 int8 TOOL_STATE_WRONG_ID      = 3
 int8 TOOL_STATE_TIMEOUT       = 4
 
-int8 GRIPPER_STATE_OK      = 18
+int8 GRIPPER_STATE_OPEN       = 16
+int8 GRIPPER_STATE_CLOSE      = 17
+int8 GRIPPER_STATE_OK         = 18
 
 int8 VACUUM_PUMP_STATE_PULLED = 32
 int8 VACUUM_PUMP_STATE_PUSHED = 33

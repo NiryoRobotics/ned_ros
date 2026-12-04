@@ -207,14 +207,23 @@ uses:
     description: >-
       Tool detection at startup and on update_tool.
 
-  - name: /niryo_robot/tools/control_gripper
+  - name: /niryo_robot/tools/open_gripper
     kind: service
     role: client
     type: tools_interface/ToolCommand
     models: [all]
     audience: [internal]
     description: >-
-      Open / close the gripper (position, speed, hold / max torque of the tool definition).
+      Open the gripper (position, speed, hold / max torque of the tool definition).
+
+  - name: /niryo_robot/tools/close_gripper
+    kind: service
+    role: client
+    type: tools_interface/ToolCommand
+    models: [all]
+    audience: [internal]
+    description: >-
+      Close the gripper (position, speed, hold / max torque of the tool definition).
 
   - name: /niryo_robot/tools/pull_air_vacuum_pump
     kind: service
