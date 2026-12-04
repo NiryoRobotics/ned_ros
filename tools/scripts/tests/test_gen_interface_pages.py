@@ -190,7 +190,7 @@ def test_type_links_to_its_section_of_the_types_page():
 
 def test_action_type_links_to_the_action_section():
     page = entry_page(key='moveAlpha', kind='action', role='server', type='pkg_a/Move')
-    assert 'Type: [`pkg_a/Move`](types.md#pkg_amoveaction) · audience' in page
+    assert 'Type: [`pkg_a/MoveAction`](types.md#pkg_amoveaction) · audience' in page
 
 
 def test_schema_entry_keeps_its_schema_and_has_no_link():
@@ -301,9 +301,35 @@ def test_missing_nested_definition_returns_2(contract, capsys):
     assert 'std_msgs/Header: definition not found (referenced by pkg_a/Status)' in capsys.readouterr().out
 
 
-def test_types_of_the_uses_are_not_resolved(contract):
+def test_missing_definition_of_a_uses_type_returns_2(contract, capsys):
     edit(contract / 'contract' / 'components' / 'alpha.yaml', lambda d: d['uses'][0].update(type='nope/Nope'))
+    assert run(contract) == 2
+    assert 'nope/Nope: definition not found (referenced by alpha.yaml: /beta/do_it)' in capsys.readouterr().out
+
+
+def test_uses_type_is_looked_up_with_its_kind(contract, capsys):
+    # pkg_a/Motor is a message of the workspace, but alpha uses it as a service
+    edit(contract / 'contract' / 'components' / 'alpha.yaml', lambda d: d['uses'][0].update(type='pkg_a/Motor'))
+    assert run(contract) == 2
+    assert 'pkg_a/Motor: definition not found (referenced by alpha.yaml: /beta/do_it)' in capsys.readouterr().out
+
+
+def test_uses_parameter_schema_and_wildcard_need_no_definition(contract):
+    def change(d):
+        use = d['uses'][0]
+        d['uses'] = [dict(use, type='nope/Nope', schema='string data'), dict(use, type='nope/*'),
+                     dict(use, kind='parameter', role='read', type='int')]
+    edit(contract / 'contract' / 'components' / 'alpha.yaml', change)
     assert run(contract) == 0
+
+
+def test_uses_types_stay_out_of_the_catalog(contract):
+    edit(contract / 'contract' / 'components' / 'alpha.yaml',
+         lambda d: d['uses'][0].update(kind='topic', role='subscribe', type='std_msgs/Header'))
+    assert run(contract) == 0
+    assert sorted(json.loads((contract / 'ros_types.json').read_text(encoding='utf-8'))['types']) == [
+        'std_msgs/String', 'std_srvs/Trigger']
+    assert 'std_msgs/Header' not in (contract / 'contract' / 'pages' / 'types.md').read_text(encoding='utf-8')
 
 
 def test_schema_and_wildcard_entries_need_no_definition(contract):
@@ -351,7 +377,10 @@ def test_bad_external_types_returns_2(contract, capsys, content):
 def test_no_external_types_is_fine_when_the_workspace_has_every_type(contract, present):
     external = contract / 'contract' / 'external_types.yaml'
     external.write_text('# nothing yet\n', encoding='utf-8') if present else external.unlink()
-    edit(contract / 'contract' / 'components' / 'alpha.yaml', lambda d: d['provides'][0].update(type='pkg_a/Motor'))
+    def use_the_workspace(d):
+        d['provides'][0].update(type='pkg_a/Motor')
+        d['uses'][0].update(type='pkg_a/Do')
+    edit(contract / 'contract' / 'components' / 'alpha.yaml', use_the_workspace)
     edit(contract / 'contract' / 'components' / 'beta.yaml', lambda d: d['provides'][0].update(type='pkg_a/Do'))
     assert run(contract) == 0
 
@@ -550,3 +579,29 @@ def test_check_detects_missing_types_page(contract, capsys):
     capsys.readouterr()
     assert run(contract, '--check') == 1
     assert 'missing: types.md' in capsys.readouterr().out
+
+
+def test_check_detects_a_definition_file_edited_alone(contract, capsys):
+    ws = contract / 'ws'
+    shutil.copytree(str(WS), str(ws))
+    edit(contract / 'contract' / 'components' / 'alpha.yaml', lambda d: d['provides'][0].update(type='pkg_a/Status'))
+    args = ['--contract-dir', str(contract / 'contract'), '--workspace', str(ws),
+            '--dictionary', str(contract / 'ros_interfaces.json'), '--types-catalog', str(contract / 'ros_types.json')]
+    assert g.main(args) == 0 and g.main(args + ['--check']) == 0
+    with (ws / 'pkg_a' / 'msg' / 'Motor.msg').open('a', encoding='utf-8') as f:
+        f.write('float32 torque  # in N.m\n')
+    capsys.readouterr()
+    assert g.main(args + ['--check']) == 1
+    out = capsys.readouterr().out
+    assert 'differs: ros_types.json' in out and 'differs: types.md' in out and 'ros_interfaces.json' not in out
+
+
+def test_unreadable_definition_file_returns_2(contract, capsys):
+    ws = contract / 'ws'
+    shutil.copytree(str(WS), str(ws))
+    (ws / 'pkg_a' / 'msg' / 'Motor.msg').write_text('= 3\n', encoding='utf-8')
+    edit(contract / 'contract' / 'components' / 'alpha.yaml', lambda d: d['provides'][0].update(type='pkg_a/Motor'))
+    assert g.main(['--contract-dir', str(contract / 'contract'), '--workspace', str(ws),
+                   '--dictionary', str(contract / 'ros_interfaces.json'),
+                   '--types-catalog', str(contract / 'ros_types.json')]) == 2
+    assert 'pkg_a/Motor: cannot read the line "= 3"' in capsys.readouterr().out

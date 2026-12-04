@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Rewrite docs/interface_contract/external_types.yaml from a ROS installation.
 
-The file holds the definition of every type that the types catalog needs and that is not defined in
-this repository: the types of the `provides` of the contract that are in the catalog, and the types
-they nest, recursively. Run it inside a ROS Noetic environment (see the README of the contract for
-the docker command), then run gen_interface_pages.py. Needs PyYAML only.
+The file holds the definitions of the types of the contract that are not defined in this
+repository: the types of the `provides` that are in the catalog and the types they nest,
+recursively, and the types of the `uses`, alone (they are only checked to exist). Run it inside a
+ROS Noetic environment (see the README of the contract for the docker command), then run
+gen_interface_pages.py. Needs PyYAML only.
 """
 import argparse
 import sys
@@ -25,20 +26,26 @@ HEADER = '''\
 '''
 
 
-def catalog_roots(components_dir: Path) -> List[Tuple[str, str, str]]:
-    """Types of the `provides` that are in the catalog: (type, kind of the type, who references it)."""
-    roots = []
+def load_components(components_dir: Path) -> List[dict]:
+    """Component files as gen_interface_pages.py loads them; their content is validated there, not here."""
+    components = []
     for path in sorted(Path(components_dir).glob('*.yaml'), key=lambda p: p.name):
-        component = yaml.safe_load(path.read_text(encoding='utf-8'))
-        for entry in component.get('provides') or []:
-            if interface_types.in_catalog(entry):
-                roots.append((entry['type'], interface_types.TYPE_KIND[entry['kind']],
-                              '{}: {}'.format(path.name, entry['name'])))
-    return roots
+        try:
+            data = yaml.safe_load(path.read_text(encoding='utf-8'))
+        except yaml.YAMLError as exc:
+            raise TypeDefinitionError('{}: invalid YAML: {}'.format(path.name, exc))
+        if not isinstance(data, dict):
+            raise TypeDefinitionError('{}: the top level must be a mapping'.format(path.name))
+        data['_file'] = path.name
+        components.append(data)
+    return components
 
 
-def collect(roots: List[Tuple[str, str, str]], workspace: Path, ros_share: Path) -> Dict[str, str]:
-    """Definitions of the types reachable from the roots that the workspace does not define."""
+def collect(components: List[dict], workspace: Path, ros_share: Path) -> Dict[str, str]:
+    """Definitions the contract needs and the workspace does not have.
+
+    The types of the `provides` come with every type they nest; the types of the `uses` come alone.
+    """
     resolver = TypeResolver(workspace, {})
     external = {}  # type: Dict[str, str]
 
@@ -56,7 +63,8 @@ def collect(roots: List[Tuple[str, str, str]], workspace: Path, ros_share: Path)
             raise TypeDefinitionError('{}: is both a message and a service or an action'.format(type_name))
         return EXTERNAL, text
 
-    interface_types.build_catalog(roots, lookup)
+    interface_types.build_catalog(interface_types.catalog_roots(components), lookup)
+    interface_types.check_definitions(interface_types.uses_roots(components), lookup)
     return external
 
 
@@ -87,7 +95,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print('{}: no ROS installation there, run this script inside a ROS environment'.format(args.ros_share))
         return 2
     try:
-        content = render(collect(catalog_roots(args.contract_dir / 'components'), args.workspace, args.ros_share))
+        content = render(collect(load_components(args.contract_dir / 'components'), args.workspace, args.ros_share))
     except TypeDefinitionError as exc:
         print(exc)
         return 2

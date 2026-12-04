@@ -21,7 +21,7 @@ from jsonschema import Draft7Validator
 from jsonschema.exceptions import SchemaError
 
 import interface_types
-from interface_types import TypeResolver, md_cell as _cell
+from interface_types import TypeResolver, md_cell as _cell, md_details as _details
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT_DIR = ROOT / 'docs' / 'interface_contract'
@@ -165,16 +165,13 @@ def _code_block(text: str) -> List[str]:
     return ['```', text.strip('\n'), '```']
 
 
-def _details(summary: str, text: str) -> List[str]:
-    return ['<details><summary>{}</summary>'.format(summary), ''] + _code_block(text) + ['</details>', '']
-
-
 def _type(entry: dict) -> str:
     """Type of the entry, linked to its section of the types page when it is in the catalog."""
-    shown = '`{}`'.format(entry['type'] or '-')
     if not interface_types.in_catalog(entry):
-        return shown
-    return '[{}]({}#{})'.format(shown, TYPES_PAGE, interface_types.type_anchor(interface_types.catalog_key(entry)))
+        return '`{}`'.format(entry['type'] or '-')
+    # The key of the catalog, as in the dictionary: <package>/<Name>Action for an action.
+    key = interface_types.catalog_key(entry)
+    return '[`{}`]({}#{})'.format(key, TYPES_PAGE, interface_types.type_anchor(key))
 
 
 def _entry_lines(entry: dict) -> List[str]:
@@ -279,20 +276,20 @@ def render_dictionary(components: List[dict]) -> str:
 
 # --- Generation and CLI --------------------------------------------------------------------------
 def build_types(components: List[dict], resolver: TypeResolver) -> Tuple[str, str]:
-    """Return the types catalog (JSON) and the types page of the `provides` that are in the catalog."""
-    roots = []  # type: List[Tuple[str, str, str]]
+    """Return the types catalog (JSON) and the types page of the `provides` that are in the catalog.
+
+    The types of the `uses` are not in the catalog, but they must have a definition too.
+    """
     interfaces = {}  # type: Dict[str, List[Tuple[str, str]]]
     for comp in components:
         for entry in comp.get('provides') or []:
-            if not interface_types.in_catalog(entry):
-                continue
-            roots.append((entry['type'], interface_types.TYPE_KIND[entry['kind']],
-                          '{}: {}'.format(comp['_file'], entry['name'])))
-            interfaces.setdefault(interface_types.catalog_key(entry), []).append(
-                (entry['key'], '{}.md#{}'.format(comp['_slug'], _anchor(entry['key']))))
+            if interface_types.in_catalog(entry):
+                interfaces.setdefault(interface_types.catalog_key(entry), []).append(
+                    (entry['key'], '{}.md#{}'.format(comp['_slug'], _anchor(entry['key']))))
     try:
-        types = interface_types.build_catalog(roots, resolver.lookup)
-        return interface_types.render_catalog(types), interface_types.render_types_page(types, interfaces)
+        types, texts = interface_types.build_catalog(interface_types.catalog_roots(components), resolver.lookup)
+        interface_types.check_definitions(interface_types.uses_roots(components), resolver.lookup)
+        return interface_types.render_catalog(types), interface_types.render_types_page(types, interfaces, texts)
     except interface_types.TypeDefinitionError as exc:
         raise ContractError('{}\nA type of this repository: check its name and its .msg / .srv / .action file. '
                             'A type of another package: run tools/scripts/update_external_types.py '

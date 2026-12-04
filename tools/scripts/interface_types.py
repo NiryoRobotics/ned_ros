@@ -5,6 +5,7 @@ docs/interface_contract/pages/types.md) and by update_external_types.py. Needs n
 standard library, so that it also runs in a bare ROS Noetic environment (Python 3.8).
 """
 import json
+import math
 import re
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
@@ -61,6 +62,32 @@ def _catalog_key(type_name: str, kind: str) -> str:
     return type_name + 'Action' if kind == 'action' else type_name
 
 
+def _roots(components: List[dict], section: str) -> List[Tuple[str, str, str]]:
+    """(type, kind of the type, "<file>: <ROS name>") of the entries of a section that follow the catalog rule.
+
+    Entries that are not well formed are skipped: gen_interface_pages.py reports them.
+    """
+    roots = []
+    for component in components:
+        entries = component.get(section)
+        for entry in entries if isinstance(entries, list) else []:
+            if (isinstance(entry, dict) and isinstance(entry.get('type'), str) and entry.get('kind') in TYPE_KIND
+                    and in_catalog(entry)):
+                roots.append((entry['type'], TYPE_KIND[entry['kind']],
+                              '{}: {}'.format(component.get('_file'), entry.get('name'))))
+    return roots
+
+
+def catalog_roots(components: List[dict]) -> List[Tuple[str, str, str]]:
+    """Types of the `provides`: the roots of the catalog."""
+    return _roots(components, 'provides')
+
+
+def uses_roots(components: List[dict]) -> List[Tuple[str, str, str]]:
+    """Types of the `uses`: they must have a definition, but are not in the catalog."""
+    return _roots(components, 'uses')
+
+
 # --- Definition files ----------------------------------------------------------------------------
 class TypeResolver:
     """Find the definition of a ROS type in the workspace, then in the external types."""
@@ -95,7 +122,12 @@ def _constant_value(type_name: str, text: str):
         if text.lower() not in ('true', 'false', '1', '0'):
             raise ValueError(text)
         return text.lower() in ('true', '1')
-    return float(text) if type_name in _FLOAT_TYPES else int(text, 0)
+    if type_name in _FLOAT_TYPES:
+        value = float(text)
+        if math.isnan(value) or math.isinf(value):  # no JSON form
+            raise ValueError(text)
+        return value
+    return int(text)  # decimal only, as genmsg: 010 is 10 and 0x10 is refused
 
 
 def _parse_line(line: str, package: str) -> Optional[Tuple[str, dict]]:
@@ -106,8 +138,8 @@ def _parse_line(line: str, package: str) -> Optional[Tuple[str, dict]]:
         return None
     declaration, is_constant, value = code.partition('=')
     words = declaration.split()
-    match = _FIELD_TYPE.match(words[0])
-    if len(words) != 2 or not match or (is_constant and match.group(2)):
+    match = _FIELD_TYPE.match(words[0]) if len(words) == 2 else None
+    if not match or (is_constant and match.group(2)):
         raise TypeDefinitionError('cannot read the line "{}"'.format(line.strip()))
     type_name, name = match.group(1), words[1]
     if is_constant:
@@ -187,20 +219,42 @@ def referenced_types(definition: dict) -> List[str]:
 
 
 # --- Catalog -------------------------------------------------------------------------------------
-def build_catalog(roots: List[Tuple[str, str, str]], lookup: Lookup) -> Dict[str, dict]:
+def _missing_error(missing: Dict[str, List[str]]) -> TypeDefinitionError:
+    return TypeDefinitionError('\n'.join('{}: definition not found (referenced by {})'.format(
+        name, ', '.join(referrers)) for name, referrers in sorted(missing.items())))
+
+
+def check_definitions(roots: List[Tuple[str, str, str]], lookup: Lookup) -> None:
+    """Raise TypeDefinitionError when a root type has no definition. The types it nests are not looked at."""
+    missing = {}  # type: Dict[str, List[str]]
+    for type_name, kind, referrer in roots:
+        if lookup(type_name, kind) is None and referrer not in missing.setdefault(type_name, []):
+            missing[type_name].append(referrer)
+    if missing:
+        raise _missing_error(missing)
+
+
+def build_catalog(roots: List[Tuple[str, str, str]], lookup: Lookup) -> Tuple[Dict[str, dict], Dict[str, str]]:
     """Catalog of the root types and of every message type they reference, recursively, sorted by key.
 
     A root is (type as written in the contract, kind of the type, who references it); lookup
-    returns (source, definition text) or None. Raises TypeDefinitionError when a definition is
-    missing or cannot be read.
+    returns (source, definition text) or None. Returns the catalog and the definition text of each
+    of its types. Raises TypeDefinitionError when a definition is missing or cannot be read, or when
+    one key is asked with two kinds (a message and a service of the same name, a field whose type is
+    named as an action key).
     """
     types = {}  # type: Dict[str, dict]
+    texts = {}  # type: Dict[str, str]
+    first_referrer = {}  # type: Dict[str, str]
     missing = {}  # type: Dict[str, List[str]]
     todo = list(reversed(roots))
     while todo:
         type_name, kind, referrer = todo.pop()
         key = _catalog_key(type_name, kind)
         if key in types:
+            if types[key]['kind'] != kind:
+                raise TypeDefinitionError('{}: {} for {} and {} for {}, the catalog has one entry per name'
+                                          .format(key, types[key]['kind'], first_referrer[key], kind, referrer))
             continue
         if key in missing:
             if referrer not in missing[key]:
@@ -215,21 +269,28 @@ def build_catalog(roots: List[Tuple[str, str, str]], lookup: Lookup) -> Dict[str
         except TypeDefinitionError as exc:
             raise TypeDefinitionError('{}: {}'.format(key, exc))
         types[key] = dict({'kind': kind, 'source': found[0]}, **definition)
+        texts[key] = found[1]
+        first_referrer[key] = referrer
         todo += [(nested, 'message', key) for nested in reversed(referenced_types(definition))]
     if missing:
-        raise TypeDefinitionError('\n'.join('{}: definition not found (referenced by {})'.format(
-            key, ', '.join(referrers)) for key, referrers in sorted(missing.items())))
-    return {key: types[key] for key in sorted(types)}
+        raise _missing_error(missing)
+    return {key: types[key] for key in sorted(types)}, texts
 
 
 def render_catalog(types: Dict[str, dict]) -> str:
     """JSON of the catalog: the primitives and their JSON encoding, then the types."""
-    return json.dumps({'primitives': PRIMITIVES, 'types': types}, indent=2, ensure_ascii=False) + '\n'
+    return json.dumps({'primitives': PRIMITIVES, 'types': types}, indent=2, ensure_ascii=False,
+                      allow_nan=False) + '\n'
 
 
 # --- Types page ----------------------------------------------------------------------------------
 def md_cell(text: str) -> str:
     return text.replace('|', '\\|').replace('\n', '<br>')
+
+
+def md_details(summary: str, text: str) -> List[str]:
+    """Collapsed block showing the text as it is."""
+    return ['<details><summary>{}</summary>'.format(summary), '', '```', text.strip('\n'), '```', '</details>', '']
 
 
 def type_anchor(type_name: str) -> str:
@@ -253,15 +314,20 @@ def _block_lines(block: dict) -> List[str]:
     else:
         lines.append('No field.')
     if block.get('constants'):
-        lines += ['', 'Constants: ' + ', '.join(
-            '`{}` = `{}` ({}){}'.format(c['name'], json.dumps(c['value'], ensure_ascii=False), c['type'],
-                                        ': ' + c['doc'] if c.get('doc') else '')
-            for c in block['constants'])]
+        lines += ['', '| Constant | Type | Value | Description |', '|---|---|---|---|']
+        lines += ['| `{}` | `{}` | `{}` | {} |'.format(
+            c['name'], c['type'], md_cell(json.dumps(c['value'], ensure_ascii=False)), md_cell(c.get('doc', '')))
+            for c in block['constants']]
     return lines + ['']
 
 
-def render_types_page(types: Dict[str, dict], interfaces: Dict[str, List[Tuple[str, str]]]) -> str:
-    """Markdown page of the catalog. interfaces: type -> [(key of an interface of that type, link to its entry)]."""
+def render_types_page(types: Dict[str, dict], interfaces: Dict[str, List[Tuple[str, str]]],
+                      texts: Dict[str, str]) -> str:
+    """Markdown page of the catalog.
+
+    interfaces: type -> [(key of an interface of that type, link to its entry)]; texts: type -> text of
+    its definition file, shown collapsed under the tables (the comments above the fields are read there).
+    """
     anchors = {}  # type: Dict[str, str]
     for name in types:
         other = anchors.setdefault(type_anchor(name), name)
@@ -277,7 +343,14 @@ def render_types_page(types: Dict[str, dict], interfaces: Dict[str, List[Tuple[s
         'Fields of the types of the provided topics, services and actions, and of the types they nest. '
         'Machine-readable form: `niryo_robot_bringup/config/ros_types.json`. Rules: see the [README](../README.md).',
         '', '_Generated from the `.msg` / `.srv` / `.action` files and `external_types.yaml` — do not edit._', '',
-        '## Primitives', '', '| Primitive | JSON encoding (rosbridge) |', '|---|---|',
+        'An action type (`<package>/<Name>Action`) is described by its goal, its result and its feedback: what '
+        'an action client (roslibjs `ActionClient`) sends and receives. On the raw actionlib topics they are '
+        'wrapped in `<Name>ActionGoal` {`header`, `goal_id`, `goal`}, `<Name>ActionResult` {`header`, `status`, '
+        '`result`} and `<Name>ActionFeedback` {`header`, `status`, `feedback`}, which are not on this page.', '',
+        '## Primitives', '',
+        'JSON encoding by rosbridge, with its default settings. The base64 form of `uint8[]` and `char[]` is the '
+        'one of a field whose type is `uint8` or `char` and that is an array (`"array": true` in the catalog).', '',
+        '| Primitive | JSON encoding (rosbridge) |', '|---|---|',
     ]
     lines += ['| `{}` | {} |'.format(name, md_cell(text)) for name, text in PRIMITIVES.items()]
     lines += ['', '## Types', '']
@@ -294,4 +367,7 @@ def render_types_page(types: Dict[str, dict], interfaces: Dict[str, List[Tuple[s
             if block_name:
                 lines += ['**{}**'.format(block_name.capitalize()), '']
             lines += _block_lines(block)
+        text = '\n'.join(line.rstrip() for line in texts.get(name, '').splitlines()).strip('\n')
+        if text:
+            lines += md_details('Raw definition', text)
     return '\n'.join(lines).rstrip('\n') + '\n'

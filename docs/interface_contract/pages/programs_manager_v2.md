@@ -28,7 +28,7 @@ _Generated from `components/programs_manager_v2.yaml` — do not edit._
 `#programs_manager_v2`
 
 **Action** (server) · `/niryo_robot_programs_manager_v2/execute_program`  
-Type: [`niryo_robot_programs_manager_v2/ExecuteProgram`](types.md#niryo_robot_programs_manager_v2executeprogramaction) · audience: clients, internal
+Type: [`niryo_robot_programs_manager_v2/ExecuteProgramAction`](types.md#niryo_robot_programs_manager_v2executeprogramaction) · audience: clients, internal
 
 Execute a saved program (program_id) or a Python code string (code_string, takes precedence). Feedback: accumulated stdout / stderr of the program. Cancel stops the program and the arm.
 

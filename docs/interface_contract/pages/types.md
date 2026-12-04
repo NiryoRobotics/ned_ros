@@ -4,7 +4,11 @@ Fields of the types of the provided topics, services and actions, and of the typ
 
 _Generated from the `.msg` / `.srv` / `.action` files and `external_types.yaml` — do not edit._
 
+An action type (`<package>/<Name>Action`) is described by its goal, its result and its feedback: what an action client (roslibjs `ActionClient`) sends and receives. On the raw actionlib topics they are wrapped in `<Name>ActionGoal` {`header`, `goal_id`, `goal`}, `<Name>ActionResult` {`header`, `status`, `result`} and `<Name>ActionFeedback` {`header`, `status`, `feedback`}, which are not on this page.
+
 ## Primitives
+
+JSON encoding by rosbridge, with its default settings. The base64 form of `uint8[]` and `char[]` is the one of a field whose type is `uint8` or `char` and that is an array (`"array": true` in the catalog).
 
 | Primitive | JSON encoding (rosbridge) |
 |---|---|
@@ -50,7 +54,14 @@ Used by: [`followJointTrajectory`](ros_control.md#followjointtrajectory)
 | `error_code` | `int32` |  |
 | `error_string` | `string` |  |
 
-Constants: `SUCCESSFUL` = `0` (int32), `INVALID_GOAL` = `-1` (int32), `INVALID_JOINTS` = `-2` (int32), `OLD_HEADER_TIMESTAMP` = `-3` (int32), `PATH_TOLERANCE_VIOLATED` = `-4` (int32), `GOAL_TOLERANCE_VIOLATED` = `-5` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `SUCCESSFUL` | `int32` | `0` |  |
+| `INVALID_GOAL` | `int32` | `-1` |  |
+| `INVALID_JOINTS` | `int32` | `-2` |  |
+| `OLD_HEADER_TIMESTAMP` | `int32` | `-3` |  |
+| `PATH_TOLERANCE_VIOLATED` | `int32` | `-4` |  |
+| `GOAL_TOLERANCE_VIOLATED` | `int32` | `-5` |  |
 
 **Feedback**
 
@@ -61,6 +72,64 @@ Constants: `SUCCESSFUL` = `0` (int32), `INVALID_GOAL` = `-1` (int32), `INVALID_J
 | `desired` | [`trajectory_msgs/JointTrajectoryPoint`](#trajectory_msgsjointtrajectorypoint) |  |
 | `actual` | [`trajectory_msgs/JointTrajectoryPoint`](#trajectory_msgsjointtrajectorypoint) |  |
 | `error` | [`trajectory_msgs/JointTrajectoryPoint`](#trajectory_msgsjointtrajectorypoint) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# The joint trajectory to follow
+trajectory_msgs/JointTrajectory trajectory
+
+# Tolerances for the trajectory.  If the measured joint values fall
+# outside the tolerances the trajectory goal is aborted.  Any
+# tolerances that are not specified (by being omitted or set to 0) are
+# set to the defaults for the action server (often taken from the
+# parameter server).
+
+# Tolerances applied to the joints as the trajectory is executed.  If
+# violated, the goal aborts with error_code set to
+# PATH_TOLERANCE_VIOLATED.
+JointTolerance[] path_tolerance
+
+# To report success, the joints must be within goal_tolerance of the
+# final trajectory value.  The goal must be achieved by time the
+# trajectory ends plus goal_time_tolerance.  (goal_time_tolerance
+# allows some leeway in time, so that the trajectory goal can still
+# succeed even if the joints reach the goal some time after the
+# precise end time of the trajectory).
+#
+# If the joints are not within goal_tolerance after "trajectory finish
+# time" + goal_time_tolerance, the goal aborts with error_code set to
+# GOAL_TOLERANCE_VIOLATED
+JointTolerance[] goal_tolerance
+duration goal_time_tolerance
+
+---
+int32 error_code
+int32 SUCCESSFUL = 0
+int32 INVALID_GOAL = -1
+int32 INVALID_JOINTS = -2
+int32 OLD_HEADER_TIMESTAMP = -3
+int32 PATH_TOLERANCE_VIOLATED = -4
+int32 GOAL_TOLERANCE_VIOLATED = -5
+
+# Human readable description of the error code. Contains complementary
+# information that is especially useful when execution fails, for instance:
+# - INVALID_GOAL: The reason for the invalid goal (e.g., the requested
+#   trajectory is in the past).
+# - INVALID_JOINTS: The mismatch between the expected controller joints
+#   and those provided in the goal.
+# - PATH_TOLERANCE_VIOLATED and GOAL_TOLERANCE_VIOLATED: Which joint
+#   violated which tolerance, and by how much.
+string error_string
+
+---
+Header header
+string[] joint_names
+trajectory_msgs/JointTrajectoryPoint desired
+trajectory_msgs/JointTrajectoryPoint actual
+trajectory_msgs/JointTrajectoryPoint error
+```
+</details>
 
 ### control_msgs/JointTolerance
 
@@ -74,6 +143,27 @@ Used by: [`control_msgs/FollowJointTrajectoryAction`](#control_msgsfollowjointtr
 | `velocity` | `float64` | in rad/sec or m/sec |
 | `acceleration` | `float64` | in rad/sec^2 or m/sec^2 |
 
+<details><summary>Raw definition</summary>
+
+```
+# The tolerances specify the amount the position, velocity, and
+# accelerations can vary from the setpoints.  For example, in the case
+# of trajectory control, when the actual position varies beyond
+# (desired position + position tolerance), the trajectory goal may
+# abort.
+#
+# There are two special values for tolerances:
+#  * 0 - The tolerance is unspecified and will remain at whatever the default is
+#  * -1 - The tolerance is "erased".  If there was a default, the joint will be
+#         allowed to move without restriction.
+
+string name
+float64 position  # in radians or meters (for a revolute or prismatic joint, respectively)
+float64 velocity  # in rad/sec or m/sec
+float64 acceleration  # in rad/sec^2 or m/sec^2
+```
+</details>
+
 ### control_msgs/JointTrajectoryControllerState
 
 Message · external  
@@ -86,6 +176,17 @@ Used by: [`trajectoryControllerStatus`](ros_control.md#trajectorycontrollerstatu
 | `desired` | [`trajectory_msgs/JointTrajectoryPoint`](#trajectory_msgsjointtrajectorypoint) |  |
 | `actual` | [`trajectory_msgs/JointTrajectoryPoint`](#trajectory_msgsjointtrajectorypoint) |  |
 | `error` | [`trajectory_msgs/JointTrajectoryPoint`](#trajectory_msgsjointtrajectorypoint) | Redundant, but useful |
+
+<details><summary>Raw definition</summary>
+
+```
+Header header
+string[] joint_names
+trajectory_msgs/JointTrajectoryPoint desired
+trajectory_msgs/JointTrajectoryPoint actual
+trajectory_msgs/JointTrajectoryPoint error  # Redundant, but useful
+```
+</details>
 
 ### control_msgs/QueryTrajectoryState
 
@@ -107,6 +208,18 @@ Used by: [`getTrajectoryPointAtTime`](ros_control.md#gettrajectorypointattime)
 | `velocity` | `float64[]` |  |
 | `acceleration` | `float64[]` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+time time
+---
+string[] name
+float64[] position
+float64[] velocity
+float64[] acceleration
+```
+</details>
+
 ### controller_manager_msgs/ControllerState
 
 Message · external  
@@ -119,6 +232,16 @@ Used by: [`controller_manager_msgs/ListControllers`](#controller_manager_msgslis
 | `type` | `string` |  |
 | `claimed_resources` | [`controller_manager_msgs/HardwareInterfaceResources[]`](#controller_manager_msgshardwareinterfaceresources) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+string state
+string type
+controller_manager_msgs/HardwareInterfaceResources[] claimed_resources
+```
+</details>
+
 ### controller_manager_msgs/HardwareInterfaceResources
 
 Message · external  
@@ -128,6 +251,16 @@ Used by: [`controller_manager_msgs/ControllerState`](#controller_manager_msgscon
 |---|---|---|
 | `hardware_interface` | `string` |  |
 | `resources` | `string[]` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# Type of hardware interface
+string hardware_interface
+# List of resources belonging to the hardware interface
+string[] resources
+```
+</details>
 
 ### controller_manager_msgs/ListControllerTypes
 
@@ -145,6 +278,18 @@ No field.
 | `types` | `string[]` |  |
 | `base_classes` | `string[]` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# The ListControllers service returns a list of controller types that are known
+# to the controller manager plugin mechanism.
+
+---
+string[] types
+string[] base_classes
+```
+</details>
+
 ### controller_manager_msgs/ListControllers
 
 Service · external  
@@ -159,6 +304,17 @@ No field.
 | Field | Type | Description |
 |---|---|---|
 | `controller` | [`controller_manager_msgs/ControllerState[]`](#controller_manager_msgscontrollerstate) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# The ListControllers service returns a list of controller names/states/types of the
+# controllers that are loaded inside the controller_manager.
+
+---
+ControllerState[] controller
+```
+</details>
 
 ### controller_manager_msgs/LoadController
 
@@ -177,6 +333,22 @@ Used by: [`loadController`](ros_control.md#loadcontroller)
 |---|---|---|
 | `ok` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# The LoadController service allows you to load a single controller
+# inside controller_manager
+
+# To load a controller, specify the "name" of the controller.
+# The return value "ok" indicates if the controller was successfully
+# constructed and initialized or not.
+
+string name
+---
+bool ok
+```
+</details>
+
 ### controller_manager_msgs/ReloadControllerLibraries
 
 Service · external  
@@ -194,6 +366,23 @@ Used by: [`reloadControllerLibraries`](ros_control.md#reloadcontrollerlibraries)
 |---|---|---|
 | `ok` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# The ReloadControllerLibraries service will reload all controllers that are available in
+# the system as plugins
+
+
+# Reloading libraries only works if there are no controllers loaded. If there
+# are still some controllers loaded, the reloading will fail.
+# If this bool is set to true, all loaded controllers will get
+# killed automatically, and the reloading can succeed.
+bool force_kill
+---
+bool ok
+```
+</details>
+
 ### controller_manager_msgs/SwitchController
 
 Service · external  
@@ -209,13 +398,52 @@ Used by: [`switchController`](ros_control.md#switchcontroller)
 | `start_asap` | `bool` |  |
 | `timeout` | `float64` |  |
 
-Constants: `BEST_EFFORT` = `1` (int32), `STRICT` = `2` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `BEST_EFFORT` | `int32` | `1` |  |
+| `STRICT` | `int32` | `2` |  |
 
 **Response**
 
 | Field | Type | Description |
 |---|---|---|
 | `ok` | `bool` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# The SwitchController service allows you stop a number of controllers
+# and start a number of controllers, all in one single timestep of the
+# controller_manager control loop.
+
+# To switch controllers, specify
+#  * the list of controller names to start,
+#  * the list of controller names to stop, and
+#  * the strictness (BEST_EFFORT or STRICT)
+#    * STRICT means that switching will fail if anything goes wrong (an invalid
+#      controller name, a controller that failed to start, etc. )
+#    * BEST_EFFORT means that even when something goes wrong with on controller,
+#      the service will still try to start/stop the remaining controllers
+#  * start the controllers as soon as their hardware dependencies are ready, will
+#    wait for all interfaces to be ready otherwise
+#  * the timeout in seconds before aborting pending controllers. Zero for infinite
+
+# The return value "ok" indicates if the controllers were switched
+# successfully or not.  The meaning of success depends on the
+# specified strictness.
+
+
+string[] start_controllers
+string[] stop_controllers
+int32 strictness
+int32 BEST_EFFORT=1
+int32 STRICT=2
+bool start_asap
+float64 timeout
+---
+bool ok
+```
+</details>
 
 ### controller_manager_msgs/UnloadController
 
@@ -233,6 +461,22 @@ Used by: [`unloadController`](ros_control.md#unloadcontroller)
 | Field | Type | Description |
 |---|---|---|
 | `ok` | `bool` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# The UnloadController service allows you to unload a single controller
+# from controller_manager
+
+# To unload a controller, specify the "name" of the controller.
+# The return value "ok" indicates if the controller was successfully
+# unloaded or not
+
+string name
+---
+bool ok
+```
+</details>
 
 ### conveyor_interface/ControlConveyor
 
@@ -255,6 +499,20 @@ Used by: [`controlConveyor`](conveyor_interface.md#controlconveyor)
 | `status` | `int16` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+uint8 id
+
+bool control_on
+int16 speed
+int8 direction
+---
+int16 status
+string message
+```
+</details>
+
 ### conveyor_interface/ConveyorFeedback
 
 Message · source `niryo_robot_hardware_stack/conveyor_interface/msg/ConveyorFeedback.msg`  
@@ -268,6 +526,22 @@ Used by: [`conveyor_interface/ConveyorFeedbackArray`](#conveyor_interfaceconveyo
 | `speed` | `int16` |  |
 | `direction` | `int8` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+#Conveyor id ( either 12 or 18)
+uint8 conveyor_id
+#Conveyor Connection state ( if it is enabled)
+bool connection_state
+# Conveyor Controls state : ON or OFF
+bool running
+# Conveyor Speed ( 1-> 100 %)
+int16 speed
+# Conveyor direction ( backward or forward)
+int8 direction
+```
+</details>
+
 ### conveyor_interface/ConveyorFeedbackArray
 
 Message · source `niryo_robot_hardware_stack/conveyor_interface/msg/ConveyorFeedbackArray.msg`  
@@ -276,6 +550,13 @@ Used by: [`conveyorStatus`](conveyor_interface.md#conveyorstatus)
 | Field | Type | Description |
 |---|---|---|
 | `conveyors` | [`conveyor_interface/ConveyorFeedback[]`](#conveyor_interfaceconveyorfeedback) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+conveyor_interface/ConveyorFeedback[] conveyors
+```
+</details>
 
 ### conveyor_interface/GetHardwareId
 
@@ -296,6 +577,17 @@ Used by: [`getConveyorHardwareId`](conveyor_interface.md#getconveyorhardwareid)
 | `message` | `string` |  |
 | `hardware_id` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+uint8 id
+---
+int16 status
+string message
+string hardware_id
+```
+</details>
+
 ### conveyor_interface/SetConveyor
 
 Service · source `niryo_robot_hardware_stack/conveyor_interface/srv/SetConveyor.srv`  
@@ -308,7 +600,10 @@ Used by: [`manageConveyors`](conveyor_interface.md#manageconveyors)
 | `cmd` | `uint8` |  |
 | `id` | `uint8` |  |
 
-Constants: `ADD` = `1` (uint8), `REMOVE` = `2` (uint8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `ADD` | `uint8` | `1` |  |
+| `REMOVE` | `uint8` | `2` |  |
 
 **Response**
 
@@ -319,6 +614,23 @@ Constants: `ADD` = `1` (uint8), `REMOVE` = `2` (uint8)
 | `message` | `string` |  |
 | `hardware_id` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+uint8 cmd
+uint8 id
+
+uint8 ADD = 1
+uint8 REMOVE = 2
+
+---
+int16 id
+int16 status
+string message
+string hardware_id
+```
+</details>
+
 ### end_effector_interface/EEButtonStatus
 
 Message · source `niryo_robot_hardware_stack/end_effector_interface/msg/EEButtonStatus.msg`  
@@ -328,7 +640,26 @@ Used by: [`freeDriveButtonStatus`](end_effector_interface.md#freedrivebuttonstat
 |---|---|---|
 | `action` | `uint8` |  |
 
-Constants: `HANDLE_HELD_ACTION` = `0` (uint8), `LONG_PUSH_ACTION` = `1` (uint8), `SINGLE_PUSH_ACTION` = `2` (uint8), `DOUBLE_PUSH_ACTION` = `3` (uint8), `NO_ACTION` = `100` (uint8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `HANDLE_HELD_ACTION` | `uint8` | `0` |  |
+| `LONG_PUSH_ACTION` | `uint8` | `1` |  |
+| `SINGLE_PUSH_ACTION` | `uint8` | `2` |  |
+| `DOUBLE_PUSH_ACTION` | `uint8` | `3` |  |
+| `NO_ACTION` | `uint8` | `100` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+uint8 HANDLE_HELD_ACTION=0
+uint8 LONG_PUSH_ACTION=1
+uint8 SINGLE_PUSH_ACTION=2
+uint8 DOUBLE_PUSH_ACTION=3
+uint8 NO_ACTION=100
+
+uint8 action
+```
+</details>
 
 ### end_effector_interface/EEIOState
 
@@ -339,6 +670,14 @@ Used by: [`endEffectorIoStatus`](end_effector_interface.md#endeffectoriostatus)
 |---|---|---|
 | `digital_input` | `bool` |  |
 | `digital_output` | `bool` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+bool digital_input
+bool digital_output
+```
+</details>
 
 ### end_effector_interface/SetEEDigitalOut
 
@@ -357,6 +696,15 @@ Used by: [`setEndEffectorDigitalOutput`](end_effector_interface.md#setendeffecto
 |---|---|---|
 | `state` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+bool data
+---
+bool state
+```
+</details>
+
 ### geometry_msgs/Point
 
 Message · external  
@@ -368,6 +716,16 @@ Used by: [`geometry_msgs/Pose`](#geometry_msgspose), [`niryo_robot_arm_commander
 | `y` | `float64` |  |
 | `z` | `float64` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# This contains the position of a point in free space
+float64 x
+float64 y
+float64 z
+```
+</details>
+
 ### geometry_msgs/Pose
 
 Message · external  
@@ -378,6 +736,15 @@ Used by: [`geometry_msgs/PoseStamped`](#geometry_msgsposestamped), [`niryo_robot
 | `position` | [`geometry_msgs/Point`](#geometry_msgspoint) |  |
 | `orientation` | [`geometry_msgs/Quaternion`](#geometry_msgsquaternion) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# A representation of pose in free space, composed of position and orientation.
+Point position
+Quaternion orientation
+```
+</details>
+
 ### geometry_msgs/PoseStamped
 
 Message · external  
@@ -387,6 +754,15 @@ Used by: [`armRelativeTcpPoseStatus`](poses_handlers.md#armrelativetcpposestatus
 |---|---|---|
 | `header` | [`std_msgs/Header`](#std_msgsheader) |  |
 | `pose` | [`geometry_msgs/Pose`](#geometry_msgspose) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# A Pose with reference coordinate frame and timestamp
+Header header
+Pose pose
+```
+</details>
 
 ### geometry_msgs/Quaternion
 
@@ -400,6 +776,18 @@ Used by: [`geometry_msgs/Pose`](#geometry_msgspose), [`geometry_msgs/Transform`]
 | `z` | `float64` |  |
 | `w` | `float64` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# This represents an orientation in free space in quaternion form.
+
+float64 x
+float64 y
+float64 z
+float64 w
+```
+</details>
+
 ### geometry_msgs/Transform
 
 Message · external  
@@ -409,6 +797,16 @@ Used by: [`geometry_msgs/TransformStamped`](#geometry_msgstransformstamped)
 |---|---|---|
 | `translation` | [`geometry_msgs/Vector3`](#geometry_msgsvector3) |  |
 | `rotation` | [`geometry_msgs/Quaternion`](#geometry_msgsquaternion) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# This represents the transform between two coordinate frames in free space.
+
+Vector3 translation
+Quaternion rotation
+```
+</details>
 
 ### geometry_msgs/TransformStamped
 
@@ -421,6 +819,22 @@ Used by: [`tf2_msgs/TFMessage`](#tf2_msgstfmessage)
 | `child_frame_id` | `string` | the frame id of the child frame |
 | `transform` | [`geometry_msgs/Transform`](#geometry_msgstransform) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# This expresses a transform from coordinate frame header.frame_id
+# to the coordinate frame child_frame_id
+#
+# This message is mostly used by the
+# <a href="http://wiki.ros.org/tf">tf</a> package.
+# See its documentation for more information.
+
+Header header
+string child_frame_id # the frame id of the child frame
+Transform transform
+```
+</details>
+
 ### geometry_msgs/Twist
 
 Message · external  
@@ -430,6 +844,15 @@ Used by: [`niryo_robot_msgs/RobotState`](#niryo_robot_msgsrobotstate)
 |---|---|---|
 | `linear` | [`geometry_msgs/Vector3`](#geometry_msgsvector3) |  |
 | `angular` | [`geometry_msgs/Vector3`](#geometry_msgsvector3) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# This expresses velocity in free space broken into its linear and angular parts.
+Vector3  linear
+Vector3  angular
+```
+</details>
 
 ### geometry_msgs/Vector3
 
@@ -441,6 +864,22 @@ Used by: [`geometry_msgs/Transform`](#geometry_msgstransform), [`geometry_msgs/T
 | `x` | `float64` |  |
 | `y` | `float64` |  |
 | `z` | `float64` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# This represents a vector in free space.
+# It is only meant to represent a direction. Therefore, it does not
+# make sense to apply a translation to it (e.g., when applying a
+# generic rigid transformation to a Vector3, tf2 will only apply the
+# rotation). If you want your data to be translatable too, use the
+# geometry_msgs/Point message instead.
+
+float64 x
+float64 y
+float64 z
+```
+</details>
 
 ### joints_interface/FactoryCalibration
 
@@ -454,7 +893,10 @@ Used by: [`factoryCalibrateMotors`](joints_interface.md#factorycalibratemotors)
 | `command` | `uint8` |  |
 | `ids` | `uint8[]` |  |
 
-Constants: `START` = `2` (int8), `STOP` = `4` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `START` | `int8` | `2` |  |
+| `STOP` | `int8` | `4` |  |
 
 **Response**
 
@@ -462,6 +904,21 @@ Constants: `START` = `2` (int8), `STOP` = `4` (int8)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int8 START=2
+int8 STOP=4
+
+
+uint8 command
+uint8[] ids
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_arm_commander/ArmMoveCommand
 
@@ -482,7 +939,61 @@ Used by: [`niryo_robot_arm_commander/RobotMoveAction`](#niryo_robot_arm_commande
 | `trajectory` | [`trajectory_msgs/JointTrajectory`](#trajectory_msgsjointtrajectory) |  |
 | `args` | `float64[]` |  |
 
-Constants: `JOINTS` = `0` (int32): uses joints, `POSE` = `1` (int32): uses position and rpy, `POSITION` = `2` (int32): uses position, `RPY` = `3` (int32): uses rpy, `POSE_QUAT` = `4` (int32): uses position and orientation, `LINEAR_POSE` = `5` (int32): uses position and rpy, `SHIFT_POSE` = `6` (int32): uses shift, `SHIFT_LINEAR_POSE` = `7` (int32): uses shift, `EXECUTE_TRAJ` = `8` (int32): uses dist_smoothing, list_poses, `DRAW_SPIRAL` = `9` (int32), `DRAW_CIRCLE` = `10` (int32), `EXECUTE_FULL_TRAJ` = `11` (int32), `EXECUTE_RAW_TRAJ` = `12` (int32), `LEGACY` = `1` (int32), `DH_CONVENTION` = `2` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `JOINTS` | `int32` | `0` | uses joints |
+| `POSE` | `int32` | `1` | uses position and rpy |
+| `POSITION` | `int32` | `2` | uses position |
+| `RPY` | `int32` | `3` | uses rpy |
+| `POSE_QUAT` | `int32` | `4` | uses position and orientation |
+| `LINEAR_POSE` | `int32` | `5` | uses position and rpy |
+| `SHIFT_POSE` | `int32` | `6` | uses shift |
+| `SHIFT_LINEAR_POSE` | `int32` | `7` | uses shift |
+| `EXECUTE_TRAJ` | `int32` | `8` | uses dist_smoothing, list_poses |
+| `DRAW_SPIRAL` | `int32` | `9` |  |
+| `DRAW_CIRCLE` | `int32` | `10` |  |
+| `EXECUTE_FULL_TRAJ` | `int32` | `11` |  |
+| `EXECUTE_RAW_TRAJ` | `int32` | `12` |  |
+| `LEGACY` | `int32` | `1` |  |
+| `DH_CONVENTION` | `int32` | `2` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 JOINTS = 0            # uses joints
+int32 POSE = 1              # uses position and rpy
+int32 POSITION = 2          # uses position
+int32 RPY = 3               # uses rpy
+int32 POSE_QUAT = 4         # uses position and orientation
+int32 LINEAR_POSE = 5       # uses position and rpy
+int32 SHIFT_POSE = 6        # uses shift
+int32 SHIFT_LINEAR_POSE = 7 # uses shift
+int32 EXECUTE_TRAJ = 8      # uses dist_smoothing, list_poses
+int32 DRAW_SPIRAL = 9
+int32 DRAW_CIRCLE = 10
+int32 EXECUTE_FULL_TRAJ = 11
+int32 EXECUTE_RAW_TRAJ = 12
+
+int32 cmd_type
+
+int32 LEGACY = 1
+int32 DH_CONVENTION = 2
+int32 tcp_version
+
+float64[] joints
+geometry_msgs/Point position
+niryo_robot_msgs/RPY rpy
+geometry_msgs/Quaternion orientation
+niryo_robot_arm_commander/ShiftPose shift
+
+geometry_msgs/Pose[] list_poses
+float32 dist_smoothing
+
+trajectory_msgs/JointTrajectory trajectory
+
+float64[] args
+```
+</details>
 
 ### niryo_robot_arm_commander/CommandJog
 
@@ -495,7 +1006,23 @@ Used by: [`jogPoseCommand`](arm_commander.md#jogposecommand), [`jogJointsCommand
 | `shift_values` | `float32[]` |  |
 | `reference_frame` | `string` |  |
 
-Constants: `JOINTS_SHIFT` = `1` (int32), `POSE_SHIFT` = `2` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `JOINTS_SHIFT` | `int32` | `1` |  |
+| `POSE_SHIFT` | `int32` | `2` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 JOINTS_SHIFT = 1
+int32 POSE_SHIFT = 2
+
+int32 cmd
+
+float32[] shift_values
+string reference_frame
+```
+</details>
 
 ### niryo_robot_arm_commander/ComputeTrajectory
 
@@ -517,6 +1044,20 @@ Used by: [`computeWaypointedTrajectory`](arm_commander.md#computewaypointedtraje
 | `message` | `string` |  |
 | `trajectory` | [`trajectory_msgs/JointTrajectory`](#trajectory_msgsjointtrajectory) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+geometry_msgs/Pose[] list_poses
+float32 dist_smoothing
+
+---
+
+int32 status
+string message
+trajectory_msgs/JointTrajectory trajectory
+```
+</details>
+
 ### niryo_robot_arm_commander/GetFK
 
 Service · source `niryo_robot_arm_commander/srv/GetFK.srv`  
@@ -535,6 +1076,17 @@ Used by: [`computeForwardKinematics`](arm_commander.md#computeforwardkinematics)
 | `status` | `int32` |  |
 | `message` | `string` |  |
 | `pose` | [`niryo_robot_msgs/RobotState`](#niryo_robot_msgsrobotstate) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+float32[] joints
+---
+int32 status
+string message
+niryo_robot_msgs/RobotState pose
+```
+</details>
 
 ### niryo_robot_arm_commander/GetIK
 
@@ -555,6 +1107,17 @@ Used by: [`computeInverseKinematics`](arm_commander.md#computeinversekinematics)
 | `message` | `string` |  |
 | `joints` | `float32[]` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_msgs/RobotState pose
+---
+int32 status
+string message
+float32[] joints
+```
+</details>
+
 ### niryo_robot_arm_commander/GetJointLimits
 
 Service · source `niryo_robot_arm_commander/srv/GetJointLimits.srv`  
@@ -569,6 +1132,14 @@ No field.
 | Field | Type | Description |
 |---|---|---|
 | `joint_limits` | [`niryo_robot_arm_commander/JointLimits[]`](#niryo_robot_arm_commanderjointlimits) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+---
+niryo_robot_arm_commander/JointLimits[] joint_limits
+```
+</details>
 
 ### niryo_robot_arm_commander/GetTrajectory
 
@@ -590,6 +1161,18 @@ Used by: [`getSavedTrajectory`](arm_commander.md#getsavedtrajectory)
 | `trajectory` | [`trajectory_msgs/JointTrajectory`](#trajectory_msgsjointtrajectory) |  |
 | `corrected_trajectory` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string message
+trajectory_msgs/JointTrajectory trajectory
+bool corrected_trajectory
+```
+</details>
+
 ### niryo_robot_arm_commander/JogShift
 
 Service · source `niryo_robot_arm_commander/srv/JogShift.srv`  
@@ -603,7 +1186,10 @@ Used by: [`jogArm`](arm_commander.md#jogarm)
 | `shift_values` | `float32[]` |  |
 | `reference_frame` | `string` |  |
 
-Constants: `JOINTS_SHIFT` = `1` (int32), `POSE_SHIFT` = `2` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `JOINTS_SHIFT` | `int32` | `1` |  |
+| `POSE_SHIFT` | `int32` | `2` |  |
 
 **Response**
 
@@ -611,6 +1197,23 @@ Constants: `JOINTS_SHIFT` = `1` (int32), `POSE_SHIFT` = `2` (int32)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 JOINTS_SHIFT = 1
+int32 POSE_SHIFT = 2
+
+int32 cmd
+
+float32[] shift_values
+string reference_frame
+
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_arm_commander/JointLimits
 
@@ -622,6 +1225,15 @@ Used by: [`niryo_robot_arm_commander/GetJointLimits`](#niryo_robot_arm_commander
 | `name` | `string` |  |
 | `min` | `float64` |  |
 | `max` | `float64` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+float64 min
+float64 max
+```
+</details>
 
 ### niryo_robot_arm_commander/ManageTrajectory
 
@@ -638,7 +1250,16 @@ Used by: [`manageSavedTrajectories`](arm_commander.md#managesavedtrajectories)
 | `description` | `string` |  |
 | `trajectory` | [`trajectory_msgs/JointTrajectory`](#trajectory_msgsjointtrajectory) |  |
 
-Constants: `DELETE_ALL` = `-2` (int32), `DELETE` = `-1` (int32), `SAVE` = `1` (int32), `SAVE_LAST_LEARNED` = `2` (int32), `UPDATE` = `3` (int32), `EXECUTE` = `4` (int32), `EXECUTE_REGISTERED` = `5` (int32), `GO_TO_FIRST_POINT` = `6` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `DELETE_ALL` | `int32` | `-2` |  |
+| `DELETE` | `int32` | `-1` |  |
+| `SAVE` | `int32` | `1` |  |
+| `SAVE_LAST_LEARNED` | `int32` | `2` |  |
+| `UPDATE` | `int32` | `3` |  |
+| `EXECUTE` | `int32` | `4` |  |
+| `EXECUTE_REGISTERED` | `int32` | `5` |  |
+| `GO_TO_FIRST_POINT` | `int32` | `6` |  |
 
 **Response**
 
@@ -646,6 +1267,30 @@ Constants: `DELETE_ALL` = `-2` (int32), `DELETE` = `-1` (int32), `SAVE` = `1` (i
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 cmd
+int32 DELETE_ALL = -2
+int32 DELETE = -1
+int32 SAVE = 1
+int32 SAVE_LAST_LEARNED = 2
+int32 UPDATE = 3
+int32 EXECUTE = 4
+int32 EXECUTE_REGISTERED = 5
+int32 GO_TO_FIRST_POINT = 6
+
+string name
+string new_name
+string description
+
+trajectory_msgs/JointTrajectory trajectory
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_arm_commander/PausePlanExecution
 
@@ -656,7 +1301,29 @@ Used by: [`programPauseStatus`](rpi.md#programpausestatus)
 |---|---|---|
 | `state` | `int8` |  |
 
-Constants: `STANDBY` = `0` (int8), `PLAY` = `1` (int8), `PAUSE` = `2` (int8), `RESUME` = `3` (int8), `CANCEL` = `4` (int8), `PAUSE_TIMEOUT` = `30.0` (float64)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `STANDBY` | `int8` | `0` |  |
+| `PLAY` | `int8` | `1` |  |
+| `PAUSE` | `int8` | `2` |  |
+| `RESUME` | `int8` | `3` |  |
+| `CANCEL` | `int8` | `4` |  |
+| `PAUSE_TIMEOUT` | `float64` | `30.0` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int8 STANDBY = 0
+int8 PLAY = 1
+int8 PAUSE = 2
+int8 RESUME = 3
+int8 CANCEL = 4
+
+float64 PAUSE_TIMEOUT = 30.0
+
+int8 state
+```
+</details>
 
 ### niryo_robot_arm_commander/RobotMoveAction
 
@@ -682,6 +1349,21 @@ Used by: [`moveArm`](arm_commander.md#movearm)
 |---|---|---|
 | `state` | [`niryo_robot_msgs/RobotState`](#niryo_robot_msgsrobotstate) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# goal
+niryo_robot_arm_commander/ArmMoveCommand cmd
+---
+# result
+int32 status
+string message
+---
+# feedback
+niryo_robot_msgs/RobotState state
+```
+</details>
+
 ### niryo_robot_arm_commander/ShiftPose
 
 Message · source `niryo_robot_arm_commander/msg/ShiftPose.msg`  
@@ -691,6 +1373,14 @@ Used by: [`niryo_robot_arm_commander/ArmMoveCommand`](#niryo_robot_arm_commander
 |---|---|---|
 | `axis_number` | `int32` |  |
 | `value` | `float64` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 axis_number
+float64 value
+```
+</details>
 
 ### niryo_robot_database/Setting
 
@@ -702,6 +1392,15 @@ Used by: [`databaseSettingUpdatedEvent`](system_api_client.md#databasesettingupd
 | `name` | `string` |  |
 | `value` | `string` |  |
 | `type` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+string value
+string type
+```
+</details>
 
 ### niryo_robot_led_ring/GetLedColors
 
@@ -720,6 +1419,16 @@ No field.
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+---
+std_msgs/ColorRGBA[] led_ring_colors
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_led_ring/LedRingAnimation
 
 Message · source `niryo_robot_led_ring/msg/LedRingAnimation.msg`  
@@ -729,7 +1438,44 @@ Used by: [`niryo_robot_led_ring/LedRingStatus`](#niryo_robot_led_ringledringstat
 |---|---|---|
 | `animation` | `int32` |  |
 
-Constants: `NONE` = `-1` (int32), `SOLID` = `1` (int32), `FLASHING` = `2` (int32), `ALTERNATE` = `3` (int32), `CHASE` = `4` (int32), `COLOR_WIPE` = `5` (int32), `RAINBOW` = `6` (int32), `RAINBOW_CYLE` = `7` (int32), `RAINBOW_CHASE` = `8` (int32), `GO_UP` = `9` (int32), `GO_UP_AND_DOWN` = `10` (int32), `BREATH` = `11` (int32), `SNAKE` = `12` (int32), `CUSTOM` = `13` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `NONE` | `int32` | `-1` |  |
+| `SOLID` | `int32` | `1` |  |
+| `FLASHING` | `int32` | `2` |  |
+| `ALTERNATE` | `int32` | `3` |  |
+| `CHASE` | `int32` | `4` |  |
+| `COLOR_WIPE` | `int32` | `5` |  |
+| `RAINBOW` | `int32` | `6` |  |
+| `RAINBOW_CYLE` | `int32` | `7` |  |
+| `RAINBOW_CHASE` | `int32` | `8` |  |
+| `GO_UP` | `int32` | `9` |  |
+| `GO_UP_AND_DOWN` | `int32` | `10` |  |
+| `BREATH` | `int32` | `11` |  |
+| `SNAKE` | `int32` | `12` |  |
+| `CUSTOM` | `int32` | `13` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 NONE = -1
+int32 SOLID = 1
+int32 FLASHING = 2
+int32 ALTERNATE = 3
+int32 CHASE = 4
+int32 COLOR_WIPE = 5
+int32 RAINBOW = 6
+int32 RAINBOW_CYLE = 7
+int32 RAINBOW_CHASE = 8
+int32 GO_UP = 9
+int32 GO_UP_AND_DOWN = 10
+int32 BREATH = 11
+int32 SNAKE = 12
+int32 CUSTOM = 13
+
+int32 animation
+```
+</details>
 
 ### niryo_robot_led_ring/LedRingStatus
 
@@ -742,7 +1488,24 @@ Used by: [`ledRingStatus`](led_ring.md#ledringstatus)
 | `animation_mode` | [`niryo_robot_led_ring/LedRingAnimation`](#niryo_robot_led_ringledringanimation) |  |
 | `animation_color` | [`std_msgs/ColorRGBA`](#std_msgscolorrgba) | except for rainbow related animation |
 
-Constants: `ROBOT_STATUS` = `1` (int32), `USER` = `2` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `ROBOT_STATUS` | `int32` | `1` |  |
+| `USER` | `int32` | `2` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 ROBOT_STATUS = 1
+int32 USER = 2
+
+int32 led_mode
+
+niryo_robot_led_ring/LedRingAnimation animation_mode
+
+std_msgs/ColorRGBA animation_color # except for rainbow related animation
+```
+</details>
 
 ### niryo_robot_led_ring/LedUser
 
@@ -766,6 +1529,27 @@ Used by: [`setLedRingAnimation`](led_ring.md#setledringanimation)
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_led_ring/LedRingAnimation animation_mode
+
+std_msgs/ColorRGBA[] colors
+float64 period         # Time of 1 iteration in seconds
+int16 iterations
+
+# The service either wait for the iterations to finish to answer,
+# or answer immediatly a Success after launching the function of Led Ring control.
+# if iterations is 0, answer immediatly in any case, because the function never
+# stops.
+bool wait_end
+
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_led_ring/SetLedColor
 
 Service · source `niryo_robot_led_ring/srv/SetLedColor.srv`  
@@ -785,6 +1569,18 @@ Used by: [`setLedRingSingleLedColor`](led_ring.md#setledringsingleledcolor)
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+int8 led_id
+std_msgs/ColorRGBA color
+
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_metrics/GetMetric
 
 Service · source `niryo_robot_metrics/srv/GetMetric.srv`  
@@ -803,6 +1599,16 @@ Used by: [`getMetric`](metrics.md#getmetric)
 | `status` | `uint8` |  |
 | `metric` | [`niryo_robot_metrics/Metric`](#niryo_robot_metricsmetric) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+uint8 status
+niryo_robot_metrics/Metric metric
+```
+</details>
+
 ### niryo_robot_metrics/Metric
 
 Message · source `niryo_robot_metrics/msg/Metric.msg`  
@@ -813,6 +1619,15 @@ Used by: [`niryo_robot_metrics/GetMetric`](#niryo_robot_metricsgetmetric)
 | `name` | `string` |  |
 | `value` | `string` |  |
 | `unit` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+string value
+string unit
+```
+</details>
 
 ### niryo_robot_msgs/AdvertiseShutdown
 
@@ -825,7 +1640,11 @@ Used by: [`shutdownRobot`](rpi.md#shutdownrobot), [`announceShutdown`](status.md
 |---|---|---|
 | `value` | `int8` |  |
 
-Constants: `SHUTDOWN` = `1` (int8), `REBOOT` = `2` (int8), `UPDATE` = `3` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `SHUTDOWN` | `int8` | `1` |  |
+| `REBOOT` | `int8` | `2` |  |
+| `UPDATE` | `int8` | `3` |  |
 
 **Response**
 
@@ -833,6 +1652,20 @@ Constants: `SHUTDOWN` = `1` (int8), `REBOOT` = `2` (int8), `UPDATE` = `3` (int8)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int8 SHUTDOWN=1
+int8 REBOOT=2
+int8 UPDATE=3
+
+int8 value
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_msgs/BasicObject
 
@@ -844,6 +1677,14 @@ Used by: [`niryo_robot_msgs/BasicObjectArray`](#niryo_robot_msgsbasicobjectarray
 | `name` | `string` |  |
 | `description` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+string description
+```
+</details>
+
 ### niryo_robot_msgs/BasicObjectArray
 
 Message · source `niryo_robot_msgs/msg/BasicObjectArray.msg`  
@@ -852,6 +1693,13 @@ Used by: [`savedTrajectoryList`](arm_commander.md#savedtrajectorylist), [`savedP
 | Field | Type | Description |
 |---|---|---|
 | `objects` | [`niryo_robot_msgs/BasicObject[]`](#niryo_robot_msgsbasicobject) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_msgs/BasicObject[] objects
+```
+</details>
 
 ### niryo_robot_msgs/GetBool
 
@@ -867,6 +1715,14 @@ No field.
 | Field | Type | Description |
 |---|---|---|
 | `value` | `bool` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+---
+bool value
+```
+</details>
 
 ### niryo_robot_msgs/GetFloatList
 
@@ -884,6 +1740,16 @@ No field.
 | `values` | `float32[]` |  |
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+---
+float32[] values
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_msgs/GetNameDescriptionList
 
@@ -904,6 +1770,19 @@ No field.
 | `description_list` | `string[]` |  |
 | `objects` | [`niryo_robot_msgs/BasicObject[]`](#niryo_robot_msgsbasicobject) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+---
+int32 status
+string message
+# this service embed both old and new way to structure the datas in order to stay compatible with NS1/2
+string[] name_list
+string[] description_list
+BasicObject[] objects
+```
+</details>
+
 ### niryo_robot_msgs/GetStringList
 
 Service · source `niryo_robot_msgs/srv/GetStringList.srv`  
@@ -918,6 +1797,14 @@ No field.
 | Field | Type | Description |
 |---|---|---|
 | `string_list` | `string[]` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+---
+string[] string_list
+```
+</details>
 
 ### niryo_robot_msgs/HardwareStatus
 
@@ -941,7 +1828,47 @@ Used by: [`hardwareStatus`](hardware_interface.md#hardwarestatus)
 | `hardware_errors` | `int32[]` |  |
 | `hardware_errors_message` | `string[]` |  |
 
-Constants: `ERROR` = `-1` (int8), `NORMAL` = `0` (int8), `DEBUG` = `1` (int8), `REBOOT` = `2` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `ERROR` | `int8` | `-1` |  |
+| `NORMAL` | `int8` | `0` |  |
+| `DEBUG` | `int8` | `1` |  |
+| `REBOOT` | `int8` | `2` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+std_msgs/Header header
+
+# Raspberry Pi board
+int32 rpi_temperature
+
+# Ned, One, ....
+string hardware_version
+
+# Hardware State
+int8 ERROR = -1
+int8 NORMAL = 0
+int8 DEBUG = 1
+int8 REBOOT = 2
+
+int8 hardware_state
+
+# Motors
+bool connection_up
+string error_message
+bool calibration_needed
+bool calibration_in_progress
+
+string[] motor_names
+string[] motor_types
+
+int32[] temperatures
+float64[] voltages
+int32[] hardware_errors
+string[] hardware_errors_message
+```
+</details>
 
 ### niryo_robot_msgs/ObjectPose
 
@@ -956,6 +1883,19 @@ Used by: [`niryo_robot_vision/ObjDetection`](#niryo_robot_visionobjdetection)
 | `roll` | `float64` |  |
 | `pitch` | `float64` |  |
 | `yaw` | `float64` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+float64 x
+float64 y
+float64 z
+
+float64 roll
+float64 pitch
+float64 yaw
+```
+</details>
 
 ### niryo_robot_msgs/Ping
 
@@ -973,6 +1913,15 @@ Used by: [`reportRosWrapperRunning`](status.md#reportroswrapperrunning)
 
 No field.
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+bool state
+---
+```
+</details>
+
 ### niryo_robot_msgs/RPY
 
 Message · source `niryo_robot_msgs/msg/RPY.msg`  
@@ -983,6 +1932,17 @@ Used by: [`niryo_robot_arm_commander/ArmMoveCommand`](#niryo_robot_arm_commander
 | `roll` | `float64` |  |
 | `pitch` | `float64` |  |
 | `yaw` | `float64` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# roll, pitch and yaw
+
+float64 roll
+float64 pitch
+float64 yaw
+```
+</details>
 
 ### niryo_robot_msgs/RobotState
 
@@ -996,6 +1956,18 @@ Used by: [`armTcpPoseStatus`](arm_commander.md#armtcpposestatus), [`niryo_robot_
 | `orientation` | [`geometry_msgs/Quaternion`](#geometry_msgsquaternion) |  |
 | `twist` | [`geometry_msgs/Twist`](#geometry_msgstwist) |  |
 | `tcp_speed` | `float64` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+geometry_msgs/Point position
+niryo_robot_msgs/RPY rpy
+geometry_msgs/Quaternion orientation
+
+geometry_msgs/Twist twist
+float64 tcp_speed
+```
+</details>
 
 ### niryo_robot_msgs/SetBool
 
@@ -1015,6 +1987,16 @@ Used by: [`enableJog`](arm_commander.md#enablejog), [`setEndEffectorDigitalInput
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+bool value
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_msgs/SetFloatList
 
 Service · source `niryo_robot_msgs/srv/SetFloatList.srv`  
@@ -1032,6 +2014,16 @@ Used by: [`setHomePosition`](joints_interface.md#sethomeposition)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+float32[] values
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_msgs/SetInt
 
@@ -1051,6 +2043,16 @@ Used by: [`setArmMaxVelocity`](arm_commander.md#setarmmaxvelocity), [`setArmMaxA
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+int32 value
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_msgs/SetString
 
 Service · source `niryo_robot_msgs/srv/SetString.srv`  
@@ -1069,6 +2071,16 @@ Used by: [`setRelativeTcpPoseFrame`](poses_handlers.md#setrelativetcpposeframe),
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string value
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_msgs/SoftwareVersion
 
 Message · source `niryo_robot_msgs/msg/SoftwareVersion.msg`  
@@ -1082,6 +2094,19 @@ Used by: [`softwareVersionsStatus`](hardware_interface.md#softwareversionsstatus
 | `motor_names` | `string[]` |  |
 | `stepper_firmware_versions` | `string[]` |  |
 | `model_numbers` | `uint16[]` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string rpi_image_version
+string ros_niryo_robot_version
+string robot_version
+
+string[] motor_names
+string[] stepper_firmware_versions
+uint16[] model_numbers
+```
+</details>
 
 ### niryo_robot_msgs/Trigger
 
@@ -1099,6 +2124,15 @@ No field.
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_poses_handlers/DynamicFrame
 
 Message · source `niryo_robot_poses_handlers/msg/DynamicFrame.msg`  
@@ -1115,6 +2149,23 @@ Used by: [`niryo_robot_poses_handlers/GetDynamicFrame`](#niryo_robot_poses_handl
 | `orientation` | [`geometry_msgs/Quaternion`](#geometry_msgsquaternion) |  |
 | `points` | [`geometry_msgs/Point[]`](#geometry_msgspoint) |  |
 | `poses` | [`niryo_robot_msgs/RobotState[]`](#niryo_robot_msgsrobotstate) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name # maximum length of dynamic_frame's name is 30 characters
+string new_name
+string description
+bool belong_to_workspace
+
+geometry_msgs/Point position
+niryo_robot_msgs/RPY rpy
+geometry_msgs/Quaternion orientation
+
+geometry_msgs/Point[] points
+niryo_robot_msgs/RobotState[] poses
+```
+</details>
 
 ### niryo_robot_poses_handlers/GetDynamicFrame
 
@@ -1135,6 +2186,17 @@ Used by: [`getDynamicFrame`](poses_handlers.md#getdynamicframe)
 | `message` | `string` |  |
 | `dynamic_frame` | [`niryo_robot_poses_handlers/DynamicFrame`](#niryo_robot_poses_handlersdynamicframe) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string message
+niryo_robot_poses_handlers/DynamicFrame dynamic_frame
+```
+</details>
+
 ### niryo_robot_poses_handlers/GetPose
 
 Service · source `niryo_robot_poses_handlers/srv/GetPose.srv`  
@@ -1153,6 +2215,17 @@ Used by: [`getSavedPose`](poses_handlers.md#getsavedpose)
 | `status` | `int32` |  |
 | `message` | `string` |  |
 | `pose` | [`niryo_robot_poses_handlers/NiryoPose`](#niryo_robot_poses_handlersniryopose) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string message
+niryo_robot_poses_handlers/NiryoPose pose
+```
+</details>
 
 ### niryo_robot_poses_handlers/GetTargetPose
 
@@ -1177,6 +2250,21 @@ Used by: [`getWorkspaceTargetPose`](poses_handlers.md#getworkspacetargetpose)
 | `message` | `string` |  |
 | `target_pose` | [`niryo_robot_msgs/RobotState`](#niryo_robot_msgsrobotstate) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string workspace
+float32 height_offset
+float32 x_rel
+float32 y_rel
+float32 yaw_rel
+---
+int32 status
+string message
+niryo_robot_msgs/RobotState target_pose
+```
+</details>
+
 ### niryo_robot_poses_handlers/GetTransformPose
 
 Service · source `niryo_robot_poses_handlers/srv/GetTransformPose.srv`  
@@ -1200,6 +2288,22 @@ Used by: [`transformPose`](poses_handlers.md#transformpose)
 | `position` | [`geometry_msgs/Point`](#geometry_msgspoint) |  |
 | `rpy` | [`niryo_robot_msgs/RPY`](#niryo_robot_msgsrpy) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string source_frame
+string local_frame
+
+geometry_msgs/Point position
+niryo_robot_msgs/RPY rpy
+---
+int32 status
+string message
+geometry_msgs/Point position
+niryo_robot_msgs/RPY rpy
+```
+</details>
+
 ### niryo_robot_poses_handlers/GetWorkspaceMatrixPoses
 
 Service · source `niryo_robot_poses_handlers/srv/GetWorkspaceMatrixPoses.srv`  
@@ -1220,6 +2324,18 @@ Used by: [`getWorkspaceMatrixPoses`](poses_handlers.md#getworkspacematrixposes)
 | `matrix_position` | [`geometry_msgs/Point[]`](#geometry_msgspoint) |  |
 | `matrix_orientation` | [`geometry_msgs/Quaternion[]`](#geometry_msgsquaternion) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string message
+geometry_msgs/Point[] matrix_position
+geometry_msgs/Quaternion[] matrix_orientation
+```
+</details>
+
 ### niryo_robot_poses_handlers/GetWorkspacePoints
 
 Service · source `niryo_robot_poses_handlers/srv/GetWorkspacePoints.srv`  
@@ -1238,6 +2354,17 @@ Used by: [`getWorkspacePoints`](poses_handlers.md#getworkspacepoints)
 | `status` | `int32` |  |
 | `message` | `string` |  |
 | `points` | [`geometry_msgs/Point[]`](#geometry_msgspoint) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string message
+geometry_msgs/Point[] points
+```
+</details>
 
 ### niryo_robot_poses_handlers/GetWorkspaceRatio
 
@@ -1258,6 +2385,17 @@ Used by: [`getWorkspaceRatio`](poses_handlers.md#getworkspaceratio)
 | `message` | `string` |  |
 | `ratio` | `float32` | width/height |
 
+<details><summary>Raw definition</summary>
+
+```
+string workspace
+---
+int32 status
+string message
+float32 ratio  # width/height
+```
+</details>
+
 ### niryo_robot_poses_handlers/GetWorkspaceRobotPoses
 
 Service · source `niryo_robot_poses_handlers/srv/GetWorkspaceRobotPoses.srv`  
@@ -1277,6 +2415,17 @@ Used by: [`getWorkspaceRobotPoses`](poses_handlers.md#getworkspacerobotposes)
 | `message` | `string` |  |
 | `poses` | [`niryo_robot_msgs/RobotState[]`](#niryo_robot_msgsrobotstate) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string message
+niryo_robot_msgs/RobotState[] poses
+```
+</details>
+
 ### niryo_robot_poses_handlers/ManageDynamicFrame
 
 Service · source `niryo_robot_poses_handlers/srv/ManageDynamicFrame.srv`  
@@ -1289,7 +2438,12 @@ Used by: [`manageDynamicFrames`](poses_handlers.md#managedynamicframes)
 | `cmd` | `int32` |  |
 | `dynamic_frame` | [`niryo_robot_poses_handlers/DynamicFrame`](#niryo_robot_poses_handlersdynamicframe) |  |
 
-Constants: `SAVE` = `1` (int32), `SAVE_WITH_POINTS` = `2` (int32), `EDIT` = `3` (int32), `DELETE` = `-1` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `SAVE` | `int32` | `1` |  |
+| `SAVE_WITH_POINTS` | `int32` | `2` |  |
+| `EDIT` | `int32` | `3` |  |
+| `DELETE` | `int32` | `-1` |  |
 
 **Response**
 
@@ -1297,6 +2451,24 @@ Constants: `SAVE` = `1` (int32), `SAVE_WITH_POINTS` = `2` (int32), `EDIT` = `3` 
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 SAVE = 1
+int32 SAVE_WITH_POINTS = 2
+int32 EDIT = 3
+int32 DELETE = -1
+
+int32 cmd
+
+niryo_robot_poses_handlers/DynamicFrame dynamic_frame
+
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_poses_handlers/ManagePose
 
@@ -1310,7 +2482,10 @@ Used by: [`manageSavedPoses`](poses_handlers.md#managesavedposes)
 | `cmd` | `int32` |  |
 | `pose` | [`niryo_robot_poses_handlers/NiryoPose`](#niryo_robot_poses_handlersniryopose) |  |
 
-Constants: `SAVE` = `1` (int32), `DELETE` = `-1` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `SAVE` | `int32` | `1` |  |
+| `DELETE` | `int32` | `-1` |  |
 
 **Response**
 
@@ -1318,6 +2493,20 @@ Constants: `SAVE` = `1` (int32), `DELETE` = `-1` (int32)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 cmd
+int32 SAVE = 1
+int32 DELETE = -1
+
+niryo_robot_poses_handlers/NiryoPose pose
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_poses_handlers/ManageWorkspace
 
@@ -1331,7 +2520,11 @@ Used by: [`manageWorkspaces`](poses_handlers.md#manageworkspaces)
 | `cmd` | `int32` |  |
 | `workspace` | [`niryo_robot_poses_handlers/Workspace`](#niryo_robot_poses_handlersworkspace) |  |
 
-Constants: `SAVE` = `1` (int32), `SAVE_WITH_POINTS` = `2` (int32), `DELETE` = `-1` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `SAVE` | `int32` | `1` |  |
+| `SAVE_WITH_POINTS` | `int32` | `2` |  |
+| `DELETE` | `int32` | `-1` |  |
 
 **Response**
 
@@ -1339,6 +2532,23 @@ Constants: `SAVE` = `1` (int32), `SAVE_WITH_POINTS` = `2` (int32), `DELETE` = `-
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 SAVE = 1
+int32 SAVE_WITH_POINTS = 2
+int32 DELETE = -1
+
+int32 cmd
+
+niryo_robot_poses_handlers/Workspace workspace
+
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_poses_handlers/NiryoPose
 
@@ -1356,6 +2566,22 @@ Used by: [`niryo_robot_poses_handlers/GetPose`](#niryo_robot_poses_handlersgetpo
 | `rpy` | [`niryo_robot_msgs/RPY`](#niryo_robot_msgsrpy) |  |
 | `orientation` | [`geometry_msgs/Quaternion`](#geometry_msgsquaternion) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+string description
+
+int32 pose_version
+string tcp_version
+
+float64[] joints
+geometry_msgs/Point position
+niryo_robot_msgs/RPY rpy
+geometry_msgs/Quaternion orientation
+```
+</details>
+
 ### niryo_robot_poses_handlers/Workspace
 
 Message · source `niryo_robot_poses_handlers/msg/Workspace.msg`  
@@ -1367,6 +2593,17 @@ Used by: [`niryo_robot_poses_handlers/ManageWorkspace`](#niryo_robot_poses_handl
 | `description` | `string` |  |
 | `points` | [`geometry_msgs/Point[]`](#geometry_msgspoint) |  |
 | `poses` | [`niryo_robot_msgs/RobotState[]`](#niryo_robot_msgsrobotstate) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name # maximum lenght of workspace's name is 30 characters
+string description
+
+geometry_msgs/Point[] points
+niryo_robot_msgs/RobotState[] poses
+```
+</details>
 
 ### niryo_robot_programs_manager/ExecuteProgram
 
@@ -1390,6 +2627,22 @@ Used by: [`executeLegacyProgram`](programs_manager_v1.md#executelegacyprogram)
 | `message` | `string` |  |
 | `output` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+bool execute_from_string
+
+string name
+string code_string
+
+niryo_robot_programs_manager/ProgramLanguage language
+---
+int16 status
+string message
+string output
+```
+</details>
+
 ### niryo_robot_programs_manager/GetProgram
 
 Service · source `niryo_robot_programs_manager/srv/GetProgram.srv`  
@@ -1412,6 +2665,22 @@ Used by: [`getLegacyProgram`](programs_manager_v1.md#getlegacyprogram)
 | `description` | `string` |  |
 | `saved_at` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+
+niryo_robot_programs_manager/ProgramLanguage language
+---
+int32 status
+string message
+
+string code
+string description
+string saved_at
+```
+</details>
+
 ### niryo_robot_programs_manager/GetProgramAutorunInfos
 
 Service · source `niryo_robot_programs_manager/srv/GetProgramAutorunInfos.srv`  
@@ -1431,7 +2700,28 @@ No field.
 | `name` | `string` |  |
 | `mode` | `int8` |  |
 
-Constants: `ONE_SHOT` = `1` (int8), `LOOP` = `2` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `ONE_SHOT` | `int8` | `1` |  |
+| `LOOP` | `int8` | `2` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+---
+int32 status
+string message
+
+niryo_robot_programs_manager/ProgramLanguage language
+string name
+
+# Mode
+int8 ONE_SHOT = 1
+int8 LOOP = 2
+
+int8 mode
+```
+</details>
 
 ### niryo_robot_programs_manager/GetProgramList
 
@@ -1452,6 +2742,17 @@ Used by: [`listLegacyPrograms`](programs_manager_v1.md#listlegacyprograms)
 | `list_of_language_list` | [`niryo_robot_programs_manager/ProgramLanguageList[]`](#niryo_robot_programs_managerprogramlanguagelist) |  |
 | `programs_description` | `string[]` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_programs_manager/ProgramLanguage language
+---
+string[] programs_names
+niryo_robot_programs_manager/ProgramLanguageList[] list_of_language_list
+string[] programs_description
+```
+</details>
+
 ### niryo_robot_programs_manager/ManageProgram
 
 Service · source `niryo_robot_programs_manager/srv/ManageProgram.srv`  
@@ -1468,7 +2769,10 @@ Used by: [`manageLegacyPrograms`](programs_manager_v1.md#managelegacyprograms)
 | `description` | `string` |  |
 | `allow_overwrite` | `bool` |  |
 
-Constants: `SAVE` = `1` (int32), `DELETE` = `-1` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `SAVE` | `int32` | `1` |  |
+| `DELETE` | `int32` | `-1` |  |
 
 **Response**
 
@@ -1476,6 +2780,30 @@ Constants: `SAVE` = `1` (int32), `DELETE` = `-1` (int32)
 |---|---|---|
 | `status` | `int16` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# Command
+int32 SAVE = 1
+int32 DELETE = -1
+int8 cmd
+
+# Program Name
+string name
+
+# - Creation
+niryo_robot_programs_manager/ProgramLanguage language
+
+string code
+string description
+
+bool allow_overwrite
+---
+int16 status
+string message
+```
+</details>
 
 ### niryo_robot_programs_manager/ProgramIsRunning
 
@@ -1488,7 +2816,29 @@ Used by: [`legacyProgramRunningStatus`](programs_manager_v1.md#legacyprogramrunn
 | `last_execution_status` | `int8` |  |
 | `last_execution_msg` | `string` |  |
 
-Constants: `EXECUTION_ERROR` = `-2` (int8), `FILE_ERROR` = `-1` (int8), `NONE` = `0` (int8), `PREEMPTED` = `1` (int8), `SUCCESS` = `2` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `EXECUTION_ERROR` | `int8` | `-2` |  |
+| `FILE_ERROR` | `int8` | `-1` |  |
+| `NONE` | `int8` | `0` |  |
+| `PREEMPTED` | `int8` | `1` |  |
+| `SUCCESS` | `int8` | `2` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+bool program_is_running
+
+int8 EXECUTION_ERROR = -2
+int8 FILE_ERROR = -1
+int8 NONE = 0
+int8 PREEMPTED = 1
+int8 SUCCESS = 2
+
+int8 last_execution_status
+string last_execution_msg
+```
+</details>
 
 ### niryo_robot_programs_manager/ProgramLanguage
 
@@ -1499,7 +2849,31 @@ Used by: [`niryo_robot_programs_manager/ExecuteProgram`](#niryo_robot_programs_m
 |---|---|---|
 | `used` | `int8` |  |
 
-Constants: `NONE` = `-1` (int8), `ALL` = `0` (int8), `PYTHON2` = `1` (int8), `PYTHON3` = `2` (int8), `BLOCKLY` = `66` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `NONE` | `int8` | `-1` |  |
+| `ALL` | `int8` | `0` |  |
+| `PYTHON2` | `int8` | `1` |  |
+| `PYTHON3` | `int8` | `2` |  |
+| `BLOCKLY` | `int8` | `66` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int8 NONE = -1
+
+int8 ALL = 0
+
+# Runnable
+int8 PYTHON2 = 1
+int8 PYTHON3 = 2
+
+# Not Runnable
+int8 BLOCKLY = 66
+
+int8 used
+```
+</details>
 
 ### niryo_robot_programs_manager/ProgramLanguageList
 
@@ -1509,6 +2883,13 @@ Used by: [`niryo_robot_programs_manager/GetProgramList`](#niryo_robot_programs_m
 | Field | Type | Description |
 |---|---|---|
 | `language_list` | [`niryo_robot_programs_manager/ProgramLanguage[]`](#niryo_robot_programs_managerprogramlanguage) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_programs_manager/ProgramLanguage[] language_list
+```
+</details>
 
 ### niryo_robot_programs_manager/ProgramList
 
@@ -1520,6 +2901,15 @@ Used by: [`legacyProgramList`](programs_manager_v1.md#legacyprogramlist)
 | `programs_names` | `string[]` |  |
 | `list_of_language_list` | [`niryo_robot_programs_manager/ProgramLanguageList[]`](#niryo_robot_programs_managerprogramlanguagelist) |  |
 | `programs_description` | `string[]` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string[] programs_names
+niryo_robot_programs_manager/ProgramLanguageList[] list_of_language_list
+string[] programs_description
+```
+</details>
 
 ### niryo_robot_programs_manager/SetProgramAutorun
 
@@ -1534,7 +2924,11 @@ Used by: [`setLegacyProgramAutorun`](programs_manager_v1.md#setlegacyprogramauto
 | `name` | `string` |  |
 | `mode` | `int8` |  |
 
-Constants: `DISABLE` = `0` (int8), `ONE_SHOT` = `1` (int8), `LOOP` = `2` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `DISABLE` | `int8` | `0` |  |
+| `ONE_SHOT` | `int8` | `1` |  |
+| `LOOP` | `int8` | `2` |  |
 
 **Response**
 
@@ -1542,6 +2936,28 @@ Constants: `DISABLE` = `0` (int8), `ONE_SHOT` = `1` (int8), `LOOP` = `2` (int8)
 |---|---|---|
 | `status` | `int16` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# Program language
+niryo_robot_programs_manager/ProgramLanguage language
+
+# Program Name
+string name
+
+# Mode
+int8 DISABLE = 0
+int8 ONE_SHOT = 1
+int8 LOOP = 2
+
+int8 mode
+
+---
+int16 status
+string message
+```
+</details>
 
 ### niryo_robot_programs_manager_v2/CreateProgram
 
@@ -1565,6 +2981,21 @@ Used by: [`createProgram`](programs_manager_v2.md#createprogram)
 | `message` | `string` |  |
 | `program_id` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# Program Name
+string name
+string description
+string python_code
+string blockly_code
+---
+int16 status
+string message
+string program_id
+```
+</details>
+
 ### niryo_robot_programs_manager_v2/DeleteProgram
 
 Service · source `niryo_robot_programs_manager_v2/srv/DeleteProgram.srv`  
@@ -1582,6 +3013,16 @@ Used by: [`deleteProgram`](programs_manager_v2.md#deleteprogram)
 |---|---|---|
 | `status` | `int16` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string program_id
+---
+int16 status
+string message
+```
+</details>
 
 ### niryo_robot_programs_manager_v2/ExecuteProgramAction
 
@@ -1608,6 +3049,22 @@ Used by: [`executeProgram`](programs_manager_v2.md#executeprogram)
 |---|---|---|
 | `output` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# goal
+string program_id
+string code_string
+---
+# result
+int16 status
+string message
+---
+# feedback
+string output
+```
+</details>
+
 ### niryo_robot_programs_manager_v2/GetProgram
 
 Service · source `niryo_robot_programs_manager_v2/srv/GetProgram.srv`  
@@ -1627,6 +3084,17 @@ Used by: [`getProgram`](programs_manager_v2.md#getprogram)
 | `message` | `string` |  |
 | `program` | [`niryo_robot_programs_manager_v2/Program`](#niryo_robot_programs_manager_v2program) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string program_id
+---
+int32 status
+string message
+niryo_robot_programs_manager_v2/Program program
+```
+</details>
+
 ### niryo_robot_programs_manager_v2/GetProgramAutorunInfos
 
 Service · source `niryo_robot_programs_manager_v2/srv/GetProgramAutorunInfos.srv`  
@@ -1645,7 +3113,29 @@ No field.
 | `program_id` | `string` |  |
 | `mode` | `int8` |  |
 
-Constants: `DISABLE` = `0` (int8), `ONE_SHOT` = `1` (int8), `LOOP` = `2` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `DISABLE` | `int8` | `0` |  |
+| `ONE_SHOT` | `int8` | `1` |  |
+| `LOOP` | `int8` | `2` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+---
+int32 status
+string message
+
+string program_id
+
+# Mode
+int8 DISABLE = 0
+int8 ONE_SHOT = 1
+int8 LOOP = 2
+
+int8 mode
+```
+</details>
 
 ### niryo_robot_programs_manager_v2/GetProgramList
 
@@ -1664,6 +3154,16 @@ No field.
 | `message` | `string` |  |
 | `programs` | [`niryo_robot_programs_manager_v2/Program[]`](#niryo_robot_programs_manager_v2program) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+---
+int32 status
+string message
+niryo_robot_programs_manager_v2/Program[] programs
+```
+</details>
+
 ### niryo_robot_programs_manager_v2/Program
 
 Message · source `niryo_robot_programs_manager_v2/msg/Program.msg`  
@@ -1679,6 +3179,19 @@ Used by: [`niryo_robot_programs_manager_v2/GetProgram`](#niryo_robot_programs_ma
 | `python_code` | `string` |  |
 | `blockly_code` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string program_id
+string name
+string description
+bool has_blockly
+string saved_at
+string python_code
+string blockly_code
+```
+</details>
+
 ### niryo_robot_programs_manager_v2/ProgramList
 
 Message · source `niryo_robot_programs_manager_v2/msg/ProgramList.msg`  
@@ -1687,6 +3200,13 @@ Used by: [`programList`](programs_manager_v2.md#programlist)
 | Field | Type | Description |
 |---|---|---|
 | `programs` | [`niryo_robot_programs_manager_v2/Program[]`](#niryo_robot_programs_manager_v2program) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_programs_manager_v2/Program[] programs
+```
+</details>
 
 ### niryo_robot_programs_manager_v2/SetProgramAutorun
 
@@ -1700,7 +3220,11 @@ Used by: [`setProgramAutorun`](programs_manager_v2.md#setprogramautorun)
 | `program_id` | `string` |  |
 | `mode` | `int8` |  |
 
-Constants: `DISABLE` = `0` (int8), `ONE_SHOT` = `1` (int8), `LOOP` = `2` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `DISABLE` | `int8` | `0` |  |
+| `ONE_SHOT` | `int8` | `1` |  |
+| `LOOP` | `int8` | `2` |  |
 
 **Response**
 
@@ -1708,6 +3232,25 @@ Constants: `DISABLE` = `0` (int8), `ONE_SHOT` = `1` (int8), `LOOP` = `2` (int8)
 |---|---|---|
 | `status` | `int16` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# Program id
+string program_id
+
+# Mode
+int8 DISABLE = 0
+int8 ONE_SHOT = 1
+int8 LOOP = 2
+
+int8 mode
+
+---
+int16 status
+string message
+```
+</details>
 
 ### niryo_robot_programs_manager_v2/UpdateProgram
 
@@ -1731,6 +3274,20 @@ Used by: [`updateProgram`](programs_manager_v2.md#updateprogram)
 | `status` | `int16` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string program_id
+string name
+string description
+string python_code
+string blockly_code
+---
+int16 status
+string message
+```
+</details>
+
 ### niryo_robot_reports/CheckConnection
 
 Service · source `niryo_robot_reports/srv/CheckConnection.srv`  
@@ -1749,6 +3306,16 @@ Used by: [`checkCloudConnection`](reports.md#checkcloudconnection)
 | `status` | `int32` |  |
 | `result` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+Service service
+---
+int32 status
+bool result
+```
+</details>
+
 ### niryo_robot_reports/RunAutoDiagnosis
 
 Service · source `niryo_robot_reports/srv/RunAutoDiagnosis.srv`  
@@ -1765,6 +3332,15 @@ No field.
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_reports/Service
 
 Message · source `niryo_robot_reports/msg/Service.msg`  
@@ -1774,7 +3350,24 @@ Used by: [`niryo_robot_reports/CheckConnection`](#niryo_robot_reportscheckconnec
 |---|---|---|
 | `to_test` | `int8` |  |
 
-Constants: `DAILY_REPORTS` = `0` (int8), `TEST_REPORTS` = `1` (int8), `ALERT_REPORTS` = `2` (int8), `AUTO_DIAGNOSIS_REPORTS` = `3` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `DAILY_REPORTS` | `int8` | `0` |  |
+| `TEST_REPORTS` | `int8` | `1` |  |
+| `ALERT_REPORTS` | `int8` | `2` |  |
+| `AUTO_DIAGNOSIS_REPORTS` | `int8` | `3` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int8 DAILY_REPORTS = 0
+int8 TEST_REPORTS = 1
+int8 ALERT_REPORTS = 2
+int8 AUTO_DIAGNOSIS_REPORTS = 3
+
+int8 to_test
+```
+</details>
 
 ### niryo_robot_rpi/AnalogIO
 
@@ -1786,6 +3379,14 @@ Used by: [`niryo_robot_rpi/AnalogIOState`](#niryo_robot_rpianalogiostate)
 | `name` | `string` |  |
 | `value` | `float64` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+float64 value
+```
+</details>
+
 ### niryo_robot_rpi/AnalogIOState
 
 Message · source `niryo_robot_rpi/msg/AnalogIOState.msg`  
@@ -1795,6 +3396,14 @@ Used by: [`analogIoStatus`](rpi.md#analogiostatus)
 |---|---|---|
 | `analog_inputs` | [`niryo_robot_rpi/AnalogIO[]`](#niryo_robot_rpianalogio) |  |
 | `analog_outputs` | [`niryo_robot_rpi/AnalogIO[]`](#niryo_robot_rpianalogio) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_rpi/AnalogIO[] analog_inputs
+niryo_robot_rpi/AnalogIO[] analog_outputs
+```
+</details>
 
 ### niryo_robot_rpi/DigitalIO
 
@@ -1806,6 +3415,14 @@ Used by: [`niryo_robot_rpi/DigitalIOState`](#niryo_robot_rpidigitaliostate)
 | `name` | `string` |  |
 | `value` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+bool value
+```
+</details>
+
 ### niryo_robot_rpi/DigitalIOState
 
 Message · source `niryo_robot_rpi/msg/DigitalIOState.msg`  
@@ -1815,6 +3432,14 @@ Used by: [`digitalIoStatus`](rpi.md#digitaliostatus)
 |---|---|---|
 | `digital_inputs` | [`niryo_robot_rpi/DigitalIO[]`](#niryo_robot_rpidigitalio) |  |
 | `digital_outputs` | [`niryo_robot_rpi/DigitalIO[]`](#niryo_robot_rpidigitalio) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_rpi/DigitalIO[] digital_inputs
+niryo_robot_rpi/DigitalIO[] digital_outputs
+```
+</details>
 
 ### niryo_robot_rpi/GetAnalogIO
 
@@ -1835,6 +3460,18 @@ Used by: [`getAnalogIo`](rpi.md#getanalogio)
 | `message` | `string` |  |
 | `value` | `float64` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string message
+
+float64 value
+```
+</details>
+
 ### niryo_robot_rpi/GetDigitalIO
 
 Service · source `niryo_robot_rpi/srv/GetDigitalIO.srv`  
@@ -1854,6 +3491,18 @@ Used by: [`getDigitalIo`](rpi.md#getdigitalio)
 | `message` | `string` |  |
 | `value` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string message
+
+bool value
+```
+</details>
+
 ### niryo_robot_rpi/HotspotButtonStatus
 
 Message · source `niryo_robot_rpi/msg/HotspotButtonStatus.msg`  
@@ -1864,7 +3513,29 @@ Used by: [`hotspotButtonStatus`](rpi.md#hotspotbuttonstatus)
 | `mode` | `int8` |  |
 | `state` | `int8` |  |
 
-Constants: `SHORT_PRESS` = `1` (int8), `LONG_PRESS` = `2` (int8), `VERY_LONG_PRESS` = `3` (int8), `IGNORE_PRESS` = `4` (int8), `PRESSED` = `0` (int8), `RELEASED` = `1` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `SHORT_PRESS` | `int8` | `1` |  |
+| `LONG_PRESS` | `int8` | `2` |  |
+| `VERY_LONG_PRESS` | `int8` | `3` |  |
+| `IGNORE_PRESS` | `int8` | `4` |  |
+| `PRESSED` | `int8` | `0` |  |
+| `RELEASED` | `int8` | `1` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int8 SHORT_PRESS = 1
+int8 LONG_PRESS = 2
+int8 VERY_LONG_PRESS = 3
+int8 IGNORE_PRESS = 4
+int8 mode
+
+int8 PRESSED = 0
+int8 RELEASED = 1
+int8 state
+```
+</details>
 
 ### niryo_robot_rpi/I2CComponent
 
@@ -1876,6 +3547,15 @@ Used by: [`niryo_robot_rpi/ScanI2CBus`](#niryo_robot_rpiscani2cbus)
 | `bus` | `uint32` |  |
 | `address` | `uint32` |  |
 | `info` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+uint32 bus
+uint32 address
+string info
+```
+</details>
 
 ### niryo_robot_rpi/LedBlinker
 
@@ -1891,7 +3571,16 @@ Used by: [`blinkBaseLed`](rpi.md#blinkbaseled)
 | `color` | `uint8` |  |
 | `blinker_duration` | `float32` | 0 for infinite |
 
-Constants: `LED_OFF` = `0` (uint8), `LED_BLUE` = `1` (uint8), `LED_GREEN` = `2` (uint8), `LED_BLUE_GREEN` = `3` (uint8), `LED_RED` = `4` (uint8), `LED_PURPLE` = `5` (uint8), `LED_RED_GREEN` = `6` (uint8), `LED_WHITE` = `7` (uint8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `LED_OFF` | `uint8` | `0` |  |
+| `LED_BLUE` | `uint8` | `1` |  |
+| `LED_GREEN` | `uint8` | `2` |  |
+| `LED_BLUE_GREEN` | `uint8` | `3` |  |
+| `LED_RED` | `uint8` | `4` |  |
+| `LED_PURPLE` | `uint8` | `5` |  |
+| `LED_RED_GREEN` | `uint8` | `6` |  |
+| `LED_WHITE` | `uint8` | `7` |  |
 
 **Response**
 
@@ -1899,6 +3588,28 @@ Constants: `LED_OFF` = `0` (uint8), `LED_BLUE` = `1` (uint8), `LED_GREEN` = `2` 
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+uint8 LED_OFF = 0
+uint8 LED_BLUE = 1
+uint8 LED_GREEN = 2
+uint8 LED_BLUE_GREEN = 3
+uint8 LED_RED = 4
+uint8 LED_PURPLE = 5
+uint8 LED_RED_GREEN = 6
+uint8 LED_WHITE = 7
+
+bool activate
+uint8 frequency # between 1hz and 100Hz
+uint8 color
+float32 blinker_duration # 0 for infinite
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_rpi/LogStatus
 
@@ -1911,6 +3622,19 @@ Used by: [`rosLogStatus`](rpi.md#roslogstatus)
 | `log_size` | `int32` |  |
 | `available_disk_size` | `int32` |  |
 | `purge_log_on_startup` | `bool` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# TODO: delete in 5.1
+std_msgs/Header header
+
+# in MB
+int32 log_size
+int32 available_disk_size
+bool purge_log_on_startup
+```
+</details>
 
 ### niryo_robot_rpi/ScanI2CBus
 
@@ -1931,6 +3655,19 @@ No field.
 | `missing` | [`niryo_robot_rpi/I2CComponent[]`](#niryo_robot_rpii2ccomponent) |  |
 | `detected` | [`niryo_robot_rpi/I2CComponent[]`](#niryo_robot_rpii2ccomponent) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+---
+int32 status
+string message
+
+bool is_ok
+niryo_robot_rpi/I2CComponent[] missing
+niryo_robot_rpi/I2CComponent[] detected
+```
+</details>
+
 ### niryo_robot_rpi/SetAnalogIO
 
 Service · source `niryo_robot_rpi/srv/SetAnalogIO.srv`  
@@ -1949,6 +3686,17 @@ Used by: [`setAnalogIo`](rpi.md#setanalogio)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+float64 value
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_rpi/SetDigitalIO
 
@@ -1969,6 +3717,18 @@ Used by: [`setDigitalIo`](rpi.md#setdigitalio)
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+bool value
+
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_rpi/SetIOMode
 
 Service · source `niryo_robot_rpi/srv/SetIOMode.srv`  
@@ -1981,7 +3741,10 @@ Used by: [`setDigitalIoMode`](rpi.md#setdigitaliomode)
 | `name` | `string` |  |
 | `mode` | `int8` |  |
 
-Constants: `OUTPUT` = `0` (int8), `INPUT` = `1` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `OUTPUT` | `int8` | `0` |  |
+| `INPUT` | `int8` | `1` |  |
 
 **Response**
 
@@ -1989,6 +3752,21 @@ Constants: `OUTPUT` = `0` (int8), `INPUT` = `1` (int8)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+
+int8 OUTPUT = 0
+int8 INPUT = 1
+int8 mode
+
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_rpi/StorageStatus
 
@@ -2003,6 +3781,19 @@ Used by: [`storageStatus`](rpi.md#storagestatus)
 | `total_disk_size` | `int32` |  |
 | `purge_log_on_startup` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+std_msgs/Header header
+
+# in MB
+int32 log_size
+int32 available_disk_size
+int32 total_disk_size
+bool purge_log_on_startup
+```
+</details>
+
 ### niryo_robot_sound/ManageSound
 
 Service · source `niryo_robot_sound/srv/ManageSound.srv`  
@@ -2016,7 +3807,10 @@ Used by: [`manageSounds`](sound.md#managesounds)
 | `action` | `int8` |  |
 | `sound_data` | `string` |  |
 
-Constants: `ADD` = `1` (int8), `DELETE` = `2` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `ADD` | `int8` | `1` |  |
+| `DELETE` | `int8` | `2` |  |
 
 **Response**
 
@@ -2024,6 +3818,24 @@ Constants: `ADD` = `1` (int8), `DELETE` = `2` (int8)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string sound_name
+
+int8 ADD = 1
+int8 DELETE = 2
+int8 action
+
+# Data to add a new sound
+string sound_data
+
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_sound/PlaySound
 
@@ -2046,6 +3858,22 @@ Used by: [`playSound`](sound.md#playsound), [`overlaySound`](sound.md#overlaysou
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string sound_name
+
+float64 start_time_sec
+float64 end_time_sec  #if 0 or if end_time_sec>sound_duration the entire sound will be played
+
+bool wait_end
+
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_sound/SoundList
 
 Message · source `niryo_robot_sound/msg/SoundList.msg`  
@@ -2054,6 +3882,13 @@ Used by: [`soundList`](sound.md#soundlist)
 | Field | Type | Description |
 |---|---|---|
 | `sounds` | [`niryo_robot_sound/SoundObject[]`](#niryo_robot_soundsoundobject) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_sound/SoundObject[] sounds
+```
+</details>
 
 ### niryo_robot_sound/SoundObject
 
@@ -2064,6 +3899,14 @@ Used by: [`niryo_robot_sound/SoundList`](#niryo_robot_soundsoundlist)
 |---|---|---|
 | `name` | `string` |  |
 | `duration` | `float64` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+float64 duration
+```
+</details>
 
 ### niryo_robot_sound/TextToSpeech
 
@@ -2077,7 +3920,13 @@ Used by: [`sayText`](sound.md#saytext)
 | `text` | `string` | < 100 char |
 | `language` | `int8` |  |
 
-Constants: `ENGLISH` = `0` (int8), `FRENCH` = `1` (int8), `SPANISH` = `3` (int8), `MANDARIN` = `4` (int8), `PORTUGUESE` = `5` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `ENGLISH` | `int8` | `0` |  |
+| `FRENCH` | `int8` | `1` |  |
+| `SPANISH` | `int8` | `3` |  |
+| `MANDARIN` | `int8` | `4` |  |
+| `PORTUGUESE` | `int8` | `5` |  |
 
 **Response**
 
@@ -2085,6 +3934,25 @@ Constants: `ENGLISH` = `0` (int8), `FRENCH` = `1` (int8), `SPANISH` = `3` (int8)
 |---|---|---|
 | `success` | `bool` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string text # < 100 char
+
+
+int8 ENGLISH = 0
+int8 FRENCH = 1
+int8 SPANISH = 3
+int8 MANDARIN = 4
+int8 PORTUGUESE = 5
+
+int8 language
+---
+bool success
+string message
+```
+</details>
 
 ### niryo_robot_status/RobotStatus
 
@@ -2102,7 +3970,76 @@ Used by: [`robotStatus`](status.md#robotstatus)
 | `out_of_bounds` | `bool` |  |
 | `rpi_overheating` | `bool` |  |
 
-Constants: `UPDATE` = `-7` (int8), `REBOOT` = `-6` (int8), `SHUTDOWN` = `-5` (int8), `FATAL_ERROR` = `-4` (int8): Node crash, `MOTOR_ERROR` = `-3` (int8): Electrical/overload or disconnected motor error, `COLLISION` = `-2` (int8), `USER_PROGRAM_ERROR` = `-1` (int8), `UNKNOWN` = `0` (int8), `BOOTING` = `1` (int8): Robot is booting, `REBOOT_MOTOR` = `2` (int8), `CALIBRATION_NEEDED` = `3` (int8), `CALIBRATION_IN_PROGRESS` = `4` (int8), `LEARNING_MODE` = `5` (int8), `STANDBY` = `6` (int8): Torque ON, `MOVING` = `7` (int8): Moving with NiryoStudio interface or ros topics without user program, `RUNNING_AUTONOMOUS` = `8` (int8): User program is running, `RUNNING_DEBUG` = `9` (int8): Debug program is running, `PAUSE` = `10` (int8): User program paused, `LEARNING_MODE_AUTONOMOUS` = `11` (int8): User program is running + Learning mode activated, `LEARNING_TRAJECTORY` = `12` (int8), `ESTOP` = `13` (int8), `FATAL` = `-3` (int8), `ERROR` = `-2` (int8), `WARN` = `-1` (int8), `NONE` = `0` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `UPDATE` | `int8` | `-7` |  |
+| `REBOOT` | `int8` | `-6` |  |
+| `SHUTDOWN` | `int8` | `-5` |  |
+| `FATAL_ERROR` | `int8` | `-4` | Node crash |
+| `MOTOR_ERROR` | `int8` | `-3` | Electrical/overload or disconnected motor error |
+| `COLLISION` | `int8` | `-2` |  |
+| `USER_PROGRAM_ERROR` | `int8` | `-1` |  |
+| `UNKNOWN` | `int8` | `0` |  |
+| `BOOTING` | `int8` | `1` | Robot is booting |
+| `REBOOT_MOTOR` | `int8` | `2` |  |
+| `CALIBRATION_NEEDED` | `int8` | `3` |  |
+| `CALIBRATION_IN_PROGRESS` | `int8` | `4` |  |
+| `LEARNING_MODE` | `int8` | `5` |  |
+| `STANDBY` | `int8` | `6` | Torque ON |
+| `MOVING` | `int8` | `7` | Moving with NiryoStudio interface or ros topics without user program |
+| `RUNNING_AUTONOMOUS` | `int8` | `8` | User program is running |
+| `RUNNING_DEBUG` | `int8` | `9` | Debug program is running |
+| `PAUSE` | `int8` | `10` | User program paused |
+| `LEARNING_MODE_AUTONOMOUS` | `int8` | `11` | User program is running + Learning mode activated |
+| `LEARNING_TRAJECTORY` | `int8` | `12` |  |
+| `ESTOP` | `int8` | `13` |  |
+| `FATAL` | `int8` | `-3` |  |
+| `ERROR` | `int8` | `-2` |  |
+| `WARN` | `int8` | `-1` |  |
+| `NONE` | `int8` | `0` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int8 UPDATE=-7
+int8 REBOOT=-6
+int8 SHUTDOWN=-5
+int8 FATAL_ERROR=-4     # Node crash
+int8 MOTOR_ERROR=-3     # Electrical/overload or disconnected motor error
+int8 COLLISION=-2
+int8 USER_PROGRAM_ERROR=-1
+int8 UNKNOWN=0
+int8 BOOTING=1          # Robot is booting
+int8 REBOOT_MOTOR=2
+int8 CALIBRATION_NEEDED=3
+int8 CALIBRATION_IN_PROGRESS=4
+int8 LEARNING_MODE=5
+int8 STANDBY=6          # Torque ON
+int8 MOVING=7           # Moving with NiryoStudio interface or ros topics without user program
+int8 RUNNING_AUTONOMOUS=8   # User program is running
+int8 RUNNING_DEBUG=9    # Debug program is running
+int8 PAUSE=10           # User program paused
+int8 LEARNING_MODE_AUTONOMOUS=11    # User program is running + Learning mode activated
+int8 LEARNING_TRAJECTORY = 12
+int8 ESTOP = 13
+
+int8 robot_status
+string robot_status_str
+string robot_message
+
+int8 FATAL=-3
+int8 ERROR=-2
+int8 WARN=-1
+int8 NONE=0
+
+int8 logs_status
+string logs_status_str
+string logs_message
+
+bool out_of_bounds
+bool rpi_overheating
+```
+</details>
 
 ### niryo_robot_system_api_client/GetSettings
 
@@ -2122,6 +4059,17 @@ Used by: [`getSetting`](system_api_client.md#getsetting), [`getDatabaseSetting`]
 | `status` | `int32` |  |
 | `value` | `string` |  |
 | `type` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+---
+int32 status
+string value
+string type
+```
+</details>
 
 ### niryo_robot_system_api_client/SetSettings
 
@@ -2143,6 +4091,18 @@ Used by: [`setSetting`](system_api_client.md#setsetting), [`setDatabaseSetting`]
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string name
+string value
+string type
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_system_api_client/Setting
 
 Message · source `niryo_robot_system_api_client/msg/Setting.msg`  
@@ -2153,6 +4113,15 @@ Used by: [`settingUpdatedEvent`](system_software.md#settingupdatedevent)
 | `name` | `string` |  |
 | `value` | `string` |  |
 | `type` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string name
+string value
+string type
+```
+</details>
 
 ### niryo_robot_tools_commander/SetTCP
 
@@ -2168,7 +4137,10 @@ Used by: [`setTcp`](tools_commander.md#settcp)
 | `orientation` | [`geometry_msgs/Quaternion`](#geometry_msgsquaternion) |  |
 | `tcp_version` | `int32` |  |
 
-Constants: `LEGACY` = `1` (int32), `DH_CONVENTION` = `2` (int32)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `LEGACY` | `int32` | `1` |  |
+| `DH_CONVENTION` | `int32` | `2` |  |
 
 **Response**
 
@@ -2176,6 +4148,25 @@ Constants: `LEGACY` = `1` (int32), `DH_CONVENTION` = `2` (int32)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+geometry_msgs/Point position
+
+#Only one of the two is required.
+#If both are filled, the quaternion will be chosen by default
+niryo_robot_msgs/RPY rpy
+geometry_msgs/Quaternion orientation
+
+int32 LEGACY = 1
+int32 DH_CONVENTION = 2
+int32 tcp_version
+---
+int32 status
+string message
+```
+</details>
 
 ### niryo_robot_tools_commander/TCP
 
@@ -2188,6 +4179,17 @@ Used by: [`tcpSettingsStatus`](tools_commander.md#tcpsettingsstatus)
 | `position` | [`geometry_msgs/Point`](#geometry_msgspoint) |  |
 | `rpy` | [`niryo_robot_msgs/RPY`](#niryo_robot_msgsrpy) |  |
 | `orientation` | [`geometry_msgs/Quaternion`](#geometry_msgsquaternion) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+bool enabled
+
+geometry_msgs/Point position
+niryo_robot_msgs/RPY rpy
+geometry_msgs/Quaternion orientation
+```
+</details>
 
 ### niryo_robot_tools_commander/ToolAction
 
@@ -2213,6 +4215,21 @@ Used by: [`controlTool`](tools_commander.md#controltool)
 |---|---|---|
 | `progression` | `int32` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# goal
+niryo_robot_tools_commander/ToolCommand cmd
+---
+# result
+int32 status
+string message
+---
+# feedback
+int32 progression
+```
+</details>
+
 ### niryo_robot_tools_commander/ToolCommand
 
 Message · source `niryo_robot_tools_commander/msg/ToolCommand.msg`  
@@ -2228,7 +4245,51 @@ Used by: [`niryo_robot_tools_commander/ToolAction`](#niryo_robot_tools_commander
 | `activate` | `bool` |  |
 | `gpio` | `string` |  |
 
-Constants: `OPEN_GRIPPER` = `1` (int8), `CLOSE_GRIPPER` = `2` (int8), `PULL_AIR_VACUUM_PUMP` = `10` (int8), `PUSH_AIR_VACUUM_PUMP` = `11` (int8), `SETUP_DIGITAL_IO` = `20` (int8), `ACTIVATE_DIGITAL_IO` = `21` (int8), `DEACTIVATE_DIGITAL_IO` = `22` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `OPEN_GRIPPER` | `int8` | `1` |  |
+| `CLOSE_GRIPPER` | `int8` | `2` |  |
+| `PULL_AIR_VACUUM_PUMP` | `int8` | `10` |  |
+| `PUSH_AIR_VACUUM_PUMP` | `int8` | `11` |  |
+| `SETUP_DIGITAL_IO` | `int8` | `20` |  |
+| `ACTIVATE_DIGITAL_IO` | `int8` | `21` |  |
+| `DEACTIVATE_DIGITAL_IO` | `int8` | `22` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# Gripper
+int8 OPEN_GRIPPER = 1
+int8 CLOSE_GRIPPER = 2
+
+# Vacuum pump
+int8 PULL_AIR_VACUUM_PUMP = 10
+int8 PUSH_AIR_VACUUM_PUMP = 11
+
+# Tools controlled by digital I/Os
+int8 SETUP_DIGITAL_IO = 20
+int8 ACTIVATE_DIGITAL_IO = 21
+int8 DEACTIVATE_DIGITAL_IO = 22
+
+uint8 cmd_type
+
+# Gripper1= 11, Gripper2=12, Gripper3=13, VacuumPump=31, VacuumPumpV2=32, Electromagnet=30
+int8 tool_id
+
+# if gripper Ned1/One
+uint16 speed
+
+# if gripper Ned2
+uint8 max_torque_percentage
+uint8 hold_torque_percentage
+
+# if vacuum pump or electromagnet grove
+bool activate
+
+# if tool is set by digital outputs (electromagnet)
+string gpio
+```
+</details>
 
 ### niryo_robot_user_interface/ConnectionState
 
@@ -2240,7 +4301,23 @@ Used by: [`niryoStudioConnectionCommand`](led_ring.md#niryostudioconnectioncomma
 | `uuid` | `string` |  |
 | `state` | `string` |  |
 
-Constants: `connection` = `"CONNECTION"` (string), `ok` = `"OK"` (string), `close` = `"CLOSE"` (string)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `connection` | `string` | `"CONNECTION"` |  |
+| `ok` | `string` | `"OK"` |  |
+| `close` | `string` | `"CLOSE"` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string connection = CONNECTION
+string ok = OK
+string close = CLOSE
+
+string uuid
+string state
+```
+</details>
 
 ### niryo_robot_vision/ActivateDebugTopics
 
@@ -2260,6 +4337,16 @@ Used by: [`enableVisionDebugTopics`](vision.md#enablevisiondebugtopics)
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+niryo_robot_vision/ActiveDebugTopics topics
+---
+int32 status
+string message
+```
+</details>
+
 ### niryo_robot_vision/ActiveDebugTopics
 
 Message · source `niryo_robot_vision/msg/ActiveDebugTopics.msg`  
@@ -2272,6 +4359,17 @@ Used by: [`visionDebugActiveTopicsStatus`](vision.md#visiondebugactivetopicsstat
 | `blue_channel` | `bool` |  |
 | `any_channel` | `bool` |  |
 | `markers` | `bool` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+bool red_channel
+bool green_channel
+bool blue_channel
+bool any_channel
+bool markers
+```
+</details>
 
 ### niryo_robot_vision/DebugColorDetection
 
@@ -2292,6 +4390,17 @@ Used by: [`getVisionDebugColorImage`](vision.md#getvisiondebugcolorimage)
 | `message` | `string` |  |
 | `img` | [`sensor_msgs/CompressedImage`](#sensor_msgscompressedimage) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string color
+---
+int32 status
+string message
+sensor_msgs/CompressedImage img
+```
+</details>
+
 ### niryo_robot_vision/DebugMarkers
 
 Service · source `niryo_robot_vision/srv/DebugMarkers.srv`  
@@ -2310,6 +4419,17 @@ No field.
 | `markers_detected` | `bool` |  |
 | `img` | [`sensor_msgs/CompressedImage`](#sensor_msgscompressedimage) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+---
+int32 status
+string message
+bool markers_detected
+sensor_msgs/CompressedImage img
+```
+</details>
+
 ### niryo_robot_vision/ImageParameters
 
 Message · source `niryo_robot_vision/msg/ImageParameters.msg`  
@@ -2320,6 +4440,15 @@ Used by: [`videoStreamParametersStatus`](vision.md#videostreamparametersstatus)
 | `brightness_factor` | `float64` |  |
 | `contrast_factor` | `float64` |  |
 | `saturation_factor` | `float64` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+float64 brightness_factor
+float64 contrast_factor
+float64 saturation_factor
+```
+</details>
 
 ### niryo_robot_vision/ObjDetection
 
@@ -2345,6 +4474,25 @@ Used by: [`detectObject`](vision.md#detectobject)
 | `obj_color` | `string` |  |
 | `img` | [`sensor_msgs/CompressedImage`](#sensor_msgscompressedimage) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+string obj_type
+string obj_color
+float32 workspace_ratio
+bool ret_image
+---
+int32 status
+
+niryo_robot_msgs/ObjectPose obj_pose
+
+string obj_type
+string obj_color
+
+sensor_msgs/CompressedImage img
+```
+</details>
+
 ### niryo_robot_vision/SetImageParameter
 
 Service · source `niryo_robot_vision/srv/SetImageParameter.srv`  
@@ -2363,6 +4511,16 @@ Used by: [`setVideoBrightness`](vision.md#setvideobrightness), [`setVideoContras
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+float64 factor
+---
+int32 status
+string message
+```
+</details>
+
 ### rosgraph_msgs/Log
 
 Message · external  
@@ -2379,7 +4537,38 @@ Used by: [`aggregatedLogsStream`](common_interfaces.md#aggregatedlogsstream)
 | `line` | `uint32` | line the message came from |
 | `topics` | `string[]` | topic names that the node publishes |
 
-Constants: `DEBUG` = `1` (byte): debug level, `INFO` = `2` (byte): general level, `WARN` = `4` (byte): warning level, `ERROR` = `8` (byte): error level, `FATAL` = `16` (byte): fatal/critical level
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `DEBUG` | `byte` | `1` | debug level |
+| `INFO` | `byte` | `2` | general level |
+| `WARN` | `byte` | `4` | warning level |
+| `ERROR` | `byte` | `8` | error level |
+| `FATAL` | `byte` | `16` | fatal/critical level |
+
+<details><summary>Raw definition</summary>
+
+```
+##
+## Severity level constants
+##
+byte DEBUG=1 #debug level
+byte INFO=2  #general level
+byte WARN=4  #warning level
+byte ERROR=8 #error level
+byte FATAL=16 #fatal/critical level
+##
+## Fields
+##
+Header header
+byte level
+string name # name of the node
+string msg # message
+string file # file the message came from
+string function # function the message came from
+uint32 line # line the message came from
+string[] topics # topic names that the node publishes
+```
+</details>
 
 ### sensor_msgs/CameraInfo
 
@@ -2400,6 +4589,143 @@ Used by: [`cameraIntrinsicsStatus`](vision.md#cameraintrinsicsstatus)
 | `binning_y` | `uint32` |  |
 | `roi` | [`sensor_msgs/RegionOfInterest`](#sensor_msgsregionofinterest) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# This message defines meta information for a camera. It should be in a
+# camera namespace on topic "camera_info" and accompanied by up to five
+# image topics named:
+#
+#   image_raw - raw data from the camera driver, possibly Bayer encoded
+#   image            - monochrome, distorted
+#   image_color      - color, distorted
+#   image_rect       - monochrome, rectified
+#   image_rect_color - color, rectified
+#
+# The image_pipeline contains packages (image_proc, stereo_image_proc)
+# for producing the four processed image topics from image_raw and
+# camera_info. The meaning of the camera parameters are described in
+# detail at http://www.ros.org/wiki/image_pipeline/CameraInfo.
+#
+# The image_geometry package provides a user-friendly interface to
+# common operations using this meta information. If you want to, e.g.,
+# project a 3d point into image coordinates, we strongly recommend
+# using image_geometry.
+#
+# If the camera is uncalibrated, the matrices D, K, R, P should be left
+# zeroed out. In particular, clients may assume that K[0] == 0.0
+# indicates an uncalibrated camera.
+
+#######################################################################
+#                     Image acquisition info                          #
+#######################################################################
+
+# Time of image acquisition, camera coordinate frame ID
+Header header    # Header timestamp should be acquisition time of image
+                 # Header frame_id should be optical frame of camera
+                 # origin of frame should be optical center of camera
+                 # +x should point to the right in the image
+                 # +y should point down in the image
+                 # +z should point into the plane of the image
+
+
+#######################################################################
+#                      Calibration Parameters                         #
+#######################################################################
+# These are fixed during camera calibration. Their values will be the #
+# same in all messages until the camera is recalibrated. Note that    #
+# self-calibrating systems may "recalibrate" frequently.              #
+#                                                                     #
+# The internal parameters can be used to warp a raw (distorted) image #
+# to:                                                                 #
+#   1. An undistorted image (requires D and K)                        #
+#   2. A rectified image (requires D, K, R)                           #
+# The projection matrix P projects 3D points into the rectified image.#
+#######################################################################
+
+# The image dimensions with which the camera was calibrated. Normally
+# this will be the full camera resolution in pixels.
+uint32 height
+uint32 width
+
+# The distortion model used. Supported models are listed in
+# sensor_msgs/distortion_models.h. For most cameras, "plumb_bob" - a
+# simple model of radial and tangential distortion - is sufficient.
+string distortion_model
+
+# The distortion parameters, size depending on the distortion model.
+# For "plumb_bob", the 5 parameters are: (k1, k2, t1, t2, k3).
+float64[] D
+
+# Intrinsic camera matrix for the raw (distorted) images.
+#     [fx  0 cx]
+# K = [ 0 fy cy]
+#     [ 0  0  1]
+# Projects 3D points in the camera coordinate frame to 2D pixel
+# coordinates using the focal lengths (fx, fy) and principal point
+# (cx, cy).
+float64[9]  K # 3x3 row-major matrix
+
+# Rectification matrix (stereo cameras only)
+# A rotation matrix aligning the camera coordinate system to the ideal
+# stereo image plane so that epipolar lines in both stereo images are
+# parallel.
+float64[9]  R # 3x3 row-major matrix
+
+# Projection/camera matrix
+#     [fx'  0  cx' Tx]
+# P = [ 0  fy' cy' Ty]
+#     [ 0   0   1   0]
+# By convention, this matrix specifies the intrinsic (camera) matrix
+#  of the processed (rectified) image. That is, the left 3x3 portion
+#  is the normal camera intrinsic matrix for the rectified image.
+# It projects 3D points in the camera coordinate frame to 2D pixel
+#  coordinates using the focal lengths (fx', fy') and principal point
+#  (cx', cy') - these may differ from the values in K.
+# For monocular cameras, Tx = Ty = 0. Normally, monocular cameras will
+#  also have R = the identity and P[1:3,1:3] = K.
+# For a stereo pair, the fourth column [Tx Ty 0]' is related to the
+#  position of the optical center of the second camera in the first
+#  camera's frame. We assume Tz = 0 so both cameras are in the same
+#  stereo image plane. The first camera always has Tx = Ty = 0. For
+#  the right (second) camera of a horizontal stereo pair, Ty = 0 and
+#  Tx = -fx' * B, where B is the baseline between the cameras.
+# Given a 3D point [X Y Z]', the projection (x, y) of the point onto
+#  the rectified image is given by:
+#  [u v w]' = P * [X Y Z 1]'
+#         x = u / w
+#         y = v / w
+#  This holds for both images of a stereo pair.
+float64[12] P # 3x4 row-major matrix
+
+
+#######################################################################
+#                      Operational Parameters                         #
+#######################################################################
+# These define the image region actually captured by the camera       #
+# driver. Although they affect the geometry of the output image, they #
+# may be changed freely without recalibrating the camera.             #
+#######################################################################
+
+# Binning refers here to any camera setting which combines rectangular
+#  neighborhoods of pixels into larger "super-pixels." It reduces the
+#  resolution of the output image to
+#  (width / binning_x) x (height / binning_y).
+# The default values binning_x = binning_y = 0 is considered the same
+#  as binning_x = binning_y = 1 (no subsampling).
+uint32 binning_x
+uint32 binning_y
+
+# Region of interest (subwindow of full camera resolution), given in
+#  full resolution (unbinned) image coordinates. A particular ROI
+#  always denotes the same window of pixels on the camera sensor,
+#  regardless of binning settings.
+# The default setting of roi (all values 0) is considered the same as
+#  full resolution (roi.width = width, roi.height = height).
+RegionOfInterest roi
+```
+</details>
+
 ### sensor_msgs/CompressedImage
 
 Message · external  
@@ -2410,6 +4736,25 @@ Used by: [`cameraVideoStream`](vision.md#cameravideostream), [`visionDebugColorC
 | `header` | [`std_msgs/Header`](#std_msgsheader) | Header timestamp should be acquisition time of image |
 | `format` | `string` | Specifies the format of the data |
 | `data` | `uint8[]` | Compressed image buffer |
+
+<details><summary>Raw definition</summary>
+
+```
+# This message contains a compressed image
+
+Header header        # Header timestamp should be acquisition time of image
+                     # Header frame_id should be optical frame of camera
+                     # origin of frame should be optical center of camera
+                     # +x should point to the right in the image
+                     # +y should point down in the image
+                     # +z should point into to plane of the image
+
+string format        # Specifies the format of the data
+                     #   Acceptable values:
+                     #     jpeg, png
+uint8[] data         # Compressed image buffer
+```
+</details>
 
 ### sensor_msgs/JointState
 
@@ -2424,6 +4769,38 @@ Used by: [`jointStatesStream`](ros_control.md#jointstatesstream)
 | `velocity` | `float64[]` |  |
 | `effort` | `float64[]` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# This is a message that holds data to describe the state of a set of torque controlled joints.
+#
+# The state of each joint (revolute or prismatic) is defined by:
+#  * the position of the joint (rad or m),
+#  * the velocity of the joint (rad/s or m/s) and
+#  * the effort that is applied in the joint (Nm or N).
+#
+# Each joint is uniquely identified by its name
+# The header specifies the time at which the joint states were recorded. All the joint states
+# in one message have to be recorded at the same time.
+#
+# This message consists of a multiple arrays, one for each part of the joint state.
+# The goal is to make each of the fields optional. When e.g. your joints have no
+# effort associated with them, you can leave the effort array empty.
+#
+# All arrays in this message should have the same size, or be empty.
+# This is the only way to uniquely associate the joint name with the correct
+# states.
+
+
+Header header
+
+string[] name
+float64[] position
+float64[] velocity
+float64[] effort
+```
+</details>
+
 ### sensor_msgs/RegionOfInterest
 
 Message · external  
@@ -2437,6 +4814,31 @@ Used by: [`sensor_msgs/CameraInfo`](#sensor_msgscamerainfo)
 | `width` | `uint32` | Width of ROI |
 | `do_rectify` | `bool` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# This message is used to specify a region of interest within an image.
+#
+# When used to specify the ROI setting of the camera when the image was
+# taken, the height and width fields should either match the height and
+# width fields for the associated image; or height = width = 0
+# indicates that the full resolution image was captured.
+
+uint32 x_offset  # Leftmost pixel of the ROI
+                 # (0 if the ROI includes the left edge of the image)
+uint32 y_offset  # Topmost pixel of the ROI
+                 # (0 if the ROI includes the top edge of the image)
+uint32 height    # Height of ROI
+uint32 width     # Width of ROI
+
+# True if a distinct rectified ROI should be calculated from the "raw"
+# ROI in this message. Typically this should be False if the full image
+# is captured (ROI not used), and True if a subwindow is captured (ROI
+# used).
+bool do_rectify
+```
+</details>
+
 ### std_msgs/Bool
 
 Message · external  
@@ -2445,6 +4847,13 @@ Used by: [`armCommandActiveStatus`](arm_commander.md#armcommandactivestatus), [`
 | Field | Type | Description |
 |---|---|---|
 | `data` | `bool` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+bool data
+```
+</details>
 
 ### std_msgs/ColorRGBA
 
@@ -2457,6 +4866,16 @@ Used by: [`niryo_robot_led_ring/GetLedColors`](#niryo_robot_led_ringgetledcolors
 | `g` | `float32` |  |
 | `b` | `float32` |  |
 | `a` | `float32` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+float32 r
+float32 g
+float32 b
+float32 a
+```
+</details>
 
 ### std_msgs/Empty
 
@@ -2476,6 +4895,25 @@ Used by: [`control_msgs/FollowJointTrajectoryAction`](#control_msgsfollowjointtr
 | `stamp` | `time` |  |
 | `frame_id` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# Standard metadata for higher-level stamped data types.
+# This is generally used to communicate timestamped data
+# in a particular coordinate frame.
+#
+# sequence ID: consecutively increasing ID
+uint32 seq
+#Two-integer timestamp that is expressed as:
+# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')
+# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')
+# time-handling sugar is provided by the client library
+time stamp
+#Frame this data is associated with
+string frame_id
+```
+</details>
+
 ### std_msgs/Int32
 
 Message · external  
@@ -2484,6 +4922,13 @@ Used by: [`armMaxVelocityStatus`](arm_commander.md#armmaxvelocitystatus), [`armM
 | Field | Type | Description |
 |---|---|---|
 | `data` | `int32` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int32 data
+```
+</details>
 
 ### std_msgs/Int8
 
@@ -2494,6 +4939,13 @@ Used by: [`baseLedColorStatus`](rpi.md#baseledcolorstatus)
 |---|---|---|
 | `data` | `int8` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+int8 data
+```
+</details>
+
 ### std_msgs/String
 
 Message · external  
@@ -2502,6 +4954,13 @@ Used by: [`jogErrorEvent`](arm_commander.md#jogerrorevent), [`moveitTrajectoryEx
 | Field | Type | Description |
 |---|---|---|
 | `data` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+string data
+```
+</details>
 
 ### std_msgs/UInt8
 
@@ -2512,6 +4971,13 @@ Used by: [`soundVolumeStatus`](sound.md#soundvolumestatus)
 |---|---|---|
 | `data` | `uint8` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+uint8 data
+```
+</details>
+
 ### tf2_msgs/TFMessage
 
 Message · external  
@@ -2520,6 +4986,13 @@ Used by: [`tfTransformsStream`](poses_handlers.md#tftransformsstream), [`tfStati
 | Field | Type | Description |
 |---|---|---|
 | `transforms` | [`geometry_msgs/TransformStamped[]`](#geometry_msgstransformstamped) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+geometry_msgs/TransformStamped[] transforms
+```
+</details>
 
 ### tools_interface/PingDxlTool
 
@@ -2537,6 +5010,15 @@ No field.
 | `state` | `int8` |  |
 | `tool` | [`tools_interface/Tool`](#tools_interfacetool) |  |
 
+<details><summary>Raw definition</summary>
+
+```
+---
+int8 state
+tools_interface/Tool tool
+```
+</details>
+
 ### tools_interface/Tool
 
 Message · source `niryo_robot_hardware_stack/tools_interface/msg/Tool.msg`  
@@ -2549,7 +5031,55 @@ Used by: [`toolMotorStatus`](tools_interface.md#toolmotorstatus), [`tools_interf
 | `position` | `int16` |  |
 | `state` | `int8` |  |
 
-Constants: `NO_MOTOR` = `0` (int8), `STEPPER` = `1` (int8), `XL430` = `2` (int8), `XL320` = `3` (int8), `XL330` = `4` (int8), `XC430` = `5` (int8), `XM430` = `6` (int8), `FAKE_DXL_MOTOR` = `20` (int8), `TOOL_STATE_PING_OK` = `1` (int8), `TOOL_STATE_PING_ERROR` = `2` (int8), `TOOL_STATE_WRONG_ID` = `3` (int8), `TOOL_STATE_TIMEOUT` = `4` (int8), `GRIPPER_STATE_OK` = `18` (int8), `VACUUM_PUMP_STATE_PULLED` = `32` (int8), `VACUUM_PUMP_STATE_PUSHED` = `33` (int8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `NO_MOTOR` | `int8` | `0` |  |
+| `STEPPER` | `int8` | `1` |  |
+| `XL430` | `int8` | `2` |  |
+| `XL320` | `int8` | `3` |  |
+| `XL330` | `int8` | `4` |  |
+| `XC430` | `int8` | `5` |  |
+| `XM430` | `int8` | `6` |  |
+| `FAKE_DXL_MOTOR` | `int8` | `20` |  |
+| `TOOL_STATE_PING_OK` | `int8` | `1` |  |
+| `TOOL_STATE_PING_ERROR` | `int8` | `2` |  |
+| `TOOL_STATE_WRONG_ID` | `int8` | `3` |  |
+| `TOOL_STATE_TIMEOUT` | `int8` | `4` |  |
+| `GRIPPER_STATE_OK` | `int8` | `18` |  |
+| `VACUUM_PUMP_STATE_PULLED` | `int8` | `32` |  |
+| `VACUUM_PUMP_STATE_PUSHED` | `int8` | `33` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+int8 id
+
+int8 NO_MOTOR = 0
+int8 STEPPER = 1
+int8 XL430 = 2
+int8 XL320 = 3
+int8 XL330 = 4
+int8 XC430 = 5
+int8 XM430 = 6
+int8 FAKE_DXL_MOTOR = 20
+
+int8 motor_type
+
+int16 position
+
+int8 TOOL_STATE_PING_OK       = 1
+int8 TOOL_STATE_PING_ERROR    = 2
+int8 TOOL_STATE_WRONG_ID      = 3
+int8 TOOL_STATE_TIMEOUT       = 4
+
+int8 GRIPPER_STATE_OK      = 18
+
+int8 VACUUM_PUMP_STATE_PULLED = 32
+int8 VACUUM_PUMP_STATE_PUSHED = 33
+
+int8 state
+```
+</details>
 
 ### tools_interface/ToolCommand
 
@@ -2572,6 +5102,20 @@ Used by: [`controlGripperMotor`](tools_interface.md#controlgrippermotor), [`open
 |---|---|---|
 | `state` | `uint8` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+uint8 id
+
+uint16 position
+uint16 speed
+int16 hold_torque
+int16 max_torque
+---
+uint8 state
+```
+</details>
+
 ### trajectory_msgs/JointTrajectory
 
 Message · external  
@@ -2582,6 +5126,15 @@ Used by: [`trajectoryControllerCommand`](arm_commander.md#trajectorycontrollerco
 | `header` | [`std_msgs/Header`](#std_msgsheader) |  |
 | `joint_names` | `string[]` |  |
 | `points` | [`trajectory_msgs/JointTrajectoryPoint[]`](#trajectory_msgsjointtrajectorypoint) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+Header header
+string[] joint_names
+JointTrajectoryPoint[] points
+```
+</details>
 
 ### trajectory_msgs/JointTrajectoryPoint
 
@@ -2596,6 +5149,21 @@ Used by: [`control_msgs/FollowJointTrajectoryAction`](#control_msgsfollowjointtr
 | `effort` | `float64[]` |  |
 | `time_from_start` | `duration` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# Each trajectory point specifies either positions[, velocities[, accelerations]]
+# or positions[, effort] for the trajectory to be executed.
+# All specified values are in the same order as the joint names in JointTrajectory.msg
+
+float64[] positions
+float64[] velocities
+float64[] accelerations
+float64[] effort
+duration time_from_start
+```
+</details>
+
 ### ttl_driver/CalibrationStatus
 
 Message · source `niryo_robot_hardware_stack/ttl_driver/msg/CalibrationStatus.msg`  
@@ -2606,7 +5174,25 @@ Used by: [`ttlStepperCalibrationStatus`](ttl_driver.md#ttlsteppercalibrationstat
 | `ids` | `uint16[]` |  |
 | `status` | `uint16[]` |  |
 
-Constants: `CALIBRATING` = `2` (uint16), `CALIBRATED` = `4` (uint16), `CALIBRATION_ERROR` = `8` (uint16), `UNKNOWN` = `0` (uint16)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `CALIBRATING` | `uint16` | `2` |  |
+| `CALIBRATED` | `uint16` | `4` |  |
+| `CALIBRATION_ERROR` | `uint16` | `8` |  |
+| `UNKNOWN` | `uint16` | `0` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+uint16 CALIBRATING = 2
+uint16 CALIBRATED = 4
+uint16 CALIBRATION_ERROR = 8
+uint16 UNKNOWN = 0
+
+uint16[] ids
+uint16[] status
+```
+</details>
 
 ### ttl_driver/ReadCustomValue
 
@@ -2628,6 +5214,22 @@ Used by: [`readTtlRegister`](ttl_driver.md#readttlregister)
 | `value` | `int32` |  |
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# Check XL-320 and XL-430 reference doc for
+# the complete register table
+
+uint8 id
+int32 reg_address
+int32 byte_number
+---
+int32 value
+int32 status
+string message
+```
+</details>
 
 ### ttl_driver/ReadPIDValue
 
@@ -2653,6 +5255,29 @@ Used by: [`readDynamixelPid`](ttl_driver.md#readdynamixelpid)
 | `ff2_gain` | `uint16` |  |
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# Check XL-XXX motors reference doc for
+# the complete register table
+
+uint8 id
+---
+uint16 pos_p_gain
+uint16 pos_i_gain
+uint16 pos_d_gain
+
+uint16 vel_p_gain
+uint16 vel_i_gain
+
+uint16 ff1_gain
+uint16 ff2_gain
+
+int32 status
+string message
+```
+</details>
 
 ### ttl_driver/ReadVelocityProfile
 
@@ -2680,6 +5305,32 @@ Used by: [`readStepperVelocityProfile`](ttl_driver.md#readsteppervelocityprofile
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# Check stepper ttl reference doc for
+# the complete register table
+
+uint8 id
+---
+float64 v_start
+
+float64 a_1
+float64 v_1
+
+float64 a_max
+float64 v_max
+float64 d_max
+
+float64 d_1
+
+float64 v_stop
+
+int32 status
+string message
+```
+</details>
+
 ### ttl_driver/WriteCustomValue
 
 Service · source `niryo_robot_hardware_stack/ttl_driver/srv/WriteCustomValue.srv`  
@@ -2700,6 +5351,22 @@ Used by: [`writeTtlRegister`](ttl_driver.md#writettlregister)
 |---|---|---|
 | `status` | `int32` |  |
 | `message` | `string` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# Check XL-320 and XL-430 reference doc for
+# the complete register table
+
+uint8 id
+int32 value
+int32 reg_address
+int32 byte_number
+---
+int32 status
+string message
+```
+</details>
 
 ### ttl_driver/WritePIDValue
 
@@ -2728,6 +5395,32 @@ Used by: [`writeDynamixelPid`](ttl_driver.md#writedynamixelpid)
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# Check XL-XXX motors reference doc for
+# the complete register table
+
+uint8 id
+uint16 pos_p_gain
+uint16 pos_i_gain
+uint16 pos_d_gain
+
+uint16 vel_p_gain
+uint16 vel_i_gain
+
+uint16 ff1_gain
+uint16 ff2_gain
+
+# vel and acc profile for dxl
+uint32 vel_profile
+uint32 acc_profile
+---
+int32 status
+string message
+```
+</details>
+
 ### ttl_driver/WriteVelocityProfile
 
 Service · source `niryo_robot_hardware_stack/ttl_driver/srv/WriteVelocityProfile.srv`  
@@ -2754,6 +5447,32 @@ Used by: [`writeStepperVelocityProfile`](ttl_driver.md#writesteppervelocityprofi
 | `status` | `int32` |  |
 | `message` | `string` |  |
 
+<details><summary>Raw definition</summary>
+
+```
+# Check stepper ttl reference doc for
+# the complete register table
+
+uint8 id
+
+float64 v_start
+
+float64 a_1
+float64 v_1
+
+float64 a_max
+float64 v_max
+float64 d_max
+
+float64 d_1
+
+float64 v_stop
+---
+int32 status
+string message
+```
+</details>
+
 ### visualization_msgs/Marker
 
 Message · external  
@@ -2777,7 +5496,74 @@ Used by: [`visualization_msgs/MarkerArray`](#visualization_msgsmarkerarray)
 | `mesh_resource` | `string` |  |
 | `mesh_use_embedded_materials` | `bool` |  |
 
-Constants: `ARROW` = `0` (uint8), `CUBE` = `1` (uint8), `SPHERE` = `2` (uint8), `CYLINDER` = `3` (uint8), `LINE_STRIP` = `4` (uint8), `LINE_LIST` = `5` (uint8), `CUBE_LIST` = `6` (uint8), `SPHERE_LIST` = `7` (uint8), `POINTS` = `8` (uint8), `TEXT_VIEW_FACING` = `9` (uint8), `MESH_RESOURCE` = `10` (uint8), `TRIANGLE_LIST` = `11` (uint8), `ADD` = `0` (uint8), `MODIFY` = `0` (uint8), `DELETE` = `2` (uint8), `DELETEALL` = `3` (uint8)
+| Constant | Type | Value | Description |
+|---|---|---|---|
+| `ARROW` | `uint8` | `0` |  |
+| `CUBE` | `uint8` | `1` |  |
+| `SPHERE` | `uint8` | `2` |  |
+| `CYLINDER` | `uint8` | `3` |  |
+| `LINE_STRIP` | `uint8` | `4` |  |
+| `LINE_LIST` | `uint8` | `5` |  |
+| `CUBE_LIST` | `uint8` | `6` |  |
+| `SPHERE_LIST` | `uint8` | `7` |  |
+| `POINTS` | `uint8` | `8` |  |
+| `TEXT_VIEW_FACING` | `uint8` | `9` |  |
+| `MESH_RESOURCE` | `uint8` | `10` |  |
+| `TRIANGLE_LIST` | `uint8` | `11` |  |
+| `ADD` | `uint8` | `0` |  |
+| `MODIFY` | `uint8` | `0` |  |
+| `DELETE` | `uint8` | `2` |  |
+| `DELETEALL` | `uint8` | `3` |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# See http://www.ros.org/wiki/rviz/DisplayTypes/Marker and http://www.ros.org/wiki/rviz/Tutorials/Markers%3A%20Basic%20Shapes for more information on using this message with rviz
+
+uint8 ARROW=0
+uint8 CUBE=1
+uint8 SPHERE=2
+uint8 CYLINDER=3
+uint8 LINE_STRIP=4
+uint8 LINE_LIST=5
+uint8 CUBE_LIST=6
+uint8 SPHERE_LIST=7
+uint8 POINTS=8
+uint8 TEXT_VIEW_FACING=9
+uint8 MESH_RESOURCE=10
+uint8 TRIANGLE_LIST=11
+
+uint8 ADD=0
+uint8 MODIFY=0
+uint8 DELETE=2
+uint8 DELETEALL=3
+
+Header header                        # header for time/frame information
+string ns                            # Namespace to place this object in... used in conjunction with id to create a unique name for the object
+int32 id 		                         # object ID useful in conjunction with the namespace for manipulating and deleting the object later
+int32 type 		                       # Type of object
+int32 action 	                       # 0 add/modify an object, 1 (deprecated), 2 deletes an object, 3 deletes all objects
+geometry_msgs/Pose pose                 # Pose of the object
+geometry_msgs/Vector3 scale             # Scale of the object 1,1,1 means default (usually 1 meter square)
+std_msgs/ColorRGBA color             # Color [0.0-1.0]
+duration lifetime                    # How long the object should last before being automatically deleted.  0 means forever
+bool frame_locked                    # If this marker should be frame-locked, i.e. retransformed into its frame every timestep
+
+#Only used if the type specified has some use for them (eg. POINTS, LINE_STRIP, ...)
+geometry_msgs/Point[] points
+#Only used if the type specified has some use for them (eg. POINTS, LINE_STRIP, ...)
+#number of colors must either be 0 or equal to the number of points
+#NOTE: alpha is not yet used
+std_msgs/ColorRGBA[] colors
+
+# NOTE: only used for text markers
+string text
+
+# NOTE: only used for MESH_RESOURCE markers
+string mesh_resource
+bool mesh_use_embedded_materials
+```
+</details>
 
 ### visualization_msgs/MarkerArray
 
@@ -2787,3 +5573,10 @@ Used by: [`visualizationMarkersStream`](arm_commander.md#visualizationmarkersstr
 | Field | Type | Description |
 |---|---|---|
 | `markers` | [`visualization_msgs/Marker[]`](#visualization_msgsmarker) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+Marker[] markers
+```
+</details>

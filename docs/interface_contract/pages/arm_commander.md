@@ -47,7 +47,7 @@ _Generated from `components/arm_commander.yaml` — do not edit._
 `#arm_commander`
 
 **Action** (server) · `/niryo_robot_arm_commander/robot_action`  
-Type: [`niryo_robot_arm_commander/RobotMove`](types.md#niryo_robot_arm_commanderrobotmoveaction) · audience: clients, modbus
+Type: [`niryo_robot_arm_commander/RobotMoveAction`](types.md#niryo_robot_arm_commanderrobotmoveaction) · audience: clients, modbus
 
 Main motion interface: plans and executes one arm move command (joints, pose, linear, shift, trajectory, spiral, circle). Positions in m, angles in rad, poses are TCP poses in the world frame.
 

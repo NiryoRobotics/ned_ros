@@ -69,7 +69,7 @@ def test_equal_sign_in_a_comment_does_not_make_a_constant():
 
 # --- Parser: constants -----------------------------------------------------------------------------
 def test_constants_are_typed_and_separate_from_the_fields():
-    parsed = message('int8 NORMAL = 0\nint8 LOW=-1 # too low\nfloat32 RATIO=0.5\nbool ON=True\nuint8 MASK=0x10\n'
+    parsed = message('int8 NORMAL = 0\nint8 LOW=-1 # too low\nfloat32 RATIO=0.5\nbool ON=True\nuint8 OCTAL=010\n'
                      'int8 level\n')
     assert parsed == {
         'fields': [{'name': 'level', 'type': 'int8'}],
@@ -77,7 +77,7 @@ def test_constants_are_typed_and_separate_from_the_fields():
                       {'name': 'LOW', 'type': 'int8', 'value': -1, 'doc': 'too low'},
                       {'name': 'RATIO', 'type': 'float32', 'value': 0.5},
                       {'name': 'ON', 'type': 'bool', 'value': True},
-                      {'name': 'MASK', 'type': 'uint8', 'value': 16}]}
+                      {'name': 'OCTAL', 'type': 'uint8', 'value': 10}]}
 
 
 def test_no_constants_key_without_constant():
@@ -89,9 +89,24 @@ def test_string_constant_keeps_everything_after_the_equal_sign():
         {'name': 'PREFIX', 'type': 'string', 'value': 'tool #1 = gripper'}]
 
 
-def test_bad_constant_value_is_an_error():
+@pytest.mark.parametrize('line', ['int8 LEVEL=high', 'int8 LEVEL=0x10', 'int8 LEVEL=', 'float32 LEVEL=inf',
+                                  'float64 LEVEL=-inf', 'float32 LEVEL=nan'])
+def test_bad_constant_value_is_an_error(line):
+    # as genmsg: integers are decimal only; inf and nan have no JSON form
     with pytest.raises(t.TypeDefinitionError, match='LEVEL'):
-        message('int8 LEVEL=high')
+        message(line)
+
+
+@pytest.mark.parametrize('line', ['= 3', 'int32 = 3', '=', 'int32[] X=3'])
+def test_malformed_constant_line_is_an_error(line):
+    with pytest.raises(t.TypeDefinitionError, match='cannot read the line'):
+        message(line)
+
+
+def test_catalog_json_refuses_a_value_json_cannot_hold():
+    with pytest.raises(ValueError):
+        t.render_catalog({'p/T': {'kind': 'message', 'source': 'external', 'fields': [],
+                                  'constants': [{'name': 'X', 'type': 'float32', 'value': float('nan')}]}})
 
 
 # --- Parser: services and actions ------------------------------------------------------------------
@@ -142,6 +157,40 @@ def test_catalog_key_of_an_action_is_the_action_type():
     assert t.catalog_key(entry(kind='action', type='pkg_a/Move')) == 'pkg_a/MoveAction'
 
 
+COMPONENTS = [
+    {'_file': 'alpha.yaml',
+     'provides': [entry(), entry(kind='action', type='pkg_a/Move', name='/alpha/move'),
+                  entry(kind='parameter', type='int'), entry(schema='string data'),
+                  entry(kind='service', type='rosapi/*')],
+     'uses': [entry(kind='service', type='pkg_a/Do', name='/beta/do_it'), entry(kind='parameter', type='bool'),
+              entry(type='nope/Nope', schema='x'), entry(type='tf/*')]},
+    {'_file': 'beta.yaml', 'provides': None},
+    {'_file': 'broken.yaml', 'provides': ['text', {'kind': 'topic'}, {'kind': 'topic', 'type': 3, 'name': '/x'},
+                                          {'type': 'pkg_a/Status', 'name': '/x'}, {'kind': 'nope', 'type': 'a/B'}],
+     'uses': 'text'},
+]
+
+
+def test_catalog_roots_are_the_provides_in_the_catalog():
+    assert t.catalog_roots(COMPONENTS) == [('pkg_a/Status', 'message', 'alpha.yaml: /alpha/status'),
+                                           ('pkg_a/Move', 'action', 'alpha.yaml: /alpha/move')]
+
+
+def test_uses_roots_follow_the_same_rule():
+    assert t.uses_roots(COMPONENTS) == [('pkg_a/Do', 'service', 'alpha.yaml: /beta/do_it')]
+
+
+def test_check_definitions_names_the_missing_types_and_who_references_them():
+    known = {('pkg_a/Do', 'service'): ('pkg_a/srv/Do.srv', 'x')}
+    t.check_definitions([('pkg_a/Do', 'service', 'a')], lambda name, kind: known.get((name, kind)))
+    with pytest.raises(t.TypeDefinitionError) as exc:
+        t.check_definitions([('pkg_a/Do', 'service', 'a'), ('nope/Nope', 'message', 'alpha.yaml: /n'),
+                             ('nope/Nope', 'message', 'beta.yaml: /n'), ('pkg_a/Do', 'message', 'c')],
+                            lambda name, kind: known.get((name, kind)))
+    assert str(exc.value) == ('nope/Nope: definition not found (referenced by alpha.yaml: /n, beta.yaml: /n)\n'
+                              'pkg_a/Do: definition not found (referenced by c)')
+
+
 # --- Catalog ---------------------------------------------------------------------------------------
 DEFINITIONS = {
     ('pkg_a/Status', 'message'): ('pkg_a/msg/Status.msg', 'Header header\nMotor[] motors\nint32 temp # Celsius\n'),
@@ -158,7 +207,7 @@ def lookup(type_name, kind):
 
 
 def test_catalog_holds_the_closure_of_the_nested_types_sorted():
-    catalog = t.build_catalog([('pkg_a/Status', 'message', 'alpha.yaml: /alpha/status')], lookup)
+    catalog, _ = t.build_catalog([('pkg_a/Status', 'message', 'alpha.yaml: /alpha/status')], lookup)
     assert list(catalog) == ['geometry_msgs/Point', 'pkg_a/Motor', 'pkg_a/Status', 'std_msgs/Header']
     assert catalog['pkg_a/Status'] == {
         'kind': 'message', 'source': 'pkg_a/msg/Status.msg',
@@ -169,7 +218,7 @@ def test_catalog_holds_the_closure_of_the_nested_types_sorted():
 
 
 def test_catalog_service_and_action():
-    catalog = t.build_catalog([('pkg_a/Do', 'service', 'x'), ('pkg_a/Move', 'action', 'y')], lookup)
+    catalog, _ = t.build_catalog([('pkg_a/Do', 'service', 'x'), ('pkg_a/Move', 'action', 'y')], lookup)
     assert list(catalog) == ['geometry_msgs/Point', 'pkg_a/Do', 'pkg_a/Motor', 'pkg_a/MoveAction']
     assert catalog['pkg_a/Do'] == {'kind': 'service', 'source': 'pkg_a/srv/Do.srv',
                                    'request': {'fields': [{'name': 'value', 'type': 'int32'}]},
@@ -180,11 +229,40 @@ def test_catalog_service_and_action():
 
 
 def test_every_field_type_of_the_catalog_is_a_primitive_or_a_catalog_type():
-    catalog = t.build_catalog([(name, kind, 'x') for name, kind in DEFINITIONS], lookup)
+    catalog, _ = t.build_catalog([(name, kind, 'x') for name, kind in DEFINITIONS], lookup)
     for definition in catalog.values():
         for field_type in t.referenced_types(definition):
             assert field_type in catalog
     assert t.referenced_types(catalog['pkg_a/Status']) == ['std_msgs/Header', 'pkg_a/Motor']
+
+
+def test_catalog_gives_the_raw_definition_of_each_type():
+    catalog, texts = t.build_catalog([('pkg_a/Move', 'action', 'x')], lookup)
+    assert sorted(texts) == sorted(catalog)
+    assert texts['pkg_a/MoveAction'] == 'Motor motor\n---\nint32 status\n---\n'
+
+
+def test_same_key_as_a_message_and_as_a_service_is_rejected():
+    definitions = dict(DEFINITIONS)
+    definitions[('pkg_a/Do', 'message')] = ('pkg_a/msg/Do.msg', 'int32 a\n')
+    with pytest.raises(t.TypeDefinitionError) as exc:
+        t.build_catalog([('pkg_a/Do', 'service', 'beta.yaml: /beta/do_it'),
+                         ('pkg_a/Do', 'message', 'alpha.yaml: /alpha/status')],
+                        lambda name, kind: definitions.get((name, kind)))
+    assert str(exc.value) == ('pkg_a/Do: service for beta.yaml: /beta/do_it and message for '
+                              'alpha.yaml: /alpha/status, the catalog has one entry per name')
+
+
+@pytest.mark.parametrize('action_first', [True, False])
+def test_field_type_named_as_an_action_key_is_rejected(action_first):
+    definitions = dict(DEFINITIONS)
+    definitions[('pkg_a/Wrapper', 'message')] = ('pkg_a/msg/Wrapper.msg', 'MoveAction action\n')
+    definitions[('pkg_a/MoveAction', 'message')] = ('pkg_a/msg/MoveAction.msg', 'int32 a\n')
+    roots = [('pkg_a/Move', 'action', 'beta.yaml: /beta/move'), ('pkg_a/Wrapper', 'message', 'alpha.yaml: /alpha/w')]
+    with pytest.raises(t.TypeDefinitionError) as exc:
+        t.build_catalog(roots if action_first else roots[::-1], lambda name, kind: definitions.get((name, kind)))
+    assert str(exc.value).startswith('pkg_a/MoveAction: ')
+    assert 'action for beta.yaml: /beta/move' in str(exc.value) and 'message for pkg_a/Wrapper' in str(exc.value)
 
 
 def test_missing_root_type_names_the_type_and_the_interface():
@@ -209,7 +287,7 @@ def test_parse_error_names_the_type():
 
 
 def test_catalog_json_is_deterministic_and_has_the_primitives():
-    catalog = t.build_catalog([('pkg_a/Status', 'message', 'x')], lookup)
+    catalog, _ = t.build_catalog([('pkg_a/Status', 'message', 'x')], lookup)
     text = t.render_catalog(catalog)
     assert text.endswith('}\n') and '\r' not in text
     data = json.loads(text)
@@ -248,7 +326,7 @@ def test_resolver_unknown_type_is_none():
 
 
 def test_catalog_from_the_workspace_fixture():
-    catalog = t.build_catalog([('pkg_a/Move', 'action', 'x')], t.TypeResolver(WS, {}).lookup)
+    catalog, _ = t.build_catalog([('pkg_a/Move', 'action', 'x')], t.TypeResolver(WS, {}).lookup)
     assert list(catalog) == ['pkg_a/Motor', 'pkg_a/MoveAction']
     assert catalog['pkg_a/MoveAction']['goal'] == {
         'fields': [{'name': 'motor', 'type': 'pkg_a/Motor', 'doc': 'motor to move'}],
@@ -258,14 +336,15 @@ def test_catalog_from_the_workspace_fixture():
 # --- Types page ------------------------------------------------------------------------------------
 @pytest.fixture
 def page():
-    catalog = t.build_catalog([('pkg_a/Status', 'message', 'x'), ('pkg_a/Do', 'service', 'x'),
-                               ('pkg_a/Move', 'action', 'x')], t.TypeResolver(WS, DEFINITIONS_EXTERNAL).lookup)
+    catalog, texts = t.build_catalog([('pkg_a/Status', 'message', 'x'), ('pkg_a/Do', 'service', 'x'),
+                                      ('pkg_a/Move', 'action', 'x'), ('std_msgs/Empty', 'message', 'x')],
+                                     t.TypeResolver(WS, DEFINITIONS_EXTERNAL).lookup)
     interfaces = {'pkg_a/Status': [('alphaStatus', 'alpha.md#alphastatus'), ('betaStatus', 'beta.md#betastatus')],
                   'pkg_a/MoveAction': [('moveAlpha', 'alpha.md#movealpha')]}
-    return t.render_types_page(catalog, interfaces)
+    return t.render_types_page(catalog, interfaces, texts)
 
 
-DEFINITIONS_EXTERNAL = {'std_msgs/Header': 'uint32 seq\ntime stamp\nstring frame_id'}
+DEFINITIONS_EXTERNAL = {'std_msgs/Header': 'uint32 seq\ntime stamp\nstring frame_id', 'std_msgs/Empty': ''}
 
 
 def section(page, type_name):
@@ -280,7 +359,7 @@ def test_types_page_has_one_section_per_type(page):
     for name in ('pkg_a/Do', 'pkg_a/Motor', 'pkg_a/MoveAction', 'pkg_a/Status', 'std_msgs/Header'):
         assert '\n### {}\n'.format(name) in page
     assert page.index('### pkg_a/Do') < page.index('### pkg_a/Motor') < page.index('### std_msgs/Header')
-    assert page.endswith('|\n') and 'do not edit' in page
+    assert page.endswith('</details>\n') and 'do not edit' in page
 
 
 def test_types_page_kind_and_source(page):
@@ -312,9 +391,27 @@ def test_types_page_sub_tables_and_constants(page):
     assert do.index('**Request**') < do.index('| `value` | `int32` |') < do.index('**Response**')
     move = section(page, 'pkg_a/MoveAction')
     assert move.index('**Goal**') < move.index('**Result**') < move.index('**Feedback**')
-    assert 'Constants: `LABEL` = `"axis #1"` (string)' in move
     assert '**Feedback**\n\nNo field.' in move
-    assert 'Constants: `NORMAL` = `0` (int8), `HOT` = `1` (int8): above the limit' in section(page, 'pkg_a/Status')
+    assert ('| Constant | Type | Value | Description |\n|---|---|---|---|\n'
+            '| `LABEL` | `string` | `"axis #1"` |  |\n') in move.split('**Result**')[0]
+    assert ('| `NORMAL` | `int8` | `0` |  |\n| `HOT` | `int8` | `1` | above the limit |\n'
+            in section(page, 'pkg_a/Status'))
+    assert '| Constant |' not in do
+
+
+def test_types_page_shows_the_raw_definition_collapsed(page):
+    # the comments written above the fields are read there; leading and trailing blank lines are dropped
+    assert section(page, 'pkg_a/Status').endswith(
+        '<details><summary>Raw definition</summary>\n\n```\n# Copyright 2020 Niryo\n\nint8 NORMAL = 0\n'
+        'int8 HOT = 1  # above the limit\n\nHeader header\npkg_a/Motor[] motors\nint32 temp  # in Celsius | raw\n'
+        'float64[9] covariance\n```\n</details>\n')
+    assert '# goal\nstring LABEL=axis #1\n' in section(page, 'pkg_a/MoveAction')
+    assert 'Raw definition' not in section(page, 'std_msgs/Empty')
+
+
+def test_types_page_explains_the_actions(page):
+    intro = page.split('## Types')[0]
+    assert 'ActionGoal' in intro and 'ActionResult' in intro and 'ActionFeedback' in intro
 
 
 def test_types_page_lists_the_primitives(page):
@@ -325,4 +422,4 @@ def test_types_whose_anchors_collide_are_rejected():
     catalog = {'ab/C': {'kind': 'message', 'source': 'external', 'fields': []},
                'a/bc': {'kind': 'message', 'source': 'external', 'fields': []}}
     with pytest.raises(t.TypeDefinitionError, match='ab/C.*a/bc|a/bc.*ab/C'):
-        t.render_types_page(catalog, {})
+        t.render_types_page(catalog, {}, {})

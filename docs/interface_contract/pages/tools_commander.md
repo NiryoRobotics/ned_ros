@@ -28,7 +28,7 @@ _Generated from `components/tools_commander.yaml` — do not edit._
 `#tools_commander`
 
 **Action** (server) · `/niryo_robot_tools_commander/action_server`  
-Type: [`niryo_robot_tools_commander/Tool`](types.md#niryo_robot_tools_commandertoolaction) · audience: clients, modbus
+Type: [`niryo_robot_tools_commander/ToolAction`](types.md#niryo_robot_tools_commandertoolaction) · audience: clients, modbus
 
 Execute a command on the current tool: open / close a gripper, pull / push air with a vacuum pump, set up / activate / deactivate a digital IO tool (electromagnet).
 

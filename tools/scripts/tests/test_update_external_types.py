@@ -77,19 +77,59 @@ def test_external_action_is_keyed_by_its_base_name_and_brings_its_nested_types(c
     assert run(contract, share) == 0
     types = external(contract)
     assert sorted(types) == ['ext_msgs/Follow', 'geometry_msgs/Point', 'geometry_msgs/PointStamped',
-                             'std_msgs/Header', 'std_msgs/String']
+                             'std_msgs/Header', 'std_msgs/String', 'std_srvs/Trigger']
     assert types['ext_msgs/Follow'] == 'geometry_msgs/PointStamped target\n---\n---\nstring LABEL=a #1'
     assert types['geometry_msgs/PointStamped'] == '\nHeader header\nPoint point'
 
 
-def test_schema_and_wildcard_entries_and_uses_are_left_out(contract, share):
+def test_schema_and_wildcard_entries_are_left_out(contract, share):
     def change(d):
         d['provides'][0].update(type='nope/Nope', schema='string data')
         d['provides'].append(dict(d['provides'][0], key='callAlphaApi', type='alpha_api/*', schema=None))
-        d['uses'][0].update(type='nope/Other')
+        d['uses'] = [dict(d['uses'][0], type='nope/Other', schema='x'), dict(d['uses'][0], type='nope/*'),
+                     dict(d['uses'][0], kind='parameter', type='int')]
     edit(contract / 'components' / 'alpha.yaml', change)
     assert run(contract, share) == 0
     assert sorted(external(contract)) == ['std_srvs/Trigger']
+
+
+def test_type_of_a_uses_is_written_alone_without_the_types_it_nests(contract, share):
+    edit(contract / 'components' / 'alpha.yaml',
+         lambda d: d['uses'][0].update(kind='topic', role='subscribe', type='geometry_msgs/PointStamped'))
+    assert run(contract, share) == 0
+    types = external(contract)
+    assert sorted(types) == ['geometry_msgs/PointStamped', 'std_msgs/String', 'std_srvs/Trigger']
+    assert types['geometry_msgs/PointStamped'] == '\nHeader header\nPoint point'
+
+
+def test_workspace_type_of_a_uses_is_not_written(contract, share):
+    edit(contract / 'components' / 'alpha.yaml',
+         lambda d: d['uses'][0].update(kind='topic', role='subscribe', type='pkg_a/Motor'))
+    assert run(contract, share) == 0
+    assert sorted(external(contract)) == ['std_msgs/String', 'std_srvs/Trigger']
+
+
+def test_uses_type_missing_from_the_ros_installation_returns_2(contract, share, capsys):
+    edit(contract / 'components' / 'alpha.yaml', lambda d: d['uses'][0].update(type='nope/Other'))
+    assert run(contract, share) == 2
+    assert 'nope/Other: definition not found (referenced by alpha.yaml: /beta/do_it)' in capsys.readouterr().out
+    assert not (contract / 'external_types.yaml').exists()
+
+
+def test_malformed_entries_do_not_crash(contract, share):
+    def change(d):
+        d['provides'] += ['text', {'kind': 'topic'}, {'type': 'std_msgs/Unused'}]
+        d['uses'] = None
+    edit(contract / 'components' / 'alpha.yaml', change)
+    assert run(contract, share) == 0
+    assert sorted(external(contract)) == ['std_msgs/String', 'std_srvs/Trigger']
+
+
+@pytest.mark.parametrize('content', ['- a list\n', 'component: [unclosed\n', ''])
+def test_malformed_component_file_returns_2(contract, share, capsys, content):
+    (contract / 'components' / 'alpha.yaml').write_text(content, encoding='utf-8')
+    assert run(contract, share) == 2
+    assert 'alpha.yaml' in capsys.readouterr().out
 
 
 def test_file_is_sorted_in_literal_blocks_and_stable(contract, share):

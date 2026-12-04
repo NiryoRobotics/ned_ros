@@ -36,7 +36,7 @@ Position (rad), velocity and effort of joint_1..joint_6 as read by the hardware 
 `#ros_control`
 
 **Action** (server, Feedback 10 Hz) · `/niryo_robot_follow_joint_trajectory_controller/follow_joint_trajectory`  
-Type: [`control_msgs/FollowJointTrajectory`](types.md#control_msgsfollowjointtrajectoryaction) · audience: clients, internal
+Type: [`control_msgs/FollowJointTrajectoryAction`](types.md#control_msgsfollowjointtrajectoryaction) · audience: clients, internal
 
 Execute a joint trajectory (partial joints goals allowed). The commands are written to the motors only when the learning mode is off and the robot is calibrated.
 
