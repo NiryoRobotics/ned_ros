@@ -1,0 +1,5651 @@
+{
+  "primitives": {
+    "bool": "JSON boolean",
+    "int8": "JSON number (integer)",
+    "uint8": "JSON number (integer)",
+    "int16": "JSON number (integer)",
+    "uint16": "JSON number (integer)",
+    "int32": "JSON number (integer)",
+    "uint32": "JSON number (integer)",
+    "int64": "JSON number (integer); not exact above 2^53 in JavaScript",
+    "uint64": "JSON number (integer); not exact above 2^53 in JavaScript",
+    "float32": "JSON number; NaN and infinity are sent as null",
+    "float64": "JSON number; NaN and infinity are sent as null",
+    "string": "JSON string",
+    "time": "JSON object {\"secs\": integer, \"nsecs\": integer}",
+    "duration": "JSON object {\"secs\": integer, \"nsecs\": integer}",
+    "char": "JSON number (integer); deprecated alias of uint8",
+    "byte": "JSON number (integer); deprecated alias of int8",
+    "uint8[]": "base64 JSON string in the messages sent by rosbridge, fixed-size arrays included; in the messages it receives, rosbridge takes a base64 string or an array of numbers",
+    "char[]": "base64 JSON string in the messages sent by rosbridge, fixed-size arrays included; in the messages it receives, rosbridge takes a base64 string or an array of numbers"
+  },
+  "types": {
+    "control_msgs/FollowJointTrajectoryAction": {
+      "kind": "action",
+      "source": "external",
+      "goal": {
+        "fields": [
+          {
+            "name": "trajectory",
+            "type": "trajectory_msgs/JointTrajectory"
+          },
+          {
+            "name": "path_tolerance",
+            "type": "control_msgs/JointTolerance",
+            "array": true
+          },
+          {
+            "name": "goal_tolerance",
+            "type": "control_msgs/JointTolerance",
+            "array": true
+          },
+          {
+            "name": "goal_time_tolerance",
+            "type": "duration"
+          }
+        ]
+      },
+      "result": {
+        "fields": [
+          {
+            "name": "error_code",
+            "type": "int32"
+          },
+          {
+            "name": "error_string",
+            "type": "string"
+          }
+        ],
+        "constants": [
+          {
+            "name": "SUCCESSFUL",
+            "type": "int32",
+            "value": 0
+          },
+          {
+            "name": "INVALID_GOAL",
+            "type": "int32",
+            "value": -1
+          },
+          {
+            "name": "INVALID_JOINTS",
+            "type": "int32",
+            "value": -2
+          },
+          {
+            "name": "OLD_HEADER_TIMESTAMP",
+            "type": "int32",
+            "value": -3
+          },
+          {
+            "name": "PATH_TOLERANCE_VIOLATED",
+            "type": "int32",
+            "value": -4
+          },
+          {
+            "name": "GOAL_TOLERANCE_VIOLATED",
+            "type": "int32",
+            "value": -5
+          }
+        ]
+      },
+      "feedback": {
+        "fields": [
+          {
+            "name": "header",
+            "type": "std_msgs/Header"
+          },
+          {
+            "name": "joint_names",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "desired",
+            "type": "trajectory_msgs/JointTrajectoryPoint"
+          },
+          {
+            "name": "actual",
+            "type": "trajectory_msgs/JointTrajectoryPoint"
+          },
+          {
+            "name": "error",
+            "type": "trajectory_msgs/JointTrajectoryPoint"
+          }
+        ]
+      }
+    },
+    "control_msgs/JointTolerance": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "position",
+          "type": "float64",
+          "doc": "in radians or meters (for a revolute or prismatic joint, respectively)"
+        },
+        {
+          "name": "velocity",
+          "type": "float64",
+          "doc": "in rad/sec or m/sec"
+        },
+        {
+          "name": "acceleration",
+          "type": "float64",
+          "doc": "in rad/sec^2 or m/sec^2"
+        }
+      ]
+    },
+    "control_msgs/JointTrajectoryControllerState": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "joint_names",
+          "type": "string",
+          "array": true
+        },
+        {
+          "name": "desired",
+          "type": "trajectory_msgs/JointTrajectoryPoint"
+        },
+        {
+          "name": "actual",
+          "type": "trajectory_msgs/JointTrajectoryPoint"
+        },
+        {
+          "name": "error",
+          "type": "trajectory_msgs/JointTrajectoryPoint",
+          "doc": "Redundant, but useful"
+        }
+      ]
+    },
+    "control_msgs/QueryTrajectoryState": {
+      "kind": "service",
+      "source": "external",
+      "request": {
+        "fields": [
+          {
+            "name": "time",
+            "type": "time"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "position",
+            "type": "float64",
+            "array": true
+          },
+          {
+            "name": "velocity",
+            "type": "float64",
+            "array": true
+          },
+          {
+            "name": "acceleration",
+            "type": "float64",
+            "array": true
+          }
+        ]
+      }
+    },
+    "controller_manager_msgs/ControllerState": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "type": "string"
+        },
+        {
+          "name": "claimed_resources",
+          "type": "controller_manager_msgs/HardwareInterfaceResources",
+          "array": true
+        }
+      ]
+    },
+    "controller_manager_msgs/HardwareInterfaceResources": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "hardware_interface",
+          "type": "string"
+        },
+        {
+          "name": "resources",
+          "type": "string",
+          "array": true
+        }
+      ]
+    },
+    "controller_manager_msgs/ListControllerTypes": {
+      "kind": "service",
+      "source": "external",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "types",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "base_classes",
+            "type": "string",
+            "array": true
+          }
+        ]
+      }
+    },
+    "controller_manager_msgs/ListControllers": {
+      "kind": "service",
+      "source": "external",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "controller",
+            "type": "controller_manager_msgs/ControllerState",
+            "array": true
+          }
+        ]
+      }
+    },
+    "controller_manager_msgs/LoadController": {
+      "kind": "service",
+      "source": "external",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "ok",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "controller_manager_msgs/ReloadControllerLibraries": {
+      "kind": "service",
+      "source": "external",
+      "request": {
+        "fields": [
+          {
+            "name": "force_kill",
+            "type": "bool"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "ok",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "controller_manager_msgs/SwitchController": {
+      "kind": "service",
+      "source": "external",
+      "request": {
+        "fields": [
+          {
+            "name": "start_controllers",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "stop_controllers",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "strictness",
+            "type": "int32"
+          },
+          {
+            "name": "start_asap",
+            "type": "bool"
+          },
+          {
+            "name": "timeout",
+            "type": "float64"
+          }
+        ],
+        "constants": [
+          {
+            "name": "BEST_EFFORT",
+            "type": "int32",
+            "value": 1
+          },
+          {
+            "name": "STRICT",
+            "type": "int32",
+            "value": 2
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "ok",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "controller_manager_msgs/UnloadController": {
+      "kind": "service",
+      "source": "external",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "ok",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "conveyor_interface/ControlConveyor": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/conveyor_interface/srv/ControlConveyor.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          },
+          {
+            "name": "control_on",
+            "type": "bool"
+          },
+          {
+            "name": "speed",
+            "type": "int16"
+          },
+          {
+            "name": "direction",
+            "type": "int8"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "conveyor_interface/ConveyorFeedback": {
+      "kind": "message",
+      "source": "niryo_robot_hardware_stack/conveyor_interface/msg/ConveyorFeedback.msg",
+      "fields": [
+        {
+          "name": "conveyor_id",
+          "type": "uint8"
+        },
+        {
+          "name": "connection_state",
+          "type": "bool"
+        },
+        {
+          "name": "running",
+          "type": "bool"
+        },
+        {
+          "name": "speed",
+          "type": "int16"
+        },
+        {
+          "name": "direction",
+          "type": "int8"
+        }
+      ]
+    },
+    "conveyor_interface/ConveyorFeedbackArray": {
+      "kind": "message",
+      "source": "niryo_robot_hardware_stack/conveyor_interface/msg/ConveyorFeedbackArray.msg",
+      "fields": [
+        {
+          "name": "conveyors",
+          "type": "conveyor_interface/ConveyorFeedback",
+          "array": true
+        }
+      ]
+    },
+    "conveyor_interface/GetHardwareId": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/conveyor_interface/srv/GetHardwareId.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "hardware_id",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "conveyor_interface/SetConveyor": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/conveyor_interface/srv/SetConveyor.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "uint8"
+          },
+          {
+            "name": "id",
+            "type": "uint8"
+          }
+        ],
+        "constants": [
+          {
+            "name": "ADD",
+            "type": "uint8",
+            "value": 1
+          },
+          {
+            "name": "REMOVE",
+            "type": "uint8",
+            "value": 2
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "int16"
+          },
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "hardware_id",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "end_effector_interface/EEButtonStatus": {
+      "kind": "message",
+      "source": "niryo_robot_hardware_stack/end_effector_interface/msg/EEButtonStatus.msg",
+      "fields": [
+        {
+          "name": "action",
+          "type": "uint8"
+        }
+      ],
+      "constants": [
+        {
+          "name": "HANDLE_HELD_ACTION",
+          "type": "uint8",
+          "value": 0
+        },
+        {
+          "name": "LONG_PUSH_ACTION",
+          "type": "uint8",
+          "value": 1
+        },
+        {
+          "name": "SINGLE_PUSH_ACTION",
+          "type": "uint8",
+          "value": 2
+        },
+        {
+          "name": "DOUBLE_PUSH_ACTION",
+          "type": "uint8",
+          "value": 3
+        },
+        {
+          "name": "NO_ACTION",
+          "type": "uint8",
+          "value": 100
+        }
+      ]
+    },
+    "end_effector_interface/EEIOState": {
+      "kind": "message",
+      "source": "niryo_robot_hardware_stack/end_effector_interface/msg/EEIOState.msg",
+      "fields": [
+        {
+          "name": "digital_input",
+          "type": "bool"
+        },
+        {
+          "name": "digital_output",
+          "type": "bool"
+        }
+      ]
+    },
+    "end_effector_interface/SetEEDigitalOut": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/end_effector_interface/srv/SetEEDigitalOut.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "data",
+            "type": "bool"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "state",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "geometry_msgs/Point": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "x",
+          "type": "float64"
+        },
+        {
+          "name": "y",
+          "type": "float64"
+        },
+        {
+          "name": "z",
+          "type": "float64"
+        }
+      ]
+    },
+    "geometry_msgs/Pose": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "position",
+          "type": "geometry_msgs/Point"
+        },
+        {
+          "name": "orientation",
+          "type": "geometry_msgs/Quaternion"
+        }
+      ]
+    },
+    "geometry_msgs/PoseStamped": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "pose",
+          "type": "geometry_msgs/Pose"
+        }
+      ]
+    },
+    "geometry_msgs/Quaternion": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "x",
+          "type": "float64"
+        },
+        {
+          "name": "y",
+          "type": "float64"
+        },
+        {
+          "name": "z",
+          "type": "float64"
+        },
+        {
+          "name": "w",
+          "type": "float64"
+        }
+      ]
+    },
+    "geometry_msgs/Transform": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "translation",
+          "type": "geometry_msgs/Vector3"
+        },
+        {
+          "name": "rotation",
+          "type": "geometry_msgs/Quaternion"
+        }
+      ]
+    },
+    "geometry_msgs/TransformStamped": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "child_frame_id",
+          "type": "string",
+          "doc": "the frame id of the child frame"
+        },
+        {
+          "name": "transform",
+          "type": "geometry_msgs/Transform"
+        }
+      ]
+    },
+    "geometry_msgs/Twist": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "linear",
+          "type": "geometry_msgs/Vector3"
+        },
+        {
+          "name": "angular",
+          "type": "geometry_msgs/Vector3"
+        }
+      ]
+    },
+    "geometry_msgs/Vector3": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "x",
+          "type": "float64"
+        },
+        {
+          "name": "y",
+          "type": "float64"
+        },
+        {
+          "name": "z",
+          "type": "float64"
+        }
+      ]
+    },
+    "joints_interface/FactoryCalibration": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/joints_interface/srv/FactoryCalibration.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "command",
+            "type": "uint8"
+          },
+          {
+            "name": "ids",
+            "type": "uint8",
+            "array": true
+          }
+        ],
+        "constants": [
+          {
+            "name": "START",
+            "type": "int8",
+            "value": 2
+          },
+          {
+            "name": "STOP",
+            "type": "int8",
+            "value": 4
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/ArmMoveCommand": {
+      "kind": "message",
+      "source": "niryo_robot_arm_commander/msg/ArmMoveCommand.msg",
+      "fields": [
+        {
+          "name": "cmd_type",
+          "type": "int32"
+        },
+        {
+          "name": "tcp_version",
+          "type": "int32"
+        },
+        {
+          "name": "joints",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "position",
+          "type": "geometry_msgs/Point"
+        },
+        {
+          "name": "rpy",
+          "type": "niryo_robot_msgs/RPY"
+        },
+        {
+          "name": "orientation",
+          "type": "geometry_msgs/Quaternion"
+        },
+        {
+          "name": "shift",
+          "type": "niryo_robot_arm_commander/ShiftPose"
+        },
+        {
+          "name": "list_poses",
+          "type": "geometry_msgs/Pose",
+          "array": true
+        },
+        {
+          "name": "dist_smoothing",
+          "type": "float32"
+        },
+        {
+          "name": "trajectory",
+          "type": "trajectory_msgs/JointTrajectory"
+        },
+        {
+          "name": "args",
+          "type": "float64",
+          "array": true
+        }
+      ],
+      "constants": [
+        {
+          "name": "JOINTS",
+          "type": "int32",
+          "value": 0,
+          "doc": "uses joints"
+        },
+        {
+          "name": "POSE",
+          "type": "int32",
+          "value": 1,
+          "doc": "uses position and rpy"
+        },
+        {
+          "name": "POSITION",
+          "type": "int32",
+          "value": 2,
+          "doc": "uses position"
+        },
+        {
+          "name": "RPY",
+          "type": "int32",
+          "value": 3,
+          "doc": "uses rpy"
+        },
+        {
+          "name": "POSE_QUAT",
+          "type": "int32",
+          "value": 4,
+          "doc": "uses position and orientation"
+        },
+        {
+          "name": "LINEAR_POSE",
+          "type": "int32",
+          "value": 5,
+          "doc": "uses position and rpy"
+        },
+        {
+          "name": "SHIFT_POSE",
+          "type": "int32",
+          "value": 6,
+          "doc": "uses shift"
+        },
+        {
+          "name": "SHIFT_LINEAR_POSE",
+          "type": "int32",
+          "value": 7,
+          "doc": "uses shift"
+        },
+        {
+          "name": "EXECUTE_TRAJ",
+          "type": "int32",
+          "value": 8,
+          "doc": "uses dist_smoothing, list_poses"
+        },
+        {
+          "name": "DRAW_SPIRAL",
+          "type": "int32",
+          "value": 9
+        },
+        {
+          "name": "DRAW_CIRCLE",
+          "type": "int32",
+          "value": 10
+        },
+        {
+          "name": "EXECUTE_FULL_TRAJ",
+          "type": "int32",
+          "value": 11
+        },
+        {
+          "name": "EXECUTE_RAW_TRAJ",
+          "type": "int32",
+          "value": 12
+        },
+        {
+          "name": "LEGACY",
+          "type": "int32",
+          "value": 1
+        },
+        {
+          "name": "DH_CONVENTION",
+          "type": "int32",
+          "value": 2
+        }
+      ]
+    },
+    "niryo_robot_arm_commander/CommandJog": {
+      "kind": "message",
+      "source": "niryo_robot_arm_commander/msg/CommandJog.msg",
+      "fields": [
+        {
+          "name": "cmd",
+          "type": "int32"
+        },
+        {
+          "name": "shift_values",
+          "type": "float32",
+          "array": true
+        },
+        {
+          "name": "reference_frame",
+          "type": "string"
+        }
+      ],
+      "constants": [
+        {
+          "name": "JOINTS_SHIFT",
+          "type": "int32",
+          "value": 1
+        },
+        {
+          "name": "POSE_SHIFT",
+          "type": "int32",
+          "value": 2
+        }
+      ]
+    },
+    "niryo_robot_arm_commander/ComputeTrajectory": {
+      "kind": "service",
+      "source": "niryo_robot_arm_commander/srv/ComputeTrajectory.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "list_poses",
+            "type": "geometry_msgs/Pose",
+            "array": true
+          },
+          {
+            "name": "dist_smoothing",
+            "type": "float32"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "trajectory",
+            "type": "trajectory_msgs/JointTrajectory"
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/GetFK": {
+      "kind": "service",
+      "source": "niryo_robot_arm_commander/srv/GetFK.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "joints",
+            "type": "float32",
+            "array": true
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "pose",
+            "type": "niryo_robot_msgs/RobotState"
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/GetIK": {
+      "kind": "service",
+      "source": "niryo_robot_arm_commander/srv/GetIK.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "pose",
+            "type": "niryo_robot_msgs/RobotState"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "joints",
+            "type": "float32",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/GetJointLimits": {
+      "kind": "service",
+      "source": "niryo_robot_arm_commander/srv/GetJointLimits.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "joint_limits",
+            "type": "niryo_robot_arm_commander/JointLimits",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/GetTrajectory": {
+      "kind": "service",
+      "source": "niryo_robot_arm_commander/srv/GetTrajectory.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "trajectory",
+            "type": "trajectory_msgs/JointTrajectory"
+          },
+          {
+            "name": "corrected_trajectory",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/JogShift": {
+      "kind": "service",
+      "source": "niryo_robot_arm_commander/srv/JogShift.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "int32"
+          },
+          {
+            "name": "shift_values",
+            "type": "float32",
+            "array": true
+          },
+          {
+            "name": "reference_frame",
+            "type": "string"
+          }
+        ],
+        "constants": [
+          {
+            "name": "JOINTS_SHIFT",
+            "type": "int32",
+            "value": 1
+          },
+          {
+            "name": "POSE_SHIFT",
+            "type": "int32",
+            "value": 2
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/JointLimits": {
+      "kind": "message",
+      "source": "niryo_robot_arm_commander/msg/JointLimits.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "min",
+          "type": "float64"
+        },
+        {
+          "name": "max",
+          "type": "float64"
+        }
+      ]
+    },
+    "niryo_robot_arm_commander/ManageTrajectory": {
+      "kind": "service",
+      "source": "niryo_robot_arm_commander/srv/ManageTrajectory.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "int32"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "new_name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "trajectory",
+            "type": "trajectory_msgs/JointTrajectory"
+          }
+        ],
+        "constants": [
+          {
+            "name": "DELETE_ALL",
+            "type": "int32",
+            "value": -2
+          },
+          {
+            "name": "DELETE",
+            "type": "int32",
+            "value": -1
+          },
+          {
+            "name": "SAVE",
+            "type": "int32",
+            "value": 1
+          },
+          {
+            "name": "SAVE_LAST_LEARNED",
+            "type": "int32",
+            "value": 2
+          },
+          {
+            "name": "UPDATE",
+            "type": "int32",
+            "value": 3
+          },
+          {
+            "name": "EXECUTE",
+            "type": "int32",
+            "value": 4
+          },
+          {
+            "name": "EXECUTE_REGISTERED",
+            "type": "int32",
+            "value": 5
+          },
+          {
+            "name": "GO_TO_FIRST_POINT",
+            "type": "int32",
+            "value": 6
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/PausePlanExecution": {
+      "kind": "message",
+      "source": "niryo_robot_arm_commander/msg/PausePlanExecution.msg",
+      "fields": [
+        {
+          "name": "state",
+          "type": "int8"
+        }
+      ],
+      "constants": [
+        {
+          "name": "STANDBY",
+          "type": "int8",
+          "value": 0
+        },
+        {
+          "name": "PLAY",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "PAUSE",
+          "type": "int8",
+          "value": 2
+        },
+        {
+          "name": "RESUME",
+          "type": "int8",
+          "value": 3
+        },
+        {
+          "name": "CANCEL",
+          "type": "int8",
+          "value": 4
+        },
+        {
+          "name": "PAUSE_TIMEOUT",
+          "type": "float64",
+          "value": 30.0
+        }
+      ]
+    },
+    "niryo_robot_arm_commander/RobotMoveAction": {
+      "kind": "action",
+      "source": "niryo_robot_arm_commander/action/RobotMove.action",
+      "goal": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "niryo_robot_arm_commander/ArmMoveCommand"
+          }
+        ]
+      },
+      "result": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      },
+      "feedback": {
+        "fields": [
+          {
+            "name": "state",
+            "type": "niryo_robot_msgs/RobotState"
+          }
+        ]
+      }
+    },
+    "niryo_robot_arm_commander/ShiftPose": {
+      "kind": "message",
+      "source": "niryo_robot_arm_commander/msg/ShiftPose.msg",
+      "fields": [
+        {
+          "name": "axis_number",
+          "type": "int32"
+        },
+        {
+          "name": "value",
+          "type": "float64"
+        }
+      ]
+    },
+    "niryo_robot_database/Setting": {
+      "kind": "message",
+      "source": "niryo_robot_database/msg/Setting.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "type": "string"
+        }
+      ]
+    },
+    "niryo_robot_led_ring/GetLedColors": {
+      "kind": "service",
+      "source": "niryo_robot_led_ring/srv/GetLedColors.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "led_ring_colors",
+            "type": "std_msgs/ColorRGBA",
+            "array": true
+          },
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_led_ring/LedRingAnimation": {
+      "kind": "message",
+      "source": "niryo_robot_led_ring/msg/LedRingAnimation.msg",
+      "fields": [
+        {
+          "name": "animation",
+          "type": "int32"
+        }
+      ],
+      "constants": [
+        {
+          "name": "NONE",
+          "type": "int32",
+          "value": -1
+        },
+        {
+          "name": "SOLID",
+          "type": "int32",
+          "value": 1
+        },
+        {
+          "name": "FLASHING",
+          "type": "int32",
+          "value": 2
+        },
+        {
+          "name": "ALTERNATE",
+          "type": "int32",
+          "value": 3
+        },
+        {
+          "name": "CHASE",
+          "type": "int32",
+          "value": 4
+        },
+        {
+          "name": "COLOR_WIPE",
+          "type": "int32",
+          "value": 5
+        },
+        {
+          "name": "RAINBOW",
+          "type": "int32",
+          "value": 6
+        },
+        {
+          "name": "RAINBOW_CYLE",
+          "type": "int32",
+          "value": 7
+        },
+        {
+          "name": "RAINBOW_CHASE",
+          "type": "int32",
+          "value": 8
+        },
+        {
+          "name": "GO_UP",
+          "type": "int32",
+          "value": 9
+        },
+        {
+          "name": "GO_UP_AND_DOWN",
+          "type": "int32",
+          "value": 10
+        },
+        {
+          "name": "BREATH",
+          "type": "int32",
+          "value": 11
+        },
+        {
+          "name": "SNAKE",
+          "type": "int32",
+          "value": 12
+        },
+        {
+          "name": "CUSTOM",
+          "type": "int32",
+          "value": 13
+        }
+      ]
+    },
+    "niryo_robot_led_ring/LedRingStatus": {
+      "kind": "message",
+      "source": "niryo_robot_led_ring/msg/LedRingStatus.msg",
+      "fields": [
+        {
+          "name": "led_mode",
+          "type": "int32"
+        },
+        {
+          "name": "animation_mode",
+          "type": "niryo_robot_led_ring/LedRingAnimation"
+        },
+        {
+          "name": "animation_color",
+          "type": "std_msgs/ColorRGBA",
+          "doc": "except for rainbow related animation"
+        }
+      ],
+      "constants": [
+        {
+          "name": "ROBOT_STATUS",
+          "type": "int32",
+          "value": 1
+        },
+        {
+          "name": "USER",
+          "type": "int32",
+          "value": 2
+        }
+      ]
+    },
+    "niryo_robot_led_ring/LedUser": {
+      "kind": "service",
+      "source": "niryo_robot_led_ring/srv/LedUser.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "animation_mode",
+            "type": "niryo_robot_led_ring/LedRingAnimation"
+          },
+          {
+            "name": "colors",
+            "type": "std_msgs/ColorRGBA",
+            "array": true
+          },
+          {
+            "name": "period",
+            "type": "float64",
+            "doc": "Time of 1 iteration in seconds"
+          },
+          {
+            "name": "iterations",
+            "type": "int16"
+          },
+          {
+            "name": "wait_end",
+            "type": "bool"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_led_ring/SetLedColor": {
+      "kind": "service",
+      "source": "niryo_robot_led_ring/srv/SetLedColor.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "led_id",
+            "type": "int8"
+          },
+          {
+            "name": "color",
+            "type": "std_msgs/ColorRGBA"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_metrics/GetMetric": {
+      "kind": "service",
+      "source": "niryo_robot_metrics/srv/GetMetric.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "uint8"
+          },
+          {
+            "name": "metric",
+            "type": "niryo_robot_metrics/Metric"
+          }
+        ]
+      }
+    },
+    "niryo_robot_metrics/Metric": {
+      "kind": "message",
+      "source": "niryo_robot_metrics/msg/Metric.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        },
+        {
+          "name": "unit",
+          "type": "string"
+        }
+      ]
+    },
+    "niryo_robot_msgs/AdvertiseShutdown": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/AdvertiseShutdown.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "value",
+            "type": "int8"
+          }
+        ],
+        "constants": [
+          {
+            "name": "SHUTDOWN",
+            "type": "int8",
+            "value": 1
+          },
+          {
+            "name": "REBOOT",
+            "type": "int8",
+            "value": 2
+          },
+          {
+            "name": "UPDATE",
+            "type": "int8",
+            "value": 3
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/BasicObject": {
+      "kind": "message",
+      "source": "niryo_robot_msgs/msg/BasicObject.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        }
+      ]
+    },
+    "niryo_robot_msgs/BasicObjectArray": {
+      "kind": "message",
+      "source": "niryo_robot_msgs/msg/BasicObjectArray.msg",
+      "fields": [
+        {
+          "name": "objects",
+          "type": "niryo_robot_msgs/BasicObject",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_msgs/GetBool": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/GetBool.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "value",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/GetFloatList": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/GetFloatList.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "values",
+            "type": "float32",
+            "array": true
+          },
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/GetNameDescriptionList": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/GetNameDescriptionList.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "name_list",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "description_list",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "objects",
+            "type": "niryo_robot_msgs/BasicObject",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/GetStringList": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/GetStringList.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "string_list",
+            "type": "string",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/HardwareStatus": {
+      "kind": "message",
+      "source": "niryo_robot_msgs/msg/HardwareStatus.msg",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "rpi_temperature",
+          "type": "int32"
+        },
+        {
+          "name": "hardware_version",
+          "type": "string"
+        },
+        {
+          "name": "hardware_state",
+          "type": "int8"
+        },
+        {
+          "name": "connection_up",
+          "type": "bool"
+        },
+        {
+          "name": "error_message",
+          "type": "string"
+        },
+        {
+          "name": "calibration_needed",
+          "type": "bool"
+        },
+        {
+          "name": "calibration_in_progress",
+          "type": "bool"
+        },
+        {
+          "name": "motor_names",
+          "type": "string",
+          "array": true
+        },
+        {
+          "name": "motor_types",
+          "type": "string",
+          "array": true
+        },
+        {
+          "name": "temperatures",
+          "type": "int32",
+          "array": true
+        },
+        {
+          "name": "voltages",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "hardware_errors",
+          "type": "int32",
+          "array": true
+        },
+        {
+          "name": "hardware_errors_message",
+          "type": "string",
+          "array": true
+        }
+      ],
+      "constants": [
+        {
+          "name": "ERROR",
+          "type": "int8",
+          "value": -1
+        },
+        {
+          "name": "NORMAL",
+          "type": "int8",
+          "value": 0
+        },
+        {
+          "name": "DEBUG",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "REBOOT",
+          "type": "int8",
+          "value": 2
+        }
+      ]
+    },
+    "niryo_robot_msgs/ObjectPose": {
+      "kind": "message",
+      "source": "niryo_robot_msgs/msg/ObjectPose.msg",
+      "fields": [
+        {
+          "name": "x",
+          "type": "float64"
+        },
+        {
+          "name": "y",
+          "type": "float64"
+        },
+        {
+          "name": "z",
+          "type": "float64"
+        },
+        {
+          "name": "roll",
+          "type": "float64"
+        },
+        {
+          "name": "pitch",
+          "type": "float64"
+        },
+        {
+          "name": "yaw",
+          "type": "float64"
+        }
+      ]
+    },
+    "niryo_robot_msgs/Ping": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/Ping.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "state",
+            "type": "bool"
+          }
+        ]
+      },
+      "response": {
+        "fields": []
+      }
+    },
+    "niryo_robot_msgs/RPY": {
+      "kind": "message",
+      "source": "niryo_robot_msgs/msg/RPY.msg",
+      "fields": [
+        {
+          "name": "roll",
+          "type": "float64"
+        },
+        {
+          "name": "pitch",
+          "type": "float64"
+        },
+        {
+          "name": "yaw",
+          "type": "float64"
+        }
+      ]
+    },
+    "niryo_robot_msgs/RobotState": {
+      "kind": "message",
+      "source": "niryo_robot_msgs/msg/RobotState.msg",
+      "fields": [
+        {
+          "name": "position",
+          "type": "geometry_msgs/Point"
+        },
+        {
+          "name": "rpy",
+          "type": "niryo_robot_msgs/RPY"
+        },
+        {
+          "name": "orientation",
+          "type": "geometry_msgs/Quaternion"
+        },
+        {
+          "name": "twist",
+          "type": "geometry_msgs/Twist"
+        },
+        {
+          "name": "tcp_speed",
+          "type": "float64"
+        }
+      ]
+    },
+    "niryo_robot_msgs/SetBool": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/SetBool.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "value",
+            "type": "bool"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/SetFloatList": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/SetFloatList.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "values",
+            "type": "float32",
+            "array": true
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/SetInt": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/SetInt.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "value",
+            "type": "int32"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/SetString": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/SetString.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "value",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_msgs/SoftwareVersion": {
+      "kind": "message",
+      "source": "niryo_robot_msgs/msg/SoftwareVersion.msg",
+      "fields": [
+        {
+          "name": "rpi_image_version",
+          "type": "string"
+        },
+        {
+          "name": "ros_niryo_robot_version",
+          "type": "string"
+        },
+        {
+          "name": "robot_version",
+          "type": "string"
+        },
+        {
+          "name": "motor_names",
+          "type": "string",
+          "array": true
+        },
+        {
+          "name": "stepper_firmware_versions",
+          "type": "string",
+          "array": true
+        },
+        {
+          "name": "model_numbers",
+          "type": "uint16",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_msgs/Trigger": {
+      "kind": "service",
+      "source": "niryo_robot_msgs/srv/Trigger.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/DynamicFrame": {
+      "kind": "message",
+      "source": "niryo_robot_poses_handlers/msg/DynamicFrame.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "doc": "maximum length of dynamic_frame's name is 30 characters"
+        },
+        {
+          "name": "new_name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "belong_to_workspace",
+          "type": "bool"
+        },
+        {
+          "name": "position",
+          "type": "geometry_msgs/Point"
+        },
+        {
+          "name": "rpy",
+          "type": "niryo_robot_msgs/RPY"
+        },
+        {
+          "name": "orientation",
+          "type": "geometry_msgs/Quaternion"
+        },
+        {
+          "name": "points",
+          "type": "geometry_msgs/Point",
+          "array": true
+        },
+        {
+          "name": "poses",
+          "type": "niryo_robot_msgs/RobotState",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_poses_handlers/GetDynamicFrame": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/GetDynamicFrame.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "dynamic_frame",
+            "type": "niryo_robot_poses_handlers/DynamicFrame"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/GetPose": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/GetPose.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "pose",
+            "type": "niryo_robot_poses_handlers/NiryoPose"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/GetTargetPose": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/GetTargetPose.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "workspace",
+            "type": "string"
+          },
+          {
+            "name": "height_offset",
+            "type": "float32"
+          },
+          {
+            "name": "x_rel",
+            "type": "float32"
+          },
+          {
+            "name": "y_rel",
+            "type": "float32"
+          },
+          {
+            "name": "yaw_rel",
+            "type": "float32"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "target_pose",
+            "type": "niryo_robot_msgs/RobotState"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/GetTransformPose": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/GetTransformPose.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "source_frame",
+            "type": "string"
+          },
+          {
+            "name": "local_frame",
+            "type": "string"
+          },
+          {
+            "name": "position",
+            "type": "geometry_msgs/Point"
+          },
+          {
+            "name": "rpy",
+            "type": "niryo_robot_msgs/RPY"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "position",
+            "type": "geometry_msgs/Point"
+          },
+          {
+            "name": "rpy",
+            "type": "niryo_robot_msgs/RPY"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/GetWorkspaceMatrixPoses": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/GetWorkspaceMatrixPoses.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "matrix_position",
+            "type": "geometry_msgs/Point",
+            "array": true
+          },
+          {
+            "name": "matrix_orientation",
+            "type": "geometry_msgs/Quaternion",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/GetWorkspacePoints": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/GetWorkspacePoints.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "points",
+            "type": "geometry_msgs/Point",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/GetWorkspaceRatio": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/GetWorkspaceRatio.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "workspace",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "ratio",
+            "type": "float32",
+            "doc": "width/height"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/GetWorkspaceRobotPoses": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/GetWorkspaceRobotPoses.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "poses",
+            "type": "niryo_robot_msgs/RobotState",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/ManageDynamicFrame": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/ManageDynamicFrame.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "int32"
+          },
+          {
+            "name": "dynamic_frame",
+            "type": "niryo_robot_poses_handlers/DynamicFrame"
+          }
+        ],
+        "constants": [
+          {
+            "name": "SAVE",
+            "type": "int32",
+            "value": 1
+          },
+          {
+            "name": "SAVE_WITH_POINTS",
+            "type": "int32",
+            "value": 2
+          },
+          {
+            "name": "EDIT",
+            "type": "int32",
+            "value": 3
+          },
+          {
+            "name": "DELETE",
+            "type": "int32",
+            "value": -1
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/ManagePose": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/ManagePose.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "int32"
+          },
+          {
+            "name": "pose",
+            "type": "niryo_robot_poses_handlers/NiryoPose"
+          }
+        ],
+        "constants": [
+          {
+            "name": "SAVE",
+            "type": "int32",
+            "value": 1
+          },
+          {
+            "name": "DELETE",
+            "type": "int32",
+            "value": -1
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/ManageWorkspace": {
+      "kind": "service",
+      "source": "niryo_robot_poses_handlers/srv/ManageWorkspace.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "int32"
+          },
+          {
+            "name": "workspace",
+            "type": "niryo_robot_poses_handlers/Workspace"
+          }
+        ],
+        "constants": [
+          {
+            "name": "SAVE",
+            "type": "int32",
+            "value": 1
+          },
+          {
+            "name": "SAVE_WITH_POINTS",
+            "type": "int32",
+            "value": 2
+          },
+          {
+            "name": "DELETE",
+            "type": "int32",
+            "value": -1
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_poses_handlers/NiryoPose": {
+      "kind": "message",
+      "source": "niryo_robot_poses_handlers/msg/NiryoPose.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "pose_version",
+          "type": "int32"
+        },
+        {
+          "name": "tcp_version",
+          "type": "string"
+        },
+        {
+          "name": "joints",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "position",
+          "type": "geometry_msgs/Point"
+        },
+        {
+          "name": "rpy",
+          "type": "niryo_robot_msgs/RPY"
+        },
+        {
+          "name": "orientation",
+          "type": "geometry_msgs/Quaternion"
+        }
+      ]
+    },
+    "niryo_robot_poses_handlers/Workspace": {
+      "kind": "message",
+      "source": "niryo_robot_poses_handlers/msg/Workspace.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "doc": "maximum lenght of workspace's name is 30 characters"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "points",
+          "type": "geometry_msgs/Point",
+          "array": true
+        },
+        {
+          "name": "poses",
+          "type": "niryo_robot_msgs/RobotState",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_programs_manager/ExecuteProgram": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager/srv/ExecuteProgram.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "execute_from_string",
+            "type": "bool"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "code_string",
+            "type": "string"
+          },
+          {
+            "name": "language",
+            "type": "niryo_robot_programs_manager/ProgramLanguage"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "output",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager/GetProgram": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager/srv/GetProgram.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "language",
+            "type": "niryo_robot_programs_manager/ProgramLanguage"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "saved_at",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager/GetProgramAutorunInfos": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager/srv/GetProgramAutorunInfos.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "language",
+            "type": "niryo_robot_programs_manager/ProgramLanguage"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "mode",
+            "type": "int8"
+          }
+        ],
+        "constants": [
+          {
+            "name": "ONE_SHOT",
+            "type": "int8",
+            "value": 1
+          },
+          {
+            "name": "LOOP",
+            "type": "int8",
+            "value": 2
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager/GetProgramList": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager/srv/GetProgramList.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "language",
+            "type": "niryo_robot_programs_manager/ProgramLanguage"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "programs_names",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "list_of_language_list",
+            "type": "niryo_robot_programs_manager/ProgramLanguageList",
+            "array": true
+          },
+          {
+            "name": "programs_description",
+            "type": "string",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager/ManageProgram": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager/srv/ManageProgram.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "int8"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "language",
+            "type": "niryo_robot_programs_manager/ProgramLanguage"
+          },
+          {
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "allow_overwrite",
+            "type": "bool"
+          }
+        ],
+        "constants": [
+          {
+            "name": "SAVE",
+            "type": "int32",
+            "value": 1
+          },
+          {
+            "name": "DELETE",
+            "type": "int32",
+            "value": -1
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager/ProgramIsRunning": {
+      "kind": "message",
+      "source": "niryo_robot_programs_manager/msg/ProgramIsRunning.msg",
+      "fields": [
+        {
+          "name": "program_is_running",
+          "type": "bool"
+        },
+        {
+          "name": "last_execution_status",
+          "type": "int8"
+        },
+        {
+          "name": "last_execution_msg",
+          "type": "string"
+        }
+      ],
+      "constants": [
+        {
+          "name": "EXECUTION_ERROR",
+          "type": "int8",
+          "value": -2
+        },
+        {
+          "name": "FILE_ERROR",
+          "type": "int8",
+          "value": -1
+        },
+        {
+          "name": "NONE",
+          "type": "int8",
+          "value": 0
+        },
+        {
+          "name": "PREEMPTED",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "SUCCESS",
+          "type": "int8",
+          "value": 2
+        }
+      ]
+    },
+    "niryo_robot_programs_manager/ProgramLanguage": {
+      "kind": "message",
+      "source": "niryo_robot_programs_manager/msg/ProgramLanguage.msg",
+      "fields": [
+        {
+          "name": "used",
+          "type": "int8"
+        }
+      ],
+      "constants": [
+        {
+          "name": "NONE",
+          "type": "int8",
+          "value": -1
+        },
+        {
+          "name": "ALL",
+          "type": "int8",
+          "value": 0
+        },
+        {
+          "name": "PYTHON2",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "PYTHON3",
+          "type": "int8",
+          "value": 2
+        },
+        {
+          "name": "BLOCKLY",
+          "type": "int8",
+          "value": 66
+        }
+      ]
+    },
+    "niryo_robot_programs_manager/ProgramLanguageList": {
+      "kind": "message",
+      "source": "niryo_robot_programs_manager/msg/ProgramLanguageList.msg",
+      "fields": [
+        {
+          "name": "language_list",
+          "type": "niryo_robot_programs_manager/ProgramLanguage",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_programs_manager/ProgramList": {
+      "kind": "message",
+      "source": "niryo_robot_programs_manager/msg/ProgramList.msg",
+      "fields": [
+        {
+          "name": "programs_names",
+          "type": "string",
+          "array": true
+        },
+        {
+          "name": "list_of_language_list",
+          "type": "niryo_robot_programs_manager/ProgramLanguageList",
+          "array": true
+        },
+        {
+          "name": "programs_description",
+          "type": "string",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_programs_manager/SetProgramAutorun": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager/srv/SetProgramAutorun.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "language",
+            "type": "niryo_robot_programs_manager/ProgramLanguage"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "mode",
+            "type": "int8"
+          }
+        ],
+        "constants": [
+          {
+            "name": "DISABLE",
+            "type": "int8",
+            "value": 0
+          },
+          {
+            "name": "ONE_SHOT",
+            "type": "int8",
+            "value": 1
+          },
+          {
+            "name": "LOOP",
+            "type": "int8",
+            "value": 2
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager_v2/CreateProgram": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager_v2/srv/CreateProgram.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "python_code",
+            "type": "string"
+          },
+          {
+            "name": "blockly_code",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "program_id",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager_v2/DeleteProgram": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager_v2/srv/DeleteProgram.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "program_id",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager_v2/ExecuteProgramAction": {
+      "kind": "action",
+      "source": "niryo_robot_programs_manager_v2/action/ExecuteProgram.action",
+      "goal": {
+        "fields": [
+          {
+            "name": "program_id",
+            "type": "string"
+          },
+          {
+            "name": "code_string",
+            "type": "string"
+          }
+        ]
+      },
+      "result": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      },
+      "feedback": {
+        "fields": [
+          {
+            "name": "output",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager_v2/GetProgram": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager_v2/srv/GetProgram.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "program_id",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "program",
+            "type": "niryo_robot_programs_manager_v2/Program"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager_v2/GetProgramAutorunInfos": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager_v2/srv/GetProgramAutorunInfos.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "program_id",
+            "type": "string"
+          },
+          {
+            "name": "mode",
+            "type": "int8"
+          }
+        ],
+        "constants": [
+          {
+            "name": "DISABLE",
+            "type": "int8",
+            "value": 0
+          },
+          {
+            "name": "ONE_SHOT",
+            "type": "int8",
+            "value": 1
+          },
+          {
+            "name": "LOOP",
+            "type": "int8",
+            "value": 2
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager_v2/GetProgramList": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager_v2/srv/GetProgramList.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "programs",
+            "type": "niryo_robot_programs_manager_v2/Program",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager_v2/Program": {
+      "kind": "message",
+      "source": "niryo_robot_programs_manager_v2/msg/Program.msg",
+      "fields": [
+        {
+          "name": "program_id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "has_blockly",
+          "type": "bool"
+        },
+        {
+          "name": "saved_at",
+          "type": "string"
+        },
+        {
+          "name": "python_code",
+          "type": "string"
+        },
+        {
+          "name": "blockly_code",
+          "type": "string"
+        }
+      ]
+    },
+    "niryo_robot_programs_manager_v2/ProgramList": {
+      "kind": "message",
+      "source": "niryo_robot_programs_manager_v2/msg/ProgramList.msg",
+      "fields": [
+        {
+          "name": "programs",
+          "type": "niryo_robot_programs_manager_v2/Program",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_programs_manager_v2/SetProgramAutorun": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager_v2/srv/SetProgramAutorun.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "program_id",
+            "type": "string"
+          },
+          {
+            "name": "mode",
+            "type": "int8"
+          }
+        ],
+        "constants": [
+          {
+            "name": "DISABLE",
+            "type": "int8",
+            "value": 0
+          },
+          {
+            "name": "ONE_SHOT",
+            "type": "int8",
+            "value": 1
+          },
+          {
+            "name": "LOOP",
+            "type": "int8",
+            "value": 2
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_programs_manager_v2/UpdateProgram": {
+      "kind": "service",
+      "source": "niryo_robot_programs_manager_v2/srv/UpdateProgram.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "program_id",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "python_code",
+            "type": "string"
+          },
+          {
+            "name": "blockly_code",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int16"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_reports/CheckConnection": {
+      "kind": "service",
+      "source": "niryo_robot_reports/srv/CheckConnection.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "service",
+            "type": "niryo_robot_reports/Service"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "result",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "niryo_robot_reports/RunAutoDiagnosis": {
+      "kind": "service",
+      "source": "niryo_robot_reports/srv/RunAutoDiagnosis.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_reports/Service": {
+      "kind": "message",
+      "source": "niryo_robot_reports/msg/Service.msg",
+      "fields": [
+        {
+          "name": "to_test",
+          "type": "int8"
+        }
+      ],
+      "constants": [
+        {
+          "name": "DAILY_REPORTS",
+          "type": "int8",
+          "value": 0
+        },
+        {
+          "name": "TEST_REPORTS",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "ALERT_REPORTS",
+          "type": "int8",
+          "value": 2
+        },
+        {
+          "name": "AUTO_DIAGNOSIS_REPORTS",
+          "type": "int8",
+          "value": 3
+        }
+      ]
+    },
+    "niryo_robot_rpi/AnalogIO": {
+      "kind": "message",
+      "source": "niryo_robot_rpi/msg/AnalogIO.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "float64"
+        }
+      ]
+    },
+    "niryo_robot_rpi/AnalogIOState": {
+      "kind": "message",
+      "source": "niryo_robot_rpi/msg/AnalogIOState.msg",
+      "fields": [
+        {
+          "name": "analog_inputs",
+          "type": "niryo_robot_rpi/AnalogIO",
+          "array": true
+        },
+        {
+          "name": "analog_outputs",
+          "type": "niryo_robot_rpi/AnalogIO",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_rpi/DigitalIO": {
+      "kind": "message",
+      "source": "niryo_robot_rpi/msg/DigitalIO.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "bool"
+        }
+      ]
+    },
+    "niryo_robot_rpi/DigitalIOState": {
+      "kind": "message",
+      "source": "niryo_robot_rpi/msg/DigitalIOState.msg",
+      "fields": [
+        {
+          "name": "digital_inputs",
+          "type": "niryo_robot_rpi/DigitalIO",
+          "array": true
+        },
+        {
+          "name": "digital_outputs",
+          "type": "niryo_robot_rpi/DigitalIO",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_rpi/GetAnalogIO": {
+      "kind": "service",
+      "source": "niryo_robot_rpi/srv/GetAnalogIO.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "float64"
+          }
+        ]
+      }
+    },
+    "niryo_robot_rpi/GetDigitalIO": {
+      "kind": "service",
+      "source": "niryo_robot_rpi/srv/GetDigitalIO.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    "niryo_robot_rpi/HotspotButtonStatus": {
+      "kind": "message",
+      "source": "niryo_robot_rpi/msg/HotspotButtonStatus.msg",
+      "fields": [
+        {
+          "name": "mode",
+          "type": "int8"
+        },
+        {
+          "name": "state",
+          "type": "int8"
+        }
+      ],
+      "constants": [
+        {
+          "name": "SHORT_PRESS",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "LONG_PRESS",
+          "type": "int8",
+          "value": 2
+        },
+        {
+          "name": "VERY_LONG_PRESS",
+          "type": "int8",
+          "value": 3
+        },
+        {
+          "name": "IGNORE_PRESS",
+          "type": "int8",
+          "value": 4
+        },
+        {
+          "name": "PRESSED",
+          "type": "int8",
+          "value": 0
+        },
+        {
+          "name": "RELEASED",
+          "type": "int8",
+          "value": 1
+        }
+      ]
+    },
+    "niryo_robot_rpi/I2CComponent": {
+      "kind": "message",
+      "source": "niryo_robot_rpi/msg/I2CComponent.msg",
+      "fields": [
+        {
+          "name": "bus",
+          "type": "uint32"
+        },
+        {
+          "name": "address",
+          "type": "uint32"
+        },
+        {
+          "name": "info",
+          "type": "string"
+        }
+      ]
+    },
+    "niryo_robot_rpi/LedBlinker": {
+      "kind": "service",
+      "source": "niryo_robot_rpi/srv/LedBlinker.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "activate",
+            "type": "bool"
+          },
+          {
+            "name": "frequency",
+            "type": "uint8",
+            "doc": "between 1hz and 100Hz"
+          },
+          {
+            "name": "color",
+            "type": "uint8"
+          },
+          {
+            "name": "blinker_duration",
+            "type": "float32",
+            "doc": "0 for infinite"
+          }
+        ],
+        "constants": [
+          {
+            "name": "LED_OFF",
+            "type": "uint8",
+            "value": 0
+          },
+          {
+            "name": "LED_BLUE",
+            "type": "uint8",
+            "value": 1
+          },
+          {
+            "name": "LED_GREEN",
+            "type": "uint8",
+            "value": 2
+          },
+          {
+            "name": "LED_BLUE_GREEN",
+            "type": "uint8",
+            "value": 3
+          },
+          {
+            "name": "LED_RED",
+            "type": "uint8",
+            "value": 4
+          },
+          {
+            "name": "LED_PURPLE",
+            "type": "uint8",
+            "value": 5
+          },
+          {
+            "name": "LED_RED_GREEN",
+            "type": "uint8",
+            "value": 6
+          },
+          {
+            "name": "LED_WHITE",
+            "type": "uint8",
+            "value": 7
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_rpi/LogStatus": {
+      "kind": "message",
+      "source": "niryo_robot_rpi/msg/LogStatus.msg",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "log_size",
+          "type": "int32"
+        },
+        {
+          "name": "available_disk_size",
+          "type": "int32"
+        },
+        {
+          "name": "purge_log_on_startup",
+          "type": "bool"
+        }
+      ]
+    },
+    "niryo_robot_rpi/ScanI2CBus": {
+      "kind": "service",
+      "source": "niryo_robot_rpi/srv/ScanI2CBus.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "is_ok",
+            "type": "bool"
+          },
+          {
+            "name": "missing",
+            "type": "niryo_robot_rpi/I2CComponent",
+            "array": true
+          },
+          {
+            "name": "detected",
+            "type": "niryo_robot_rpi/I2CComponent",
+            "array": true
+          }
+        ]
+      }
+    },
+    "niryo_robot_rpi/SetAnalogIO": {
+      "kind": "service",
+      "source": "niryo_robot_rpi/srv/SetAnalogIO.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "float64"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_rpi/SetDigitalIO": {
+      "kind": "service",
+      "source": "niryo_robot_rpi/srv/SetDigitalIO.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "bool"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_rpi/SetIOMode": {
+      "kind": "service",
+      "source": "niryo_robot_rpi/srv/SetIOMode.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "mode",
+            "type": "int8"
+          }
+        ],
+        "constants": [
+          {
+            "name": "OUTPUT",
+            "type": "int8",
+            "value": 0
+          },
+          {
+            "name": "INPUT",
+            "type": "int8",
+            "value": 1
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_rpi/StorageStatus": {
+      "kind": "message",
+      "source": "niryo_robot_rpi/msg/StorageStatus.msg",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "log_size",
+          "type": "int32"
+        },
+        {
+          "name": "available_disk_size",
+          "type": "int32"
+        },
+        {
+          "name": "total_disk_size",
+          "type": "int32"
+        },
+        {
+          "name": "purge_log_on_startup",
+          "type": "bool"
+        }
+      ]
+    },
+    "niryo_robot_sound/ManageSound": {
+      "kind": "service",
+      "source": "niryo_robot_sound/srv/ManageSound.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "sound_name",
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "type": "int8"
+          },
+          {
+            "name": "sound_data",
+            "type": "string"
+          }
+        ],
+        "constants": [
+          {
+            "name": "ADD",
+            "type": "int8",
+            "value": 1
+          },
+          {
+            "name": "DELETE",
+            "type": "int8",
+            "value": 2
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_sound/PlaySound": {
+      "kind": "service",
+      "source": "niryo_robot_sound/srv/PlaySound.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "sound_name",
+            "type": "string"
+          },
+          {
+            "name": "start_time_sec",
+            "type": "float64"
+          },
+          {
+            "name": "end_time_sec",
+            "type": "float64",
+            "doc": "if 0 or if end_time_sec>sound_duration the entire sound will be played"
+          },
+          {
+            "name": "wait_end",
+            "type": "bool"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_sound/SoundList": {
+      "kind": "message",
+      "source": "niryo_robot_sound/msg/SoundList.msg",
+      "fields": [
+        {
+          "name": "sounds",
+          "type": "niryo_robot_sound/SoundObject",
+          "array": true
+        }
+      ]
+    },
+    "niryo_robot_sound/SoundObject": {
+      "kind": "message",
+      "source": "niryo_robot_sound/msg/SoundObject.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "duration",
+          "type": "float64"
+        }
+      ]
+    },
+    "niryo_robot_sound/TextToSpeech": {
+      "kind": "service",
+      "source": "niryo_robot_sound/srv/TextToSpeech.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "text",
+            "type": "string",
+            "doc": "< 100 char"
+          },
+          {
+            "name": "language",
+            "type": "int8"
+          }
+        ],
+        "constants": [
+          {
+            "name": "ENGLISH",
+            "type": "int8",
+            "value": 0
+          },
+          {
+            "name": "FRENCH",
+            "type": "int8",
+            "value": 1
+          },
+          {
+            "name": "SPANISH",
+            "type": "int8",
+            "value": 3
+          },
+          {
+            "name": "MANDARIN",
+            "type": "int8",
+            "value": 4
+          },
+          {
+            "name": "PORTUGUESE",
+            "type": "int8",
+            "value": 5
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "success",
+            "type": "bool"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_status/RobotStatus": {
+      "kind": "message",
+      "source": "niryo_robot_status/msg/RobotStatus.msg",
+      "fields": [
+        {
+          "name": "robot_status",
+          "type": "int8"
+        },
+        {
+          "name": "robot_status_str",
+          "type": "string"
+        },
+        {
+          "name": "robot_message",
+          "type": "string"
+        },
+        {
+          "name": "logs_status",
+          "type": "int8"
+        },
+        {
+          "name": "logs_status_str",
+          "type": "string"
+        },
+        {
+          "name": "logs_message",
+          "type": "string"
+        },
+        {
+          "name": "out_of_bounds",
+          "type": "bool"
+        },
+        {
+          "name": "rpi_overheating",
+          "type": "bool"
+        }
+      ],
+      "constants": [
+        {
+          "name": "UPDATE",
+          "type": "int8",
+          "value": -7
+        },
+        {
+          "name": "REBOOT",
+          "type": "int8",
+          "value": -6
+        },
+        {
+          "name": "SHUTDOWN",
+          "type": "int8",
+          "value": -5
+        },
+        {
+          "name": "FATAL_ERROR",
+          "type": "int8",
+          "value": -4,
+          "doc": "Node crash"
+        },
+        {
+          "name": "MOTOR_ERROR",
+          "type": "int8",
+          "value": -3,
+          "doc": "Electrical/overload or disconnected motor error"
+        },
+        {
+          "name": "COLLISION",
+          "type": "int8",
+          "value": -2
+        },
+        {
+          "name": "USER_PROGRAM_ERROR",
+          "type": "int8",
+          "value": -1
+        },
+        {
+          "name": "UNKNOWN",
+          "type": "int8",
+          "value": 0
+        },
+        {
+          "name": "BOOTING",
+          "type": "int8",
+          "value": 1,
+          "doc": "Robot is booting"
+        },
+        {
+          "name": "REBOOT_MOTOR",
+          "type": "int8",
+          "value": 2
+        },
+        {
+          "name": "CALIBRATION_NEEDED",
+          "type": "int8",
+          "value": 3
+        },
+        {
+          "name": "CALIBRATION_IN_PROGRESS",
+          "type": "int8",
+          "value": 4
+        },
+        {
+          "name": "LEARNING_MODE",
+          "type": "int8",
+          "value": 5
+        },
+        {
+          "name": "STANDBY",
+          "type": "int8",
+          "value": 6,
+          "doc": "Torque ON"
+        },
+        {
+          "name": "MOVING",
+          "type": "int8",
+          "value": 7,
+          "doc": "Moving with NiryoStudio interface or ros topics without user program"
+        },
+        {
+          "name": "RUNNING_AUTONOMOUS",
+          "type": "int8",
+          "value": 8,
+          "doc": "User program is running"
+        },
+        {
+          "name": "RUNNING_DEBUG",
+          "type": "int8",
+          "value": 9,
+          "doc": "Debug program is running"
+        },
+        {
+          "name": "PAUSE",
+          "type": "int8",
+          "value": 10,
+          "doc": "User program paused"
+        },
+        {
+          "name": "LEARNING_MODE_AUTONOMOUS",
+          "type": "int8",
+          "value": 11,
+          "doc": "User program is running + Learning mode activated"
+        },
+        {
+          "name": "LEARNING_TRAJECTORY",
+          "type": "int8",
+          "value": 12
+        },
+        {
+          "name": "ESTOP",
+          "type": "int8",
+          "value": 13
+        },
+        {
+          "name": "FATAL",
+          "type": "int8",
+          "value": -3
+        },
+        {
+          "name": "ERROR",
+          "type": "int8",
+          "value": -2
+        },
+        {
+          "name": "WARN",
+          "type": "int8",
+          "value": -1
+        },
+        {
+          "name": "NONE",
+          "type": "int8",
+          "value": 0
+        }
+      ]
+    },
+    "niryo_robot_system_api_client/GetSettings": {
+      "kind": "service",
+      "source": "niryo_robot_system_api_client/srv/GetSettings.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_system_api_client/SetSettings": {
+      "kind": "service",
+      "source": "niryo_robot_system_api_client/srv/SetSettings.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_system_api_client/Setting": {
+      "kind": "message",
+      "source": "niryo_robot_system_api_client/msg/Setting.msg",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "type": "string"
+        }
+      ]
+    },
+    "niryo_robot_tools_commander/SetTCP": {
+      "kind": "service",
+      "source": "niryo_robot_tools_commander/srv/SetTCP.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "position",
+            "type": "geometry_msgs/Point"
+          },
+          {
+            "name": "rpy",
+            "type": "niryo_robot_msgs/RPY"
+          },
+          {
+            "name": "orientation",
+            "type": "geometry_msgs/Quaternion"
+          },
+          {
+            "name": "tcp_version",
+            "type": "int32"
+          }
+        ],
+        "constants": [
+          {
+            "name": "LEGACY",
+            "type": "int32",
+            "value": 1
+          },
+          {
+            "name": "DH_CONVENTION",
+            "type": "int32",
+            "value": 2
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_tools_commander/TCP": {
+      "kind": "message",
+      "source": "niryo_robot_tools_commander/msg/TCP.msg",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "bool"
+        },
+        {
+          "name": "position",
+          "type": "geometry_msgs/Point"
+        },
+        {
+          "name": "rpy",
+          "type": "niryo_robot_msgs/RPY"
+        },
+        {
+          "name": "orientation",
+          "type": "geometry_msgs/Quaternion"
+        }
+      ]
+    },
+    "niryo_robot_tools_commander/ToolAction": {
+      "kind": "action",
+      "source": "niryo_robot_tools_commander/action/Tool.action",
+      "goal": {
+        "fields": [
+          {
+            "name": "cmd",
+            "type": "niryo_robot_tools_commander/ToolCommand"
+          }
+        ]
+      },
+      "result": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      },
+      "feedback": {
+        "fields": [
+          {
+            "name": "progression",
+            "type": "int32"
+          }
+        ]
+      }
+    },
+    "niryo_robot_tools_commander/ToolCommand": {
+      "kind": "message",
+      "source": "niryo_robot_tools_commander/msg/ToolCommand.msg",
+      "fields": [
+        {
+          "name": "cmd_type",
+          "type": "uint8"
+        },
+        {
+          "name": "tool_id",
+          "type": "int8"
+        },
+        {
+          "name": "speed",
+          "type": "uint16"
+        },
+        {
+          "name": "max_torque_percentage",
+          "type": "uint8"
+        },
+        {
+          "name": "hold_torque_percentage",
+          "type": "uint8"
+        },
+        {
+          "name": "activate",
+          "type": "bool"
+        },
+        {
+          "name": "gpio",
+          "type": "string"
+        }
+      ],
+      "constants": [
+        {
+          "name": "OPEN_GRIPPER",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "CLOSE_GRIPPER",
+          "type": "int8",
+          "value": 2
+        },
+        {
+          "name": "PULL_AIR_VACUUM_PUMP",
+          "type": "int8",
+          "value": 10
+        },
+        {
+          "name": "PUSH_AIR_VACUUM_PUMP",
+          "type": "int8",
+          "value": 11
+        },
+        {
+          "name": "SETUP_DIGITAL_IO",
+          "type": "int8",
+          "value": 20
+        },
+        {
+          "name": "ACTIVATE_DIGITAL_IO",
+          "type": "int8",
+          "value": 21
+        },
+        {
+          "name": "DEACTIVATE_DIGITAL_IO",
+          "type": "int8",
+          "value": 22
+        }
+      ]
+    },
+    "niryo_robot_user_interface/ConnectionState": {
+      "kind": "message",
+      "source": "niryo_robot_user_interface/msg/ConnectionState.msg",
+      "fields": [
+        {
+          "name": "uuid",
+          "type": "string"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        }
+      ],
+      "constants": [
+        {
+          "name": "connection",
+          "type": "string",
+          "value": "CONNECTION"
+        },
+        {
+          "name": "ok",
+          "type": "string",
+          "value": "OK"
+        },
+        {
+          "name": "close",
+          "type": "string",
+          "value": "CLOSE"
+        }
+      ]
+    },
+    "niryo_robot_vision/ActivateDebugTopics": {
+      "kind": "service",
+      "source": "niryo_robot_vision/srv/ActivateDebugTopics.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "topics",
+            "type": "niryo_robot_vision/ActiveDebugTopics"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "niryo_robot_vision/ActiveDebugTopics": {
+      "kind": "message",
+      "source": "niryo_robot_vision/msg/ActiveDebugTopics.msg",
+      "fields": [
+        {
+          "name": "red_channel",
+          "type": "bool"
+        },
+        {
+          "name": "green_channel",
+          "type": "bool"
+        },
+        {
+          "name": "blue_channel",
+          "type": "bool"
+        },
+        {
+          "name": "any_channel",
+          "type": "bool"
+        },
+        {
+          "name": "markers",
+          "type": "bool"
+        }
+      ]
+    },
+    "niryo_robot_vision/DebugColorDetection": {
+      "kind": "service",
+      "source": "niryo_robot_vision/srv/DebugColorDetection.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "color",
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "img",
+            "type": "sensor_msgs/CompressedImage"
+          }
+        ]
+      }
+    },
+    "niryo_robot_vision/DebugMarkers": {
+      "kind": "service",
+      "source": "niryo_robot_vision/srv/DebugMarkers.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "markers_detected",
+            "type": "bool"
+          },
+          {
+            "name": "img",
+            "type": "sensor_msgs/CompressedImage"
+          }
+        ]
+      }
+    },
+    "niryo_robot_vision/ImageParameters": {
+      "kind": "message",
+      "source": "niryo_robot_vision/msg/ImageParameters.msg",
+      "fields": [
+        {
+          "name": "brightness_factor",
+          "type": "float64"
+        },
+        {
+          "name": "contrast_factor",
+          "type": "float64"
+        },
+        {
+          "name": "saturation_factor",
+          "type": "float64"
+        }
+      ]
+    },
+    "niryo_robot_vision/ObjDetection": {
+      "kind": "service",
+      "source": "niryo_robot_vision/srv/ObjDetection.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "obj_type",
+            "type": "string"
+          },
+          {
+            "name": "obj_color",
+            "type": "string"
+          },
+          {
+            "name": "workspace_ratio",
+            "type": "float32"
+          },
+          {
+            "name": "ret_image",
+            "type": "bool"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "obj_pose",
+            "type": "niryo_robot_msgs/ObjectPose"
+          },
+          {
+            "name": "obj_type",
+            "type": "string"
+          },
+          {
+            "name": "obj_color",
+            "type": "string"
+          },
+          {
+            "name": "img",
+            "type": "sensor_msgs/CompressedImage"
+          }
+        ]
+      }
+    },
+    "niryo_robot_vision/SetImageParameter": {
+      "kind": "service",
+      "source": "niryo_robot_vision/srv/SetImageParameter.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "factor",
+            "type": "float64"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "rosgraph_msgs/Log": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "level",
+          "type": "byte"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "doc": "name of the node"
+        },
+        {
+          "name": "msg",
+          "type": "string",
+          "doc": "message"
+        },
+        {
+          "name": "file",
+          "type": "string",
+          "doc": "file the message came from"
+        },
+        {
+          "name": "function",
+          "type": "string",
+          "doc": "function the message came from"
+        },
+        {
+          "name": "line",
+          "type": "uint32",
+          "doc": "line the message came from"
+        },
+        {
+          "name": "topics",
+          "type": "string",
+          "array": true,
+          "doc": "topic names that the node publishes"
+        }
+      ],
+      "constants": [
+        {
+          "name": "DEBUG",
+          "type": "byte",
+          "value": 1,
+          "doc": "debug level"
+        },
+        {
+          "name": "INFO",
+          "type": "byte",
+          "value": 2,
+          "doc": "general level"
+        },
+        {
+          "name": "WARN",
+          "type": "byte",
+          "value": 4,
+          "doc": "warning level"
+        },
+        {
+          "name": "ERROR",
+          "type": "byte",
+          "value": 8,
+          "doc": "error level"
+        },
+        {
+          "name": "FATAL",
+          "type": "byte",
+          "value": 16,
+          "doc": "fatal/critical level"
+        }
+      ]
+    },
+    "sensor_msgs/CameraInfo": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header",
+          "doc": "Header timestamp should be acquisition time of image"
+        },
+        {
+          "name": "height",
+          "type": "uint32"
+        },
+        {
+          "name": "width",
+          "type": "uint32"
+        },
+        {
+          "name": "distortion_model",
+          "type": "string"
+        },
+        {
+          "name": "D",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "K",
+          "type": "float64",
+          "array": true,
+          "length": 9,
+          "doc": "3x3 row-major matrix"
+        },
+        {
+          "name": "R",
+          "type": "float64",
+          "array": true,
+          "length": 9,
+          "doc": "3x3 row-major matrix"
+        },
+        {
+          "name": "P",
+          "type": "float64",
+          "array": true,
+          "length": 12,
+          "doc": "3x4 row-major matrix"
+        },
+        {
+          "name": "binning_x",
+          "type": "uint32"
+        },
+        {
+          "name": "binning_y",
+          "type": "uint32"
+        },
+        {
+          "name": "roi",
+          "type": "sensor_msgs/RegionOfInterest"
+        }
+      ]
+    },
+    "sensor_msgs/CompressedImage": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header",
+          "doc": "Header timestamp should be acquisition time of image"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "doc": "Specifies the format of the data"
+        },
+        {
+          "name": "data",
+          "type": "uint8",
+          "array": true,
+          "doc": "Compressed image buffer"
+        }
+      ]
+    },
+    "sensor_msgs/JointState": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "array": true
+        },
+        {
+          "name": "position",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "velocity",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "effort",
+          "type": "float64",
+          "array": true
+        }
+      ]
+    },
+    "sensor_msgs/RegionOfInterest": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "x_offset",
+          "type": "uint32",
+          "doc": "Leftmost pixel of the ROI"
+        },
+        {
+          "name": "y_offset",
+          "type": "uint32",
+          "doc": "Topmost pixel of the ROI"
+        },
+        {
+          "name": "height",
+          "type": "uint32",
+          "doc": "Height of ROI"
+        },
+        {
+          "name": "width",
+          "type": "uint32",
+          "doc": "Width of ROI"
+        },
+        {
+          "name": "do_rectify",
+          "type": "bool"
+        }
+      ]
+    },
+    "std_msgs/Bool": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "data",
+          "type": "bool"
+        }
+      ]
+    },
+    "std_msgs/ColorRGBA": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "r",
+          "type": "float32"
+        },
+        {
+          "name": "g",
+          "type": "float32"
+        },
+        {
+          "name": "b",
+          "type": "float32"
+        },
+        {
+          "name": "a",
+          "type": "float32"
+        }
+      ]
+    },
+    "std_msgs/Empty": {
+      "kind": "message",
+      "source": "external",
+      "fields": []
+    },
+    "std_msgs/Header": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "seq",
+          "type": "uint32"
+        },
+        {
+          "name": "stamp",
+          "type": "time"
+        },
+        {
+          "name": "frame_id",
+          "type": "string"
+        }
+      ]
+    },
+    "std_msgs/Int32": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "data",
+          "type": "int32"
+        }
+      ]
+    },
+    "std_msgs/Int8": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "data",
+          "type": "int8"
+        }
+      ]
+    },
+    "std_msgs/String": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "data",
+          "type": "string"
+        }
+      ]
+    },
+    "std_msgs/UInt8": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "data",
+          "type": "uint8"
+        }
+      ]
+    },
+    "tf2_msgs/TFMessage": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "transforms",
+          "type": "geometry_msgs/TransformStamped",
+          "array": true
+        }
+      ]
+    },
+    "tools_interface/PingDxlTool": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/tools_interface/srv/PingDxlTool.srv",
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "state",
+            "type": "int8"
+          },
+          {
+            "name": "tool",
+            "type": "tools_interface/Tool"
+          }
+        ]
+      }
+    },
+    "tools_interface/Tool": {
+      "kind": "message",
+      "source": "niryo_robot_hardware_stack/tools_interface/msg/Tool.msg",
+      "fields": [
+        {
+          "name": "id",
+          "type": "int8"
+        },
+        {
+          "name": "motor_type",
+          "type": "int8"
+        },
+        {
+          "name": "position",
+          "type": "int16"
+        },
+        {
+          "name": "state",
+          "type": "int8"
+        }
+      ],
+      "constants": [
+        {
+          "name": "NO_MOTOR",
+          "type": "int8",
+          "value": 0
+        },
+        {
+          "name": "STEPPER",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "XL430",
+          "type": "int8",
+          "value": 2
+        },
+        {
+          "name": "XL320",
+          "type": "int8",
+          "value": 3
+        },
+        {
+          "name": "XL330",
+          "type": "int8",
+          "value": 4
+        },
+        {
+          "name": "XC430",
+          "type": "int8",
+          "value": 5
+        },
+        {
+          "name": "XM430",
+          "type": "int8",
+          "value": 6
+        },
+        {
+          "name": "FAKE_DXL_MOTOR",
+          "type": "int8",
+          "value": 20
+        },
+        {
+          "name": "TOOL_STATE_PING_OK",
+          "type": "int8",
+          "value": 1
+        },
+        {
+          "name": "TOOL_STATE_PING_ERROR",
+          "type": "int8",
+          "value": 2
+        },
+        {
+          "name": "TOOL_STATE_WRONG_ID",
+          "type": "int8",
+          "value": 3
+        },
+        {
+          "name": "TOOL_STATE_TIMEOUT",
+          "type": "int8",
+          "value": 4
+        },
+        {
+          "name": "GRIPPER_STATE_OK",
+          "type": "int8",
+          "value": 18
+        },
+        {
+          "name": "VACUUM_PUMP_STATE_PULLED",
+          "type": "int8",
+          "value": 32
+        },
+        {
+          "name": "VACUUM_PUMP_STATE_PUSHED",
+          "type": "int8",
+          "value": 33
+        }
+      ]
+    },
+    "tools_interface/ToolCommand": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/tools_interface/srv/ToolCommand.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          },
+          {
+            "name": "position",
+            "type": "uint16"
+          },
+          {
+            "name": "speed",
+            "type": "uint16"
+          },
+          {
+            "name": "hold_torque",
+            "type": "int16"
+          },
+          {
+            "name": "max_torque",
+            "type": "int16"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "state",
+            "type": "uint8"
+          }
+        ]
+      }
+    },
+    "trajectory_msgs/JointTrajectory": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header"
+        },
+        {
+          "name": "joint_names",
+          "type": "string",
+          "array": true
+        },
+        {
+          "name": "points",
+          "type": "trajectory_msgs/JointTrajectoryPoint",
+          "array": true
+        }
+      ]
+    },
+    "trajectory_msgs/JointTrajectoryPoint": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "positions",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "velocities",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "accelerations",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "effort",
+          "type": "float64",
+          "array": true
+        },
+        {
+          "name": "time_from_start",
+          "type": "duration"
+        }
+      ]
+    },
+    "ttl_driver/CalibrationStatus": {
+      "kind": "message",
+      "source": "niryo_robot_hardware_stack/ttl_driver/msg/CalibrationStatus.msg",
+      "fields": [
+        {
+          "name": "ids",
+          "type": "uint16",
+          "array": true
+        },
+        {
+          "name": "status",
+          "type": "uint16",
+          "array": true
+        }
+      ],
+      "constants": [
+        {
+          "name": "CALIBRATING",
+          "type": "uint16",
+          "value": 2
+        },
+        {
+          "name": "CALIBRATED",
+          "type": "uint16",
+          "value": 4
+        },
+        {
+          "name": "CALIBRATION_ERROR",
+          "type": "uint16",
+          "value": 8
+        },
+        {
+          "name": "UNKNOWN",
+          "type": "uint16",
+          "value": 0
+        }
+      ]
+    },
+    "ttl_driver/ReadCustomValue": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/ttl_driver/srv/ReadCustomValue.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          },
+          {
+            "name": "reg_address",
+            "type": "int32"
+          },
+          {
+            "name": "byte_number",
+            "type": "int32"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "value",
+            "type": "int32"
+          },
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "ttl_driver/ReadPIDValue": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/ttl_driver/srv/ReadPIDValue.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "pos_p_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "pos_i_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "pos_d_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "vel_p_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "vel_i_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "ff1_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "ff2_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "ttl_driver/ReadVelocityProfile": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/ttl_driver/srv/ReadVelocityProfile.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "v_start",
+            "type": "float64"
+          },
+          {
+            "name": "a_1",
+            "type": "float64"
+          },
+          {
+            "name": "v_1",
+            "type": "float64"
+          },
+          {
+            "name": "a_max",
+            "type": "float64"
+          },
+          {
+            "name": "v_max",
+            "type": "float64"
+          },
+          {
+            "name": "d_max",
+            "type": "float64"
+          },
+          {
+            "name": "d_1",
+            "type": "float64"
+          },
+          {
+            "name": "v_stop",
+            "type": "float64"
+          },
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "ttl_driver/WriteCustomValue": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/ttl_driver/srv/WriteCustomValue.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          },
+          {
+            "name": "value",
+            "type": "int32"
+          },
+          {
+            "name": "reg_address",
+            "type": "int32"
+          },
+          {
+            "name": "byte_number",
+            "type": "int32"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "ttl_driver/WritePIDValue": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/ttl_driver/srv/WritePIDValue.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          },
+          {
+            "name": "pos_p_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "pos_i_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "pos_d_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "vel_p_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "vel_i_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "ff1_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "ff2_gain",
+            "type": "uint16"
+          },
+          {
+            "name": "vel_profile",
+            "type": "uint32"
+          },
+          {
+            "name": "acc_profile",
+            "type": "uint32"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "ttl_driver/WriteVelocityProfile": {
+      "kind": "service",
+      "source": "niryo_robot_hardware_stack/ttl_driver/srv/WriteVelocityProfile.srv",
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint8"
+          },
+          {
+            "name": "v_start",
+            "type": "float64"
+          },
+          {
+            "name": "a_1",
+            "type": "float64"
+          },
+          {
+            "name": "v_1",
+            "type": "float64"
+          },
+          {
+            "name": "a_max",
+            "type": "float64"
+          },
+          {
+            "name": "v_max",
+            "type": "float64"
+          },
+          {
+            "name": "d_max",
+            "type": "float64"
+          },
+          {
+            "name": "d_1",
+            "type": "float64"
+          },
+          {
+            "name": "v_stop",
+            "type": "float64"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "status",
+            "type": "int32"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "visualization_msgs/Marker": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "header",
+          "type": "std_msgs/Header",
+          "doc": "header for time/frame information"
+        },
+        {
+          "name": "ns",
+          "type": "string",
+          "doc": "Namespace to place this object in... used in conjunction with id to create a unique name for the object"
+        },
+        {
+          "name": "id",
+          "type": "int32",
+          "doc": "object ID useful in conjunction with the namespace for manipulating and deleting the object later"
+        },
+        {
+          "name": "type",
+          "type": "int32",
+          "doc": "Type of object"
+        },
+        {
+          "name": "action",
+          "type": "int32",
+          "doc": "0 add/modify an object, 1 (deprecated), 2 deletes an object, 3 deletes all objects"
+        },
+        {
+          "name": "pose",
+          "type": "geometry_msgs/Pose",
+          "doc": "Pose of the object"
+        },
+        {
+          "name": "scale",
+          "type": "geometry_msgs/Vector3",
+          "doc": "Scale of the object 1,1,1 means default (usually 1 meter square)"
+        },
+        {
+          "name": "color",
+          "type": "std_msgs/ColorRGBA",
+          "doc": "Color [0.0-1.0]"
+        },
+        {
+          "name": "lifetime",
+          "type": "duration",
+          "doc": "How long the object should last before being automatically deleted.  0 means forever"
+        },
+        {
+          "name": "frame_locked",
+          "type": "bool",
+          "doc": "If this marker should be frame-locked, i.e. retransformed into its frame every timestep"
+        },
+        {
+          "name": "points",
+          "type": "geometry_msgs/Point",
+          "array": true
+        },
+        {
+          "name": "colors",
+          "type": "std_msgs/ColorRGBA",
+          "array": true
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "mesh_resource",
+          "type": "string"
+        },
+        {
+          "name": "mesh_use_embedded_materials",
+          "type": "bool"
+        }
+      ],
+      "constants": [
+        {
+          "name": "ARROW",
+          "type": "uint8",
+          "value": 0
+        },
+        {
+          "name": "CUBE",
+          "type": "uint8",
+          "value": 1
+        },
+        {
+          "name": "SPHERE",
+          "type": "uint8",
+          "value": 2
+        },
+        {
+          "name": "CYLINDER",
+          "type": "uint8",
+          "value": 3
+        },
+        {
+          "name": "LINE_STRIP",
+          "type": "uint8",
+          "value": 4
+        },
+        {
+          "name": "LINE_LIST",
+          "type": "uint8",
+          "value": 5
+        },
+        {
+          "name": "CUBE_LIST",
+          "type": "uint8",
+          "value": 6
+        },
+        {
+          "name": "SPHERE_LIST",
+          "type": "uint8",
+          "value": 7
+        },
+        {
+          "name": "POINTS",
+          "type": "uint8",
+          "value": 8
+        },
+        {
+          "name": "TEXT_VIEW_FACING",
+          "type": "uint8",
+          "value": 9
+        },
+        {
+          "name": "MESH_RESOURCE",
+          "type": "uint8",
+          "value": 10
+        },
+        {
+          "name": "TRIANGLE_LIST",
+          "type": "uint8",
+          "value": 11
+        },
+        {
+          "name": "ADD",
+          "type": "uint8",
+          "value": 0
+        },
+        {
+          "name": "MODIFY",
+          "type": "uint8",
+          "value": 0
+        },
+        {
+          "name": "DELETE",
+          "type": "uint8",
+          "value": 2
+        },
+        {
+          "name": "DELETEALL",
+          "type": "uint8",
+          "value": 3
+        }
+      ]
+    },
+    "visualization_msgs/MarkerArray": {
+      "kind": "message",
+      "source": "external",
+      "fields": [
+        {
+          "name": "markers",
+          "type": "visualization_msgs/Marker",
+          "array": true
+        }
+      ]
+    }
+  }
+}

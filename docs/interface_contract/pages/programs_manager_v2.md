@@ -28,7 +28,7 @@ _Generated from `components/programs_manager_v2.yaml` — do not edit._
 `#programs_manager_v2`
 
 **Action** (server) · `/niryo_robot_programs_manager_v2/execute_program`  
-Type: `niryo_robot_programs_manager_v2/ExecuteProgram` · audience: clients, internal
+Type: [`niryo_robot_programs_manager_v2/ExecuteProgram`](types.md#niryo_robot_programs_manager_v2executeprogramaction) · audience: clients, internal
 
 Execute a saved program (program_id) or a Python code string (code_string, takes precedence). Feedback: accumulated stdout / stderr of the program. Cancel stops the program and the arm.
 
@@ -44,28 +44,12 @@ Example:
 rostopic pub -1 /niryo_robot_programs_manager_v2/execute_program/goal niryo_robot_programs_manager_v2/ExecuteProgramActionGoal "{goal: {program_id: '<id>'}}"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-# goal
-string program_id
-string code_string
----
-# result
-int16 status
-string message
----
-# feedback
-string output
-```
-</details>
-
 ### createProgram
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/create_program`  
-Type: `niryo_robot_programs_manager_v2/CreateProgram` · audience: clients
+Type: [`niryo_robot_programs_manager_v2/CreateProgram`](types.md#niryo_robot_programs_manager_v2createprogram) · audience: clients
 
 Create a program (name, description, python_code, blockly_code) and return its program_id.
 
@@ -75,127 +59,41 @@ Example:
 rosservice call /niryo_robot_programs_manager_v2/create_program "{name: 'test', description: '', python_code: 'print(1)', blockly_code: ''}"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-# Program Name
-string name
-string description
-string python_code
-string blockly_code
----
-int16 status
-string message
-string program_id
-```
-</details>
-
 ### updateProgram
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/update_program`  
-Type: `niryo_robot_programs_manager_v2/UpdateProgram` · audience: clients
+Type: [`niryo_robot_programs_manager_v2/UpdateProgram`](types.md#niryo_robot_programs_manager_v2updateprogram) · audience: clients
 
 Update name, description and code of a program (PROGRAMS_MANAGER_FILE_DOES_NOT_EXIST if unknown id).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string program_id
-string name
-string description
-string python_code
-string blockly_code
----
-int16 status
-string message
-```
-</details>
 
 ### deleteProgram
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/delete_program`  
-Type: `niryo_robot_programs_manager_v2/DeleteProgram` · audience: clients
+Type: [`niryo_robot_programs_manager_v2/DeleteProgram`](types.md#niryo_robot_programs_manager_v2deleteprogram) · audience: clients
 
 Delete a program by id.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string program_id
----
-int16 status
-string message
-```
-</details>
 
 ### getProgram
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/get_program`  
-Type: `niryo_robot_programs_manager_v2/GetProgram` · audience: clients
+Type: [`niryo_robot_programs_manager_v2/GetProgram`](types.md#niryo_robot_programs_manager_v2getprogram) · audience: clients
 
 Read a program (metadata, Python and Blockly code) by id.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string program_id
----
-int32 status
-string message
-niryo_robot_programs_manager_v2/Program program
-```
-</details>
-
-<details><summary>Nested type <code>niryo_robot_programs_manager_v2/Program</code></summary>
-
-```
-string program_id
-string name
-string description
-bool has_blockly
-string saved_at
-string python_code
-string blockly_code
-```
-</details>
 
 ### listPrograms
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/get_program_list`  
-Type: `niryo_robot_programs_manager_v2/GetProgramList` · audience: clients
+Type: [`niryo_robot_programs_manager_v2/GetProgramList`](types.md#niryo_robot_programs_manager_v2getprogramlist) · audience: clients
 
 All programs with metadata and code.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-niryo_robot_programs_manager_v2/Program[] programs
-```
-</details>
-
-<details><summary>Nested type <code>niryo_robot_programs_manager_v2/Program</code></summary>
-
-```
-string program_id
-string name
-string description
-bool has_blockly
-string saved_at
-string python_code
-string blockly_code
-```
-</details>
 
 ### programList
 
@@ -203,54 +101,25 @@ string blockly_code
 
 **Topic** (publish, On change) · `/niryo_robot_programs_manager_v2/program_list`  
 latched: yes · queue size: 1  
-Type: `niryo_robot_programs_manager_v2/ProgramList` · audience: clients, internal
+Type: [`niryo_robot_programs_manager_v2/ProgramList`](types.md#niryo_robot_programs_manager_v2programlist) · audience: clients, internal
 
 All programs (id, name, description, has_blockly, saved_at, code), republished on each change.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-niryo_robot_programs_manager_v2/Program[] programs
-```
-</details>
-
-<details><summary>Nested type <code>niryo_robot_programs_manager_v2/Program</code></summary>
-
-```
-string program_id
-string name
-string description
-bool has_blockly
-string saved_at
-string python_code
-string blockly_code
-```
-</details>
 
 ### stopProgram
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/stop_execution`  
-Type: `niryo_robot_msgs/Trigger` · audience: clients, internal
+Type: [`niryo_robot_msgs/Trigger`](types.md#niryo_robot_msgstrigger) · audience: clients, internal
 
 Stop the running program (and the autorun loop), stop the arm and cancel all execute_program goals.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
 
 ### setProgramAutorun
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/set_program_autorun`  
-Type: `niryo_robot_programs_manager_v2/SetProgramAutorun` · audience: clients
+Type: [`niryo_robot_programs_manager_v2/SetProgramAutorun`](types.md#niryo_robot_programs_manager_v2setprogramautorun) · audience: clients
 
 Set the autorun program id and mode (disabled, one shot, loop), stored in the system-software database.
 
@@ -260,69 +129,23 @@ Example:
 rosservice call /niryo_robot_programs_manager_v2/set_program_autorun "{program_id: '<id>', mode: 1}"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-# Program id
-string program_id
-
-# Mode
-int8 DISABLE = 0
-int8 ONE_SHOT = 1
-int8 LOOP = 2
-
-int8 mode
-
----
-int16 status
-string message
-```
-</details>
-
 ### getProgramAutorunSettings
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/get_program_autorun_infos`  
-Type: `niryo_robot_programs_manager_v2/GetProgramAutorunInfos` · audience: clients
+Type: [`niryo_robot_programs_manager_v2/GetProgramAutorunInfos`](types.md#niryo_robot_programs_manager_v2getprogramautoruninfos) · audience: clients
 
 Autorun program id and mode.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-
-string program_id
-
-# Mode
-int8 DISABLE = 0
-int8 ONE_SHOT = 1
-int8 LOOP = 2
-
-int8 mode
-```
-</details>
 
 ### executeAutorunProgram
 
 `#programs_manager_v2`
 
 **Service** (server) · `/niryo_robot_programs_manager_v2/execute_program_autorun`  
-Type: `niryo_robot_msgs/Trigger` · audience: clients, internal
+Type: [`niryo_robot_msgs/Trigger`](types.md#niryo_robot_msgstrigger) · audience: clients, internal
 
 Start the autorun program (once, or in loop until stopped).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
 
 ### programsManagerInitializedParam
 

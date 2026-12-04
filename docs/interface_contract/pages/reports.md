@@ -20,49 +20,18 @@ _Generated from `components/reports.yaml` — do not edit._
 `#reports`
 
 **Service** (server) · `/niryo_robot_reports/check_connection`  
-Type: `niryo_robot_reports/CheckConnection` · audience: internal, clients
+Type: [`niryo_robot_reports/CheckConnection`](types.md#niryo_robot_reportscheckconnection) · audience: internal, clients
 
 Ping one cloud micro-service (daily, test, alert or auto-diagnosis reports).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-Service service
----
-int32 status
-bool result
-```
-</details>
-
-<details><summary>Nested type <code>niryo_robot_reports/Service</code></summary>
-
-```
-int8 DAILY_REPORTS = 0
-int8 TEST_REPORTS = 1
-int8 ALERT_REPORTS = 2
-int8 AUTO_DIAGNOSIS_REPORTS = 3
-
-int8 to_test
-```
-</details>
 
 ### runAutoDiagnosis
 
 `#reports`
 
 **Service** (server) · `/niryo_robot_reports/run_auto_diagnosis`  
-Type: `niryo_robot_reports/RunAutoDiagnosis` · audience: clients
+Type: [`niryo_robot_reports/RunAutoDiagnosis`](types.md#niryo_robot_reportsrunautodiagnosis) · audience: clients
 
 Run the auto-diagnosis (I2C scan, LED, sound, connection, moves...) and send the report to the cloud.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
 
 ### dailyReportCommand
 
@@ -70,7 +39,7 @@ string message
 
 **Topic** (subscribe) · `/niryo_robot_reports/new_day`  
 No queue_size  
-Type: `std_msgs/Empty` · audience: internal
+Type: [`std_msgs/Empty`](types.md#std_msgsempty) · audience: internal
 
 Trigger of the daily report, published by a system cron job, once a day and at boot.
 
@@ -80,29 +49,15 @@ Example:
 rostopic pub --once /niryo_robot_reports/new_day std_msgs/Empty "{}"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-
-```
-</details>
-
 ### testReportCommand
 
 `#reports` `#debug`
 
 **Topic** (subscribe) · `/niryo_robot_reports/test_report`  
 No queue_size  
-Type: `std_msgs/String` · audience: debug
+Type: [`std_msgs/String`](types.md#std_msgsstring) · audience: debug
 
 JSON test report to send to the cloud, published by the end of production tests.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string data
-```
-</details>
 
 ## Dependencies
 

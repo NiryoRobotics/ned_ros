@@ -17,18 +17,9 @@ _Generated from `components/system_software.yaml` — do not edit._
 `#system_software`
 
 **Topic** (publish, On change) · `/niryo_robot_system_api_client/setting_update`  
-Type: `niryo_robot_system_api_client/Setting` · audience: system_software
+Type: [`niryo_robot_system_api_client/Setting`](types.md#niryo_robot_system_api_clientsetting) · audience: system_software
 
 Settings changed in system-software (api_key, sharing_allowed, modbus_port...): one message (name, value, type) per change, published through rosbridge.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string name
-string value
-string type
-```
-</details>
 
 ## Dependencies
 

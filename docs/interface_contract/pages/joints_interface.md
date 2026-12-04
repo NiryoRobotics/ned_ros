@@ -27,7 +27,7 @@ _Generated from `components/joints_interface.yaml` — do not edit._
 `#joints_interface`
 
 **Service** (server) · `/niryo_robot/joints_interface/calibrate_motors`  
-Type: `niryo_robot_msgs/SetInt` · audience: clients, modbus, internal
+Type: [`niryo_robot_msgs/SetInt`](types.md#niryo_robot_msgssetint) · audience: clients, modbus, internal
 
 Calibrate the steppers: value 1 = auto calibration, 2 = manual (Niryo One only; accepted as a no-op SUCCESS on the other robots).
 
@@ -43,40 +43,21 @@ Example:
 rosservice call /niryo_robot/joints_interface/calibrate_motors "value: 1"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-int32 value
----
-int32 status
-string message
-```
-</details>
-
 ### requestNewCalibration
 
 `#joints_interface`
 
 **Service** (server) · `/niryo_robot/joints_interface/request_new_calibration`  
-Type: `niryo_robot_msgs/Trigger` · audience: clients, modbus, internal
+Type: [`niryo_robot_msgs/Trigger`](types.md#niryo_robot_msgstrigger) · audience: clients, modbus, internal
 
 Flag the steppers as needing a calibration (hardware_status.calibration_needed becomes true); the calibration itself is started by calibrate_motors.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
 
 ### factoryCalibrateMotors
 
 `#joints_interface` `#debug`
 
 **Service** (server) · `/niryo_robot/joints_interface/factory_calibrate_motors`  
-Type: `joints_interface/FactoryCalibration` · audience: clients
+Type: [`joints_interface/FactoryCalibration`](types.md#joints_interfacefactorycalibration) · audience: clients
 
 Ned3 Pro factory calibration of the steppers: START starts it on the given stepper ids, STOP ends it and stores the result. FAILURE on any other hardware version. The control loop is paused during the call.
 
@@ -86,26 +67,12 @@ Example:
 rosservice call /niryo_robot/joints_interface/factory_calibrate_motors "{command: 2, ids: [2, 3, 4]}"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-int8 START=2
-int8 STOP=4
-
-uint8 command
-uint8[] ids
----
-int32 status
-string message
-```
-</details>
-
 ### resetTrajectoryController
 
 `#joints_interface`
 
 **Service** (server) · `/niryo_robot/joints_interface/steppers_reset_controller`  
-Type: `niryo_robot_msgs/Trigger` · audience: internal
+Type: [`niryo_robot_msgs/Trigger`](types.md#niryo_robot_msgstrigger) · audience: internal
 
 Reset the trajectory controller command to the current encoder position. Always SUCCESS.
 
@@ -115,21 +82,12 @@ Niryo One / Ned: must be called before sending a trajectory, because the stepper
 
 </details>
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
-
 ### enableLearningMode
 
 `#joints_interface`
 
 **Service** (server) · `/niryo_robot/learning_mode/activate`  
-Type: `niryo_robot_msgs/SetBool` · audience: clients, modbus, internal
+Type: [`niryo_robot_msgs/SetBool`](types.md#niryo_robot_msgssetbool) · audience: clients, modbus, internal
 
 Activate (true: torque off, the arm can be moved by hand) or deactivate (false: torque on) the learning mode.
 
@@ -145,58 +103,31 @@ Example:
 rosservice call /niryo_robot/learning_mode/activate "value: true"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-bool value
----
-int32 status
-string message
-```
-</details>
-
 ### learningModeStatus
 
 `#joints_interface`
 
 **Topic** (publish, On change (and once at startup)) · `/niryo_robot/learning_mode/state`  
 latched: yes · queue size: 10  
-Type: `std_msgs/Bool` · audience: clients, modbus, internal
+Type: [`std_msgs/Bool`](types.md#std_msgsbool) · audience: clients, modbus, internal
 
 True when the learning mode is on (torque off). Initial value: true on Niryo One / Ned, false on Ned2 / Ned3 Pro and in simulation.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-bool data
-```
-</details>
 
 ### getHomePosition
 
 `#joints_interface`
 
 **Service** (server) · `/niryo_robot_joints_interface/get_home_position`  
-Type: `niryo_robot_msgs/GetFloatList` · audience: clients
+Type: [`niryo_robot_msgs/GetFloatList`](types.md#niryo_robot_msgsgetfloatlist) · audience: clients
 
 Home position of the 6 joints (rad): the custom one stored in the settings database if all joints have one, otherwise the default home position.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-float32[] values
-int32 status
-string message
-```
-</details>
 
 ### setHomePosition
 
 `#joints_interface`
 
 **Service** (server) · `/niryo_robot_joints_interface/set_home_position`  
-Type: `niryo_robot_msgs/SetFloatList` · audience: clients
+Type: [`niryo_robot_msgs/SetFloatList`](types.md#niryo_robot_msgssetfloatlist) · audience: clients
 
 Store a custom home position (6 values in rad, each within the joint limits) in the settings database. FAILURE if the count is wrong, a value is out of range or the write to the settings database fails.
 
@@ -206,33 +137,14 @@ Example:
 rosservice call /niryo_robot_joints_interface/set_home_position "values: [0.0, 0.5, -1.25, 0.0, 0.0, 0.0]"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-float32[] values
----
-int32 status
-string message
-```
-</details>
-
 ### resetHomePosition
 
 `#joints_interface`
 
 **Service** (server) · `/niryo_robot_joints_interface/reset_home_position`  
-Type: `niryo_robot_msgs/Trigger` · audience: clients
+Type: [`niryo_robot_msgs/Trigger`](types.md#niryo_robot_msgstrigger) · audience: clients
 
 Erase the custom home position from the settings database and go back to the default home position. Always SUCCESS.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
 
 ### jointStepperConfigParam
 

@@ -18,23 +18,9 @@ _Generated from `components/common_interfaces.yaml` — do not edit._
 
 **Topic** (publish, On change) · `/rosout_agg`  
 latched: no  
-Type: `rosgraph_msgs/Log` · audience: internal, debug
+Type: [`rosgraph_msgs/Log`](types.md#rosgraph_msgslog) · audience: internal, debug
 
 Aggregated logs of all the nodes (rosout).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-std_msgs/Header header
-byte level
-string name
-string msg
-string file
-string function
-uint32 line
-string[] topics
-```
-</details>
 
 ## Dependencies
 

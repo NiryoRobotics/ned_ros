@@ -1,0 +1,10 @@
+std_msgs/Header: |-
+  uint32 seq
+  time stamp
+  string frame_id
+std_msgs/String: |-
+  string data
+std_srvs/Trigger: |-
+  ---
+  bool success
+  string message

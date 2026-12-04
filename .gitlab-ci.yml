@@ -184,7 +184,7 @@ interface_contract:
   dependencies: []
   script:
     - python3 -m pip install --quiet pyyaml jsonschema pytest
-    - python3 -m pytest -q tools/scripts/tests/test_gen_interface_pages.py
+    - python3 -m pytest -q tools/scripts/tests/test_gen_interface_pages.py tools/scripts/tests/test_interface_types.py tools/scripts/tests/test_update_external_types.py
     - python3 tools/scripts/gen_interface_pages.py --check
 
 mirror_github:

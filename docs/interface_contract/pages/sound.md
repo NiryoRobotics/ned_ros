@@ -27,16 +27,9 @@ _Generated from `components/sound.yaml` — do not edit._
 
 **Topic** (publish, On change) · `/niryo_robot_sound/sound`  
 latched: yes · queue size: 10  
-Type: `std_msgs/String` · audience: clients, internal
+Type: [`std_msgs/String`](types.md#std_msgsstring) · audience: clients, internal
 
 Name of the sound being played ("" when none).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string data
-```
-</details>
 
 ### soundList
 
@@ -44,24 +37,9 @@ string data
 
 **Topic** (publish, On change) · `/niryo_robot_sound/sound_database`  
 latched: yes · queue size: 10  
-Type: `niryo_robot_sound/SoundList` · audience: clients
+Type: [`niryo_robot_sound/SoundList`](types.md#niryo_robot_soundsoundlist) · audience: clients
 
 User and robot sounds available (name, duration).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-niryo_robot_sound/SoundObject[] sounds
-```
-</details>
-
-<details><summary>Nested type <code>niryo_robot_sound/SoundObject</code></summary>
-
-```
-string name
-float64 duration
-```
-</details>
 
 ### soundVolumeStatus
 
@@ -69,23 +47,16 @@ float64 duration
 
 **Topic** (publish, On change) · `/niryo_robot_sound/volume`  
 latched: yes · queue size: 10  
-Type: `std_msgs/UInt8` · audience: clients
+Type: [`std_msgs/UInt8`](types.md#std_msgsuint8) · audience: clients
 
 Current volume (0-200 %).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-uint8 data
-```
-</details>
 
 ### playSound
 
 `#sound`
 
 **Service** (server) · `/niryo_robot_sound/play`  
-Type: `niryo_robot_sound/PlaySound` · audience: clients
+Type: [`niryo_robot_sound/PlaySound`](types.md#niryo_robot_soundplaysound) · audience: clients
 
 Play a user sound between start_time_sec and end_time_sec (0 = whole sound), optionally waiting for its end.
 
@@ -95,71 +66,30 @@ Example:
 rosservice call /niryo_robot_sound/play "{sound_name: 'ready.wav', start_time_sec: 0, end_time_sec: 0, wait_end: false}"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string sound_name
-
-float64 start_time_sec
-float64 end_time_sec  #if 0 or if end_time_sec>sound_duration the entire sound will be played
-
-bool wait_end
-
----
-int32 status
-string message
-```
-</details>
-
 ### overlaySound
 
 `#sound`
 
 **Service** (server) · `/niryo_robot_sound/overlay`  
-Type: `niryo_robot_sound/PlaySound` · audience: internal
+Type: [`niryo_robot_sound/PlaySound`](types.md#niryo_robot_soundplaysound) · audience: internal
 
 Play a sound over the current one.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string sound_name
-
-float64 start_time_sec
-float64 end_time_sec  #if 0 or if end_time_sec>sound_duration the entire sound will be played
-
-bool wait_end
-
----
-int32 status
-string message
-```
-</details>
 
 ### stopSound
 
 `#sound`
 
 **Service** (server) · `/niryo_robot_sound/stop`  
-Type: `niryo_robot_msgs/Trigger` · audience: clients
+Type: [`niryo_robot_msgs/Trigger`](types.md#niryo_robot_msgstrigger) · audience: clients
 
 Stop the sound being played.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
 
 ### setSoundVolume
 
 `#sound`
 
 **Service** (server) · `/niryo_robot_sound/set_volume`  
-Type: `niryo_robot_msgs/SetInt` · audience: clients, internal
+Type: [`niryo_robot_msgs/SetInt`](types.md#niryo_robot_msgssetint) · audience: clients, internal
 
 Set the volume (0-200 %); the value is persisted.
 
@@ -169,69 +99,23 @@ Example:
 rosservice call /niryo_robot_sound/set_volume "value: 100"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-int32 value
----
-int32 status
-string message
-```
-</details>
-
 ### manageSounds
 
 `#sound`
 
 **Service** (server) · `/niryo_robot_sound/manage`  
-Type: `niryo_robot_sound/ManageSound` · audience: clients
+Type: [`niryo_robot_sound/ManageSound`](types.md#niryo_robot_soundmanagesound) · audience: clients
 
 Add (with the base64 data) or delete a user sound.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string sound_name
-
-int8 ADD = 1
-int8 DELETE = 2
-int8 action
-
-# Data to add a new sound
-string sound_data
-
----
-int32 status
-string message
-```
-</details>
 
 ### sayText
 
 `#sound`
 
 **Service** (server) · `/niryo_robot_sound/text_to_speech`  
-Type: `niryo_robot_sound/TextToSpeech` · audience: clients
+Type: [`niryo_robot_sound/TextToSpeech`](types.md#niryo_robot_soundtexttospeech) · audience: clients
 
 Say a text in one of the supported languages (requires an Internet access).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string text # < 100 char
-
-int8 ENGLISH = 0
-int8 FRENCH = 1
-int8 SPANISH = 3
-int8 MANDARIN = 4
-int8 PORTUGUESE = 5
-
-int8 language
----
-bool success
-string message
-```
-</details>
 
 ### shutdownSoundNameParam
 

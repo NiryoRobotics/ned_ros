@@ -18,7 +18,7 @@ _Generated from `components/metrics.yaml` — do not edit._
 `#metrics`
 
 **Service** (server) · `/niryo_robot_metrics/get_metric`  
-Type: `niryo_robot_metrics/GetMetric` · audience: clients
+Type: [`niryo_robot_metrics/GetMetric`](types.md#niryo_robot_metricsgetmetric) · audience: clients
 
 Value of one metric by name (value as string, with its unit).
 
@@ -28,41 +28,14 @@ Example:
 rosservice call /niryo_robot_metrics/get_metric "name: 'cpu_usage'"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string name
----
-uint8 status
-niryo_robot_metrics/Metric metric
-```
-</details>
-
-<details><summary>Nested type <code>niryo_robot_metrics/Metric</code></summary>
-
-```
-string name
-string value
-string unit
-```
-</details>
-
 ### listMetrics
 
 `#metrics`
 
 **Service** (server) · `/niryo_robot_metrics/available_metrics`  
-Type: `niryo_robot_msgs/GetStringList` · audience: clients
+Type: [`niryo_robot_msgs/GetStringList`](types.md#niryo_robot_msgsgetstringlist) · audience: clients
 
 Names of the available metrics.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-string[] string_list
-```
-</details>
 
 ## Dependencies
 

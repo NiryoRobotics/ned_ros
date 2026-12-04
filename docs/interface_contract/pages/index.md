@@ -1,6 +1,6 @@
 # Interface contract
 
-Generated from `components/*.yaml` — do not edit. Rules: see the [README](../README.md).
+Generated from `components/*.yaml` — do not edit. Rules: see the [README](../README.md). Fields of the types: see [ROS types](types.md).
 
 | Component | Node | Provides | Uses |
 |---|---|---|---|

@@ -21,7 +21,7 @@ _Generated from `components/system_api_client.yaml` — do not edit._
 `#system_api_client`
 
 **Service** (server) · `/niryo_robot_system_api_client/settings/get`  
-Type: `niryo_robot_system_api_client/GetSettings` · audience: internal
+Type: [`niryo_robot_system_api_client/GetSettings`](types.md#niryo_robot_system_api_clientgetsettings) · audience: internal
 
 Read a setting of the system-software database.
 
@@ -31,78 +31,32 @@ Example:
 rosservice call /niryo_robot_system_api_client/settings/get "name: 'purge_ros_log_on_startup'"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string name
----
-int32 status
-string value
-string type
-```
-</details>
-
 ### setSetting
 
 `#system_api_client`
 
 **Service** (server) · `/niryo_robot_system_api_client/settings/set`  
-Type: `niryo_robot_system_api_client/SetSettings` · audience: internal
+Type: [`niryo_robot_system_api_client/SetSettings`](types.md#niryo_robot_system_api_clientsetsettings) · audience: internal
 
 Write a setting of the system-software database. The request type field is ignored: the value is stored as a string.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string name
-string value
-string type
----
-int32 status
-string message
-```
-</details>
 
 ### getDatabaseSetting
 
 `#system_api_client`
 
 **Service** (server) · `/niryo_robot_database/settings/get`  
-Type: `niryo_robot_system_api_client/GetSettings` · audience: internal
+Type: [`niryo_robot_system_api_client/GetSettings`](types.md#niryo_robot_system_api_clientgetsettings) · audience: internal
 
 Alias of /niryo_robot_system_api_client/settings/get kept for backward compatibility.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string name
----
-int32 status
-string value
-string type
-```
-</details>
 
 ### setDatabaseSetting
 
 `#system_api_client`
 
 **Service** (server) · `/niryo_robot_database/settings/set`  
-Type: `niryo_robot_system_api_client/SetSettings` · audience: internal
+Type: [`niryo_robot_system_api_client/SetSettings`](types.md#niryo_robot_system_api_clientsetsettings) · audience: internal
 
 Alias of /niryo_robot_system_api_client/settings/set kept for backward compatibility.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string name
-string value
-string type
----
-int32 status
-string message
-```
-</details>
 
 ### databaseSettingUpdatedEvent
 
@@ -110,18 +64,9 @@ string message
 
 **Topic** (publish, On change) · `/niryo_robot_database/setting_update`  
 latched: no · queue size: 5  
-Type: `niryo_robot_database/Setting` · audience: internal
+Type: [`niryo_robot_database/Setting`](types.md#niryo_robot_databasesetting) · audience: internal
 
 Relay of /niryo_robot_system_api_client/setting_update kept for backward compatibility.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string name
-string value
-string type
-```
-</details>
 
 ## Dependencies
 

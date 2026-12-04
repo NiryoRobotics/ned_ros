@@ -3,13 +3,15 @@
 
 Reads docs/interface_contract/components/*.yaml, checks them against
 contract.schema.json and the cross-file rules, then renders one Markdown page
-per component plus an index into docs/interface_contract/pages/, and the dictionary of the
-provided interfaces read by the robot API (niryo_robot_bringup/config/ros_interfaces.json).
-With --check nothing is written: the script fails when the pages or the dictionary are not up to date.
+per component, the page of the types and an index into docs/interface_contract/pages/, the
+dictionary of the provided interfaces read by the robot API
+(niryo_robot_bringup/config/ros_interfaces.json) and the catalog of their types
+(niryo_robot_bringup/config/ros_types.json).
+With --check nothing is written: the script fails when the pages, the dictionary or the catalog
+are not up to date.
 """
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -18,13 +20,17 @@ import yaml
 from jsonschema import Draft7Validator
 from jsonschema.exceptions import SchemaError
 
+import interface_types
+from interface_types import TypeResolver, md_cell as _cell
+
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT_DIR = ROOT / 'docs' / 'interface_contract'
 DICTIONARY_PATH = ROOT / 'niryo_robot_bringup' / 'config' / 'ros_interfaces.json'
+CATALOG_PATH = ROOT / 'niryo_robot_bringup' / 'config' / 'ros_types.json'
 
-EXT_OF_KIND = {'topic': 'msg', 'service': 'srv', 'action': 'action'}
+TYPES_PAGE = 'types.md'
+INDEX_PAGE = 'index.md'
 SECTION_OF_KIND = {'topic': 'topics', 'service': 'services', 'action': 'actions', 'parameter': 'params'}
-IGNORED_DIRS = ('ros-foxglove-bridge', 'docs', 'build', 'devel', 'install', 'fixtures')
 LEGEND = [
     ('kind', 'topic, service, action, parameter'),
     ('role', 'publish, subscribe, server, client, read, read_write'),
@@ -96,6 +102,8 @@ def validate(components: List[dict], schema: dict) -> List[str]:
             errors.append('{}: {}{}'.format(comp['_file'], path + ': ' if path else '', err.message))
 
     for comp in components:
+        if comp['_slug'] + '.md' in (TYPES_PAGE, INDEX_PAGE):
+            errors.append('{}: this file name is taken by a generated page, pick another one'.format(comp['_file']))
         for entry in comp.get('provides') or []:
             if isinstance(entry, dict):
                 problem = key_nature_error(entry.get('key'), entry.get('kind'), entry.get('role'))
@@ -142,82 +150,10 @@ def validate(components: List[dict], schema: dict) -> List[str]:
     return errors
 
 
-# --- Type resolution -----------------------------------------------------------------------------
-class TypeResolver:
-    """Find the definition of a ROS type in the workspace, then in the external types."""
-
-    def __init__(self, workspace: Path, external: Dict[str, str]):
-        self.external = external
-        self.index = {}  # type: Dict[Tuple[str, str], Path]
-        workspace = Path(workspace)
-        for ext in ('msg', 'srv', 'action'):
-            for path in sorted(workspace.rglob('*.' + ext)):
-                parts = path.relative_to(workspace).parts
-                # Hidden directories (.git, worktrees under .claude...) hold copies of the interface files.
-                if any(part in IGNORED_DIRS or part.startswith('.') for part in parts):
-                    continue
-                if path.parent.name != ext:
-                    continue
-                self.index[(path.parent.parent.name + '/' + path.stem, ext)] = path
-
-    def _find(self, type_name: str, kind: str) -> Optional[Path]:
-        ext = EXT_OF_KIND.get(kind)
-        if ext is None:
-            return None
-        for candidate in (ext, 'msg', 'srv', 'action'):
-            if (type_name, candidate) in self.index:
-                return self.index[(type_name, candidate)]
-        return None
-
-    def definition(self, type_name: str, kind: str) -> Optional[str]:
-        if kind not in EXT_OF_KIND:
-            return None
-        path = self._find(type_name, kind)
-        if path is not None:
-            return self._read(path)
-        return self.external.get(type_name)
-
-    @staticmethod
-    def _read(path: Path) -> str:
-        lines = path.read_text(encoding='utf-8').splitlines()
-        while lines and (not lines[0].strip() or re.match(r'#\s*(Copyright|See LICENSE)', lines[0])):
-            lines.pop(0)
-        out = []  # type: List[str]
-        for line in lines:  # collapse runs of blank lines
-            if line.strip() or (out and out[-1].strip()):
-                out.append(line.rstrip())
-        return '\n'.join(out).strip()
-
-    def nested(self, type_name: str, kind: str) -> List[str]:
-        """Workspace message types referenced, recursively, in first-seen order."""
-        found = []  # type: List[str]
-        self._collect(type_name, kind, found)
-        return found
-
-    def _collect(self, type_name: str, kind: str, found: List[str]) -> None:
-        path = self._find(type_name, kind)
-        if path is None:
-            return
-        package = type_name.split('/')[0]
-        for line in path.read_text(encoding='utf-8').splitlines():
-            line = line.split('#')[0].strip()
-            if not line or line == '---' or '=' in line:
-                continue
-            field_type = re.sub(r'\[.*\]$', '', line.split()[0])
-            candidate = field_type if '/' in field_type else package + '/' + field_type
-            if (candidate, 'msg') in self.index and candidate not in found:
-                found.append(candidate)
-                self._collect(candidate, 'topic', found)
-
-
 # --- Rendering -----------------------------------------------------------------------------------
 def _anchor(key: str) -> str:
     # Markdown renderers (GitLab, GitHub) lower-case the heading to build its anchor.
     return key.lower()
-
-
-def _cell(text: str) -> str:
-    return text.replace('|', '\\|').replace('\n', '<br>')
 
 
 def _node(text: str) -> str:
@@ -233,13 +169,15 @@ def _details(summary: str, text: str) -> List[str]:
     return ['<details><summary>{}</summary>'.format(summary), ''] + _code_block(text) + ['</details>', '']
 
 
-def _needs_definition(entry: dict) -> bool:
-    type_name = entry['type']
-    return (entry['kind'] in EXT_OF_KIND and not entry.get('schema')
-            and '/' in type_name and '*' not in type_name)
+def _type(entry: dict) -> str:
+    """Type of the entry, linked to its section of the types page when it is in the catalog."""
+    shown = '`{}`'.format(entry['type'] or '-')
+    if not interface_types.in_catalog(entry):
+        return shown
+    return '[{}]({}#{})'.format(shown, TYPES_PAGE, interface_types.type_anchor(interface_types.catalog_key(entry)))
 
 
-def _entry_lines(entry: dict, resolver: TypeResolver) -> List[str]:
+def _entry_lines(entry: dict) -> List[str]:
     lines = ['### ' + entry['key'], '']
     if entry['tags']:
         lines += [' '.join('`#{}`'.format(t) for t in entry['tags']), '']
@@ -255,7 +193,7 @@ def _entry_lines(entry: dict, resolver: TypeResolver) -> List[str]:
         extras.append(entry['qos_note'])
     if extras:
         lines += [' · '.join(extras) + '  ']
-    lines += ['Type: `{}` · audience: {}'.format(entry['type'] or '-', ', '.join(entry['audience']) or '-')]
+    lines += ['Type: {} · audience: {}'.format(_type(entry), ', '.join(entry['audience']) or '-')]
     badges = []
     if entry.get('to_confirm'):
         badges.append('⚠ to confirm: ' + ', '.join(entry['to_confirm']))
@@ -270,20 +208,10 @@ def _entry_lines(entry: dict, resolver: TypeResolver) -> List[str]:
         lines += ['Example:', ''] + _code_block(entry['example']) + ['']
     if entry.get('schema'):
         lines += _details('Schema', entry['schema'])
-    else:
-        definition = resolver.definition(entry['type'], entry['kind'])
-        if definition is not None:
-            lines += _details('Definition (from the interface file)', definition)
-            for nested in resolver.nested(entry['type'], entry['kind']):
-                nested_def = resolver.definition(nested, 'topic')
-                if nested_def is not None:
-                    lines += _details('Nested type <code>{}</code>'.format(nested), nested_def)
-        elif _needs_definition(entry):
-            lines += ['_Type `{}`: definition not found._'.format(entry['type']), '']
     return lines
 
 
-def render_component(component: dict, resolver: TypeResolver) -> str:
+def render_component(component: dict) -> str:
     provides = component.get('provides') or []
     uses = component.get('uses') or []
     lines = [
@@ -301,7 +229,7 @@ def render_component(component: dict, resolver: TypeResolver) -> str:
                 '✓' if 'real' in e['availability'] else '✗', '✓' if 'sim' in e['availability'] else '✗'))
         lines.append('')
         for e in provides:
-            lines += _entry_lines(e, resolver)
+            lines += _entry_lines(e)
     else:
         lines += ['None.', '']
     lines += ['## Dependencies', '']
@@ -319,7 +247,8 @@ def render_component(component: dict, resolver: TypeResolver) -> str:
 def render_index(components: List[dict]) -> str:
     lines = [
         '# Interface contract', '',
-        'Generated from `components/*.yaml` — do not edit. Rules: see the [README](../README.md).', '',
+        'Generated from `components/*.yaml` — do not edit. Rules: see the [README](../README.md). '
+        'Fields of the types: see [ROS types]({}).'.format(TYPES_PAGE), '',
         '| Component | Node | Provides | Uses |', '|---|---|---|---|',
     ]
     for c in components:
@@ -349,14 +278,25 @@ def render_dictionary(components: List[dict]) -> str:
 
 
 # --- Generation and CLI --------------------------------------------------------------------------
-def _warnings(components: List[dict], resolver: TypeResolver) -> List[str]:
-    out = []
+def build_types(components: List[dict], resolver: TypeResolver) -> Tuple[str, str]:
+    """Return the types catalog (JSON) and the types page of the `provides` that are in the catalog."""
+    roots = []  # type: List[Tuple[str, str, str]]
+    interfaces = {}  # type: Dict[str, List[Tuple[str, str]]]
     for comp in components:
-        for entry in (comp.get('provides') or []) + (comp.get('uses') or []):
-            if _needs_definition(entry) and resolver.definition(entry['type'], entry['kind']) is None:
-                out.append('WARNING: {}: {}: definition of {} not found'.format(
-                    comp['_file'], entry['name'], entry['type']))
-    return out
+        for entry in comp.get('provides') or []:
+            if not interface_types.in_catalog(entry):
+                continue
+            roots.append((entry['type'], interface_types.TYPE_KIND[entry['kind']],
+                          '{}: {}'.format(comp['_file'], entry['name'])))
+            interfaces.setdefault(interface_types.catalog_key(entry), []).append(
+                (entry['key'], '{}.md#{}'.format(comp['_slug'], _anchor(entry['key']))))
+    try:
+        types = interface_types.build_catalog(roots, resolver.lookup)
+        return interface_types.render_catalog(types), interface_types.render_types_page(types, interfaces)
+    except interface_types.TypeDefinitionError as exc:
+        raise ContractError('{}\nA type of this repository: check its name and its .msg / .srv / .action file. '
+                            'A type of another package: run tools/scripts/update_external_types.py '
+                            '(see the README).'.format(exc))
 
 
 def _load_external(contract_dir: Path) -> Dict[str, str]:
@@ -389,7 +329,8 @@ def _load_schema(contract_dir: Path) -> dict:
     return schema
 
 
-def _prepare(contract_dir: Path, workspace: Path) -> Tuple[Dict[str, str], str, List[str]]:
+def _prepare(contract_dir: Path, workspace: Path) -> Tuple[Dict[str, str], str, str]:
+    """Return the pages (file name -> content), the dictionary and the types catalog."""
     contract_dir = Path(contract_dir)
     schema = _load_schema(contract_dir)
     components = load_components(contract_dir / 'components')
@@ -397,41 +338,43 @@ def _prepare(contract_dir: Path, workspace: Path) -> Tuple[Dict[str, str], str, 
     if errors:
         raise ContractError('\n'.join(errors))
     resolver = TypeResolver(workspace, _load_external(contract_dir))
-    pages = {'index.md': render_index(components)}
+    catalog, types_page = build_types(components, resolver)
+    pages = {INDEX_PAGE: render_index(components), TYPES_PAGE: types_page}
     for comp in components:
-        pages[comp['_slug'] + '.md'] = render_component(comp, resolver)
-    return pages, render_dictionary(components), _warnings(components, resolver)
+        pages[comp['_slug'] + '.md'] = render_component(comp)
+    return pages, render_dictionary(components), catalog
 
 
 def generate(contract_dir: Path, workspace: Path) -> Dict[str, str]:
-    """Return the pages (file name -> content), index.md included."""
+    """Return the pages (file name -> content), index.md and types.md included."""
     return _prepare(contract_dir, workspace)[0]
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--check', action='store_true', help='do not write, fail if the pages or the dictionary are not up to date')
+    parser.add_argument('--check', action='store_true', help='do not write, fail if the pages, the dictionary or the types catalog are not up to date')
     parser.add_argument('--contract-dir', type=Path, default=CONTRACT_DIR)
     parser.add_argument('--workspace', type=Path, default=ROOT)
     parser.add_argument('--dictionary', type=Path, default=DICTIONARY_PATH)
+    parser.add_argument('--types-catalog', type=Path, default=CATALOG_PATH)
     args = parser.parse_args(argv)
 
     try:
-        pages, dictionary, warnings = _prepare(args.contract_dir, args.workspace)
+        pages, dictionary, catalog = _prepare(args.contract_dir, args.workspace)
     except ContractError as exc:
         print(exc)
         return 2
-    for warning in warnings:
-        print(warning, file=sys.stderr)
+    json_files = [(args.dictionary, dictionary), (args.types_catalog, catalog)]
 
     pages_dir = args.contract_dir / 'pages'
     existing = sorted(p.name for p in pages_dir.glob('*.md')) if pages_dir.is_dir() else []
     if args.check:
         problems = []
-        if not args.dictionary.exists():
-            problems.append('missing: ' + args.dictionary.name)
-        elif args.dictionary.read_text(encoding='utf-8') != dictionary:
-            problems.append('differs: ' + args.dictionary.name)
+        for path, content in json_files:
+            if not path.exists():
+                problems.append('missing: ' + path.name)
+            elif path.read_text(encoding='utf-8') != content:
+                problems.append('differs: ' + path.name)
         for name in sorted(pages):
             path = pages_dir / name
             if not path.exists():
@@ -442,7 +385,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         for problem in problems:
             print(problem)
         if problems:
-            print('The pages or the dictionary are not up to date: run tools/scripts/gen_interface_pages.py')
+            print('The pages, the dictionary or the types catalog are not up to date: '
+                  'run tools/scripts/gen_interface_pages.py')
             return 1
         return 0
 
@@ -450,7 +394,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     for name in existing:
         if name not in pages:
             (pages_dir / name).unlink()
-    outputs = [(pages_dir / name, content) for name, content in pages.items()] + [(args.dictionary, dictionary)]
+    outputs = [(pages_dir / name, content) for name, content in pages.items()] + json_files
     for path, content in outputs:
         # newline='\n': identical bytes on every platform (Path.write_text has no newline argument in Python 3.8).
         with path.open('w', encoding='utf-8', newline='\n') as f:

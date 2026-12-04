@@ -168,61 +168,44 @@ def test_camel_case_key_accepted(work):
 WS = Path(__file__).parent / 'fixtures' / 'ws'
 
 
-@pytest.fixture
-def r():
-    return g.TypeResolver(WS, {})
-
-
-def test_definition_from_workspace(r):
-    assert 'int32 temp' in r.definition('pkg_a/Status', 'topic')
-    assert 'Copyright' not in r.definition('pkg_a/Status', 'topic')
-
-
-def test_definition_from_external():
-    assert g.TypeResolver(WS, {'std_msgs/Bool': 'bool data'}).definition('std_msgs/Bool', 'topic') == 'bool data'
-
-
-def test_unknown_type_is_none(r):
-    assert r.definition('nope/Nope', 'topic') is None
-
-
-def test_parameter_has_no_definition(r):
-    assert r.definition('pkg_a/Status', 'parameter') is None
-
-
-def test_nested_types(r):
-    assert r.nested('pkg_a/Status', 'topic') == ['pkg_a/Motor']
-
-
-def test_page_contains_summary_and_entry(r):
-    page = g.render_component(load(OK)[0], r)
+def test_page_contains_summary_and_entry():
+    page = g.render_component(load(OK)[0])
     assert '| [`alphaStatus`](#alphastatus) |' in page
     assert '### alphaStatus' in page
     assert '## Dependencies' in page
     assert 'components/alpha.yaml' in page
 
 
-def entry_page(r, **changes):
+def entry_page(**changes):
     comp = load(OK)[0]
     comp['provides'][0].update(changes)
-    return g.render_component(comp, r)
+    return g.render_component(comp)
 
 
-def test_workspace_definition_in_page(r):
-    page = entry_page(r, type='pkg_a/Status')
-    assert 'int32 temp' in page and 'string name' in page
+def test_type_links_to_its_section_of_the_types_page():
+    page = entry_page(type='pkg_a/Status')
+    assert 'Type: [`pkg_a/Status`](types.md#pkg_astatus) · audience: clients' in page
+    assert '<summary>Definition' not in page and '<summary>Nested type' not in page
 
 
-def test_schema_field_overrides_resolution(r):
-    assert 'string data' in entry_page(r, type='pkg_a/Status', schema='string data')
+def test_action_type_links_to_the_action_section():
+    page = entry_page(key='moveAlpha', kind='action', role='server', type='pkg_a/Move')
+    assert 'Type: [`pkg_a/Move`](types.md#pkg_amoveaction) · audience' in page
 
 
-def test_missing_definition_rendered(r):
-    assert 'definition not found' in entry_page(r, type='nope/Nope')
+def test_schema_entry_keeps_its_schema_and_has_no_link():
+    page = entry_page(type='pkg_a/Status', schema='string data')
+    assert '<details><summary>Schema</summary>\n\n```\nstring data\n```\n</details>' in page
+    assert 'Type: `pkg_a/Status` · audience' in page
 
 
-def test_to_confirm_and_deprecated_badges(r):
-    page = entry_page(r, to_confirm=['audience'], deprecated='5.9.0')
+def test_parameter_and_wildcard_types_have_no_link():
+    assert 'Type: `int` · audience' in entry_page(key='alphaPortParam', kind='parameter', role='read', type='int')
+    assert 'Type: `rosapi/*` · audience' in entry_page(key='callAlpha', kind='service', role='server', type='rosapi/*')
+
+
+def test_to_confirm_and_deprecated_badges():
+    page = entry_page(to_confirm=['audience'], deprecated='5.9.0')
     assert '⚠ to confirm: audience' in page
     assert '⛔ deprecated: 5.9.0' in page
 
@@ -243,7 +226,7 @@ def test_index_multi_line_node_stays_on_one_row(work):
 def test_component_page_multi_line_node(work):
     edit(work / 'alpha.yaml', lambda d: d.update(node='/alpha\n/other'))
     comp = load(work)[0]
-    page = g.render_component(comp, g.TypeResolver(WS, {}))
+    page = g.render_component(comp)
     assert 'Node `/alpha`<br>`/other` · status' in page
 
 
@@ -253,12 +236,14 @@ def test_cell_escapes_newline_and_pipe():
 
 def run(tmp_path, *extra):
     return g.main(list(extra) + ['--contract-dir', str(tmp_path / 'contract'), '--workspace', str(WS),
-                                 '--dictionary', str(tmp_path / 'ros_interfaces.json')])
+                                 '--dictionary', str(tmp_path / 'ros_interfaces.json'),
+                                 '--types-catalog', str(tmp_path / 'ros_types.json')])
 
 
 @pytest.fixture
 def contract(tmp_path):
     shutil.copytree(str(OK), str(tmp_path / 'contract' / 'components'))
+    shutil.copy(str(OK.parent / 'external_types.yaml'), str(tmp_path / 'contract'))
     shutil.copy(str(g.CONTRACT_DIR / 'contract.schema.json'), str(tmp_path / 'contract'))
     return tmp_path
 
@@ -300,9 +285,44 @@ def test_validation_error_returns_2(contract):
     assert run(contract) == 2
 
 
-def test_unresolved_type_warns_on_stderr(contract, capsys):
+def test_missing_definition_returns_2_and_names_the_type_and_the_interface(contract, capsys):
+    (contract / 'contract' / 'external_types.yaml').write_text('std_msgs/String: string data\n', encoding='utf-8')
+    assert run(contract) == 2
+    out = capsys.readouterr().out
+    assert 'std_srvs/Trigger: definition not found (referenced by beta.yaml: /beta/do_it)' in out
+    assert 'update_external_types.py' in out
+    assert not (contract / 'contract' / 'pages').exists()
+
+
+def test_missing_nested_definition_returns_2(contract, capsys):
+    edit(contract / 'contract' / 'components' / 'alpha.yaml', lambda d: d['provides'][0].update(type='pkg_a/Status'))
+    (contract / 'contract' / 'external_types.yaml').write_text('std_srvs/Trigger: "---"\n', encoding='utf-8')
+    assert run(contract) == 2
+    assert 'std_msgs/Header: definition not found (referenced by pkg_a/Status)' in capsys.readouterr().out
+
+
+def test_types_of_the_uses_are_not_resolved(contract):
+    edit(contract / 'contract' / 'components' / 'alpha.yaml', lambda d: d['uses'][0].update(type='nope/Nope'))
     assert run(contract) == 0
-    assert 'WARNING: alpha.yaml: /alpha/status: definition of std_msgs/String not found' in capsys.readouterr().err
+
+
+def test_schema_and_wildcard_entries_need_no_definition(contract):
+    def add(d):
+        d['provides'].append(dict(d['provides'][0], key='callBetaApi', name='/beta/*', type='beta_api/*'))
+        d['provides'].append(dict(d['provides'][0], key='doBetaWeb', name='/beta/web', type='nope/Nope',
+                                  schema='string data'))
+    edit(contract / 'contract' / 'components' / 'beta.yaml', add)
+    assert run(contract) == 0
+    assert sorted(json.loads((contract / 'ros_types.json').read_text(encoding='utf-8'))['types']) == [
+        'std_msgs/String', 'std_srvs/Trigger']
+
+
+@pytest.mark.parametrize('slug', ['types', 'index'])
+def test_component_file_named_as_a_generated_page_returns_2(contract, capsys, slug):
+    components = contract / 'contract' / 'components'
+    (components / 'beta.yaml').rename(components / (slug + '.yaml'))
+    assert run(contract) == 2
+    assert slug + '.yaml' in capsys.readouterr().out
 
 
 # --- Robustness of the inputs ---------------------------------------------------------------------
@@ -316,8 +336,8 @@ def test_hidden_directories_are_not_indexed(tmp_path):
     shadow.mkdir(parents=True)
     (shadow / 'Status.msg').write_text('int32 shadowed\n', encoding='utf-8')
     resolver = g.TypeResolver(ws, {})
-    assert resolver.definition('pkg_hidden/Hidden', 'topic') is None
-    assert 'int32 temp' in resolver.definition('pkg_a/Status', 'topic')
+    assert resolver.lookup('pkg_hidden/Hidden', 'message') is None
+    assert 'int32 temp' in resolver.lookup('pkg_a/Status', 'message')[1]
 
 
 @pytest.mark.parametrize('content', ['a: [unclosed\n', '- just\n- a list\n', 'std_msgs/Bool: {data: bool}\n'])
@@ -327,8 +347,12 @@ def test_bad_external_types_returns_2(contract, capsys, content):
     assert 'external_types.yaml' in capsys.readouterr().out
 
 
-def test_empty_external_types_is_fine(contract):
-    (contract / 'contract' / 'external_types.yaml').write_text('# nothing yet\n', encoding='utf-8')
+@pytest.mark.parametrize('present', [True, False])
+def test_no_external_types_is_fine_when_the_workspace_has_every_type(contract, present):
+    external = contract / 'contract' / 'external_types.yaml'
+    external.write_text('# nothing yet\n', encoding='utf-8') if present else external.unlink()
+    edit(contract / 'contract' / 'components' / 'alpha.yaml', lambda d: d['provides'][0].update(type='pkg_a/Motor'))
+    edit(contract / 'contract' / 'components' / 'beta.yaml', lambda d: d['provides'][0].update(type='pkg_a/Do'))
     assert run(contract) == 0
 
 
@@ -385,14 +409,14 @@ def test_component_description_of_40_words_accepted(work):
     assert g.validate(load(work), SCHEMA) == []
 
 
-def test_details_rendered_collapsed_after_description(r):
-    page = entry_page(r, details='Refused during a calibration.')
+def test_details_rendered_collapsed_after_description():
+    page = entry_page(details='Refused during a calibration.')
     assert ('Alpha status.\n\n<details><summary>Details</summary>\n\nRefused during a calibration.\n\n</details>\n'
             in page)
 
 
-def test_no_details_block_without_details(r):
-    assert '<summary>Details</summary>' not in entry_page(r)
+def test_no_details_block_without_details():
+    assert '<summary>Details</summary>' not in entry_page()
 
 
 
@@ -456,8 +480,7 @@ def test_check_detects_stale_dictionary(contract, capsys):
     assert run(contract) == 0
     edit(contract / 'contract' / 'components' / 'beta.yaml', lambda d: d['provides'][0].update(name='/beta/do'))
     # the pages differ too: regenerate them alone to see the dictionary in the report
-    pages_only = g.generate(contract / 'contract', WS)
-    for name, content in pages_only.items():
+    for name, content in g.generate(contract / 'contract', WS).items():
         (contract / 'contract' / 'pages' / name).write_text(content, encoding='utf-8')
     capsys.readouterr()
     assert run(contract, '--check') == 1
@@ -468,3 +491,62 @@ def test_generate_writes_the_dictionary_with_lf_only(contract):
     assert run(contract) == 0
     content = (contract / 'ros_interfaces.json').read_bytes()
     assert b'\r' not in content and json.loads(content.decode('utf-8'))['services']['betaDoIt']['name'] == '/beta/do_it'
+
+
+# --- Types catalog -----------------------------------------------------------------------------------
+def catalog(contract):
+    return json.loads((contract / 'ros_types.json').read_text(encoding='utf-8'))
+
+
+def test_generate_writes_the_catalog_and_the_types_page(contract):
+    assert run(contract) == 0
+    assert b'\r' not in (contract / 'ros_types.json').read_bytes()
+    assert catalog(contract)['types'] == {
+        'std_msgs/String': {'kind': 'message', 'source': 'external', 'fields': [{'name': 'data', 'type': 'string'}]},
+        'std_srvs/Trigger': {'kind': 'service', 'source': 'external', 'request': {'fields': []},
+                             'response': {'fields': [{'name': 'success', 'type': 'bool'},
+                                                     {'name': 'message', 'type': 'string'}]}}}
+    types_page = (contract / 'contract' / 'pages' / 'types.md').read_text(encoding='utf-8')
+    assert '### std_msgs/String\n\nMessage · external  \nUsed by: [`alphaStatus`](alpha.md#alphastatus)\n' in types_page
+    assert '[`std_msgs/String`](types.md#std_msgsstring)' in (contract / 'contract' / 'pages' / 'alpha.md').read_text(
+        encoding='utf-8')
+
+
+def test_catalog_keys_are_the_types_of_the_dictionary(contract):
+    components = contract / 'contract' / 'components'
+    edit(components / 'alpha.yaml', lambda d: d['provides'][0].update(type='pkg_a/Status'))
+    edit(components / 'beta.yaml', lambda d: d['provides'][0].update(key='moveBeta', kind='action', type='pkg_a/Move'))
+    assert run(contract) == 0
+    dictionary_types = {item['type'] for section in ('topics', 'services', 'actions')
+                        for item in json.loads((contract / 'ros_interfaces.json').read_text())[section].values()}
+    types = catalog(contract)['types']
+    assert dictionary_types == {'pkg_a/Status', 'pkg_a/MoveAction'} and dictionary_types <= set(types)
+    assert sorted(types) == ['pkg_a/Motor', 'pkg_a/MoveAction', 'pkg_a/Status', 'std_msgs/Header']
+    assert types['pkg_a/Status']['source'] == 'pkg_a/msg/Status.msg'
+
+
+def test_check_detects_missing_catalog(contract, capsys):
+    assert run(contract) == 0
+    (contract / 'ros_types.json').unlink()
+    capsys.readouterr()
+    assert run(contract, '--check') == 1
+    assert 'missing: ros_types.json' in capsys.readouterr().out
+
+
+def test_check_detects_stale_catalog_and_types_page(contract, capsys):
+    assert run(contract) == 0
+    with (contract / 'contract' / 'external_types.yaml').open('a', encoding='utf-8') as f:
+        f.write('std_msgs/String: |-\n  string data\n  int32 added\n')
+    capsys.readouterr()
+    assert run(contract, '--check') == 1
+    out = capsys.readouterr().out
+    assert 'differs: ros_types.json' in out and 'differs: types.md' in out
+    assert 'differs: ros_interfaces.json' not in out and 'alpha.md' not in out
+
+
+def test_check_detects_missing_types_page(contract, capsys):
+    assert run(contract) == 0
+    (contract / 'contract' / 'pages' / 'types.md').unlink()
+    capsys.readouterr()
+    assert run(contract, '--check') == 1
+    assert 'missing: types.md' in capsys.readouterr().out

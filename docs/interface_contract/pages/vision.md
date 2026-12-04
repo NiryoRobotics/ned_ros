@@ -35,18 +35,9 @@ _Generated from `components/vision.yaml` — do not edit._
 
 **Topic** (publish, 15 Hz while streaming) · `/niryo_robot_vision/compressed_video_stream`  
 latched: no · queue size: 1  
-Type: `sensor_msgs/CompressedImage` · audience: clients
+Type: [`sensor_msgs/CompressedImage`](types.md#sensor_msgscompressedimage) · audience: clients
 
 JPEG frames of the camera.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-std_msgs/Header header
-string format
-uint8[] data
-```
-</details>
 
 ### videoStreamActiveStatus
 
@@ -54,16 +45,9 @@ uint8[] data
 
 **Topic** (publish, 2 Hz) · `/niryo_robot_vision/video_stream_is_active`  
 latched: no · queue size: 2  
-Type: `std_msgs/Bool` · audience: clients
+Type: [`std_msgs/Bool`](types.md#std_msgsbool) · audience: clients
 
 True while frames are received from the source.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-bool data
-```
-</details>
 
 ### cameraIntrinsicsStatus
 
@@ -71,26 +55,9 @@ bool data
 
 **Topic** (publish, Once at startup) · `/niryo_robot_vision/camera_intrinsics`  
 latched: yes · queue size: 1  
-Type: `sensor_msgs/CameraInfo` · audience: clients
+Type: [`sensor_msgs/CameraInfo`](types.md#sensor_msgscamerainfo) · audience: clients
 
 Intrinsic matrix and distortion of the camera.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-std_msgs/Header header
-uint32 height
-uint32 width
-string distortion_model
-float64[] D
-float64[9] K
-float64[9] R
-float64[12] P
-uint32 binning_x
-uint32 binning_y
-sensor_msgs/RegionOfInterest roi
-```
-</details>
 
 ### videoStreamParametersStatus
 
@@ -98,25 +65,16 @@ sensor_msgs/RegionOfInterest roi
 
 **Topic** (publish, On change) · `/niryo_robot_vision/video_stream_parameters`  
 latched: yes · queue size: 2  
-Type: `niryo_robot_vision/ImageParameters` · audience: clients
+Type: [`niryo_robot_vision/ImageParameters`](types.md#niryo_robot_visionimageparameters) · audience: clients
 
 Current brightness, contrast and saturation factors.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-float64 brightness_factor
-float64 contrast_factor
-float64 saturation_factor
-```
-</details>
 
 ### enableVideoStreaming
 
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/start_stop_video_streaming`  
-Type: `niryo_robot_msgs/SetBool` · audience: clients
+Type: [`niryo_robot_msgs/SetBool`](types.md#niryo_robot_msgssetbool) · audience: clients
 
 Start (true) or stop (false) the stream.
 
@@ -126,202 +84,77 @@ Example:
 rosservice call /niryo_robot_vision/start_stop_video_streaming "value: true"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-bool value
----
-int32 status
-string message
-```
-</details>
-
 ### setVideoSource
 
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/set_source`  
-Type: `niryo_robot_msgs/SetString` · audience: clients
+Type: [`niryo_robot_msgs/SetString`](types.md#niryo_robot_msgssetstring) · audience: clients
 
 Select the image source: "webcam" or "client" (frames published on ~client_stream).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string value
----
-int32 status
-string message
-```
-</details>
 
 ### setVideoBrightness
 
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/set_brightness`  
-Type: `niryo_robot_vision/SetImageParameter` · audience: clients
+Type: [`niryo_robot_vision/SetImageParameter`](types.md#niryo_robot_visionsetimageparameter) · audience: clients
 
 Brightness factor of the stream.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-float64 factor
----
-int32 status
-string message
-```
-</details>
 
 ### setVideoContrast
 
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/set_contrast`  
-Type: `niryo_robot_vision/SetImageParameter` · audience: clients
+Type: [`niryo_robot_vision/SetImageParameter`](types.md#niryo_robot_visionsetimageparameter) · audience: clients
 
 Contrast factor of the stream.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-float64 factor
----
-int32 status
-string message
-```
-</details>
 
 ### setVideoSaturation
 
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/set_saturation`  
-Type: `niryo_robot_vision/SetImageParameter` · audience: clients
+Type: [`niryo_robot_vision/SetImageParameter`](types.md#niryo_robot_visionsetimageparameter) · audience: clients
 
 Saturation factor of the stream.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-float64 factor
----
-int32 status
-string message
-```
-</details>
 
 ### detectObject
 
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/obj_detection_rel`  
-Type: `niryo_robot_vision/ObjDetection` · audience: clients
+Type: [`niryo_robot_vision/ObjDetection`](types.md#niryo_robot_visionobjdetection) · audience: clients
 
 Detect an object (shape, color) in the workspace seen by the camera; returns its pose relative to the workspace (x, y in [0, 1], yaw) and the annotated image.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string obj_type
-string obj_color
-float32 workspace_ratio
-bool ret_image
----
-int32 status
-
-niryo_robot_msgs/ObjectPose obj_pose
-
-string obj_type
-string obj_color
-
-sensor_msgs/CompressedImage img
-```
-</details>
-
-<details><summary>Nested type <code>niryo_robot_msgs/ObjectPose</code></summary>
-
-```
-float64 x
-float64 y
-float64 z
-
-float64 roll
-float64 pitch
-float64 yaw
-```
-</details>
 
 ### getVisionDebugMarkersImage
 
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/debug_markers`  
-Type: `niryo_robot_vision/DebugMarkers` · audience: clients
+Type: [`niryo_robot_vision/DebugMarkers`](types.md#niryo_robot_visiondebugmarkers) · audience: clients
 
 Image with the workspace markers drawn.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-bool markers_detected
-sensor_msgs/CompressedImage img
-```
-</details>
 
 ### getVisionDebugColorImage
 
 `#vision`
 
 **Service** (server) · `/niryo_robot_vision/debug_colors`  
-Type: `niryo_robot_vision/DebugColorDetection` · audience: clients
+Type: [`niryo_robot_vision/DebugColorDetection`](types.md#niryo_robot_visiondebugcolordetection) · audience: clients
 
 Image thresholded on a color.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string color
----
-int32 status
-string message
-sensor_msgs/CompressedImage img
-```
-</details>
 
 ### enableVisionDebugTopics
 
 `#vision` `#debug`
 
 **Service** (server) · `/niryo_robot_vision/debug/activate`  
-Type: `niryo_robot_vision/ActivateDebugTopics` · audience: debug, clients
+Type: [`niryo_robot_vision/ActivateDebugTopics`](types.md#niryo_robot_visionactivatedebugtopics) · audience: debug, clients
 
 Enable / disable the publication of the debug image topics.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-niryo_robot_vision/ActiveDebugTopics topics
----
-int32 status
-string message
-```
-</details>
-
-<details><summary>Nested type <code>niryo_robot_vision/ActiveDebugTopics</code></summary>
-
-```
-bool red_channel
-bool green_channel
-bool blue_channel
-bool any_channel
-bool markers
-```
-</details>
 
 ### visionDebugActiveTopicsStatus
 
@@ -329,20 +162,9 @@ bool markers
 
 **Topic** (publish, On change) · `/niryo_robot_vision/debug/active_topics`  
 latched: yes · queue size: 1  
-Type: `niryo_robot_vision/ActiveDebugTopics` · audience: debug, clients
+Type: [`niryo_robot_vision/ActiveDebugTopics`](types.md#niryo_robot_visionactivedebugtopics) · audience: debug, clients
 
 Debug topics currently enabled.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-bool red_channel
-bool green_channel
-bool blue_channel
-bool any_channel
-bool markers
-```
-</details>
 
 ### visionDebugColorChannelStream
 
@@ -350,18 +172,9 @@ bool markers
 
 **Topic** (publish, 15 Hz when activated) · `/niryo_robot_vision/debug/<red|green|blue|any>_channel`  
 latched: no · queue size: 1  
-Type: `sensor_msgs/CompressedImage` · audience: debug, clients
+Type: [`sensor_msgs/CompressedImage`](types.md#sensor_msgscompressedimage) · audience: debug, clients
 
 Color thresholded image, one topic per color.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-std_msgs/Header header
-string format
-uint8[] data
-```
-</details>
 
 ### visionDebugMarkersStream
 
@@ -369,18 +182,9 @@ uint8[] data
 
 **Topic** (publish, 15 Hz when activated) · `/niryo_robot_vision/debug/markers`  
 latched: no · queue size: 1  
-Type: `sensor_msgs/CompressedImage` · audience: debug, clients
+Type: [`sensor_msgs/CompressedImage`](types.md#sensor_msgscompressedimage) · audience: debug, clients
 
 Image with the detected workspace markers.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-std_msgs/Header header
-string format
-uint8[] data
-```
-</details>
 
 ### clientVideoStream
 
@@ -388,18 +192,9 @@ uint8[] data
 
 **Topic** (subscribe) · `/niryo_robot_vision/client_stream`  
 queue size: 1  
-Type: `sensor_msgs/CompressedImage` · audience: clients
+Type: [`sensor_msgs/CompressedImage`](types.md#sensor_msgscompressedimage) · audience: clients
 
 Frames from an external client, used when the source is "client". In Gazebo the simulated camera topic is used instead.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-std_msgs/Header header
-string format
-uint8[] data
-```
-</details>
 
 ### gazeboCameraStream
 
@@ -407,18 +202,9 @@ uint8[] data
 
 **Topic** (subscribe) · `/gazebo_camera/image_raw/compressed`  
 queue size: 1  
-Type: `sensor_msgs/CompressedImage` · audience: simulation
+Type: [`sensor_msgs/CompressedImage`](types.md#sensor_msgscompressedimage) · audience: simulation
 
 Camera of the Gazebo simulation.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-std_msgs/Header header
-string format
-uint8[] data
-```
-</details>
 
 ## Dependencies
 

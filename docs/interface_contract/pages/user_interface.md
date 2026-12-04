@@ -24,34 +24,18 @@ _Generated from `components/user_interface.yaml` — do not edit._
 
 **Topic** (publish, On change) · `/niryo_robot_user_interface/is_client_connected`  
 latched: yes · queue size: 10  
-Type: `std_msgs/Bool` · audience: clients
+Type: [`std_msgs/Bool`](types.md#std_msgsbool) · audience: clients
 
 True while a TCP (PyNiryo) client is connected to the server, false otherwise (false published at startup).
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-bool data
-```
-</details>
 
 ### pingPyniryoServer
 
 `#user_interface`
 
 **Service** (server) · `/ping`  
-Type: `niryo_robot_msgs/Trigger` · audience: internal
+Type: [`niryo_robot_msgs/Trigger`](types.md#niryo_robot_msgstrigger) · audience: internal
 
 Global name registered by every node that builds a NiryoRosWrapper (this node, the Modbus server): the master keeps the last registration. Not created on Niryo One.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
----
-int32 status
-string message
-```
-</details>
 
 ### blocklyHighlightedBlockEvent
 
@@ -59,16 +43,9 @@ string message
 
 **Topic** (publish) · `/niryo_robot_blockly/highlight_block`  
 latched: no · queue size: 10  
-Type: `std_msgs/String` · audience: clients
+Type: [`std_msgs/String`](types.md#std_msgsstring) · audience: clients
 
 Blockly block highlighting. Advertised but never published by this node.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-string data
-```
-</details>
 
 ### blocklyBreakPointEvent
 
@@ -76,16 +53,9 @@ string data
 
 **Topic** (publish) · `/niryo_robot_blockly/break_point`  
 latched: no · queue size: 10  
-Type: `std_msgs/Int32` · audience: clients
+Type: [`std_msgs/Int32`](types.md#std_msgsint32) · audience: clients
 
 Blockly break points. Advertised but never published by this node.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-int32 data
-```
-</details>
 
 ### pyniryoServerPortParam
 

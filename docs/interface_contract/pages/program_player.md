@@ -18,7 +18,7 @@ _Generated from `components/program_player.yaml` — do not edit._
 
 **Topic** (subscribe) · `/niryo_studio_connection`  
 queue size: 1  
-Type: `std_msgs/Empty` · audience: clients
+Type: [`std_msgs/Empty`](types.md#std_msgsempty) · audience: clients
 
 Niryo Studio heartbeat, published by Niryo Studio through rosbridge: while it is received, the program player reports that Niryo Studio is connected.
 
@@ -26,13 +26,6 @@ Niryo Studio heartbeat, published by Niryo Studio through rosbridge: while it is
 
 Niryo Studio is considered disconnected after 4 s without a message.
 
-</details>
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-
-```
 </details>
 
 ## Dependencies

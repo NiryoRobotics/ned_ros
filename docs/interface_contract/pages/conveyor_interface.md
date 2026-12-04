@@ -22,7 +22,7 @@ _Generated from `components/conveyor_interface.yaml` — do not edit._
 `#conveyor_interface`
 
 **Service** (server) · `/niryo_robot/conveyor/ping_and_set_conveyor`  
-Type: `conveyor_interface/SetConveyor` · audience: clients, modbus
+Type: [`conveyor_interface/SetConveyor`](types.md#conveyor_interfacesetconveyor) · audience: clients, modbus
 
 Attach a new conveyor (ADD: it gets the first free id of the pool, returned with its hardware_id) or detach one (REMOVE).
 
@@ -38,29 +38,12 @@ Example:
 rosservice call /niryo_robot/conveyor/ping_and_set_conveyor "{cmd: 1, id: 0}"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-uint8 cmd
-uint8 id
-
-uint8 ADD = 1
-uint8 REMOVE = 2
-
----
-int16 id
-int16 status
-string message
-string hardware_id
-```
-</details>
-
 ### controlConveyor
 
 `#conveyor_interface`
 
 **Service** (server) · `/niryo_robot/conveyor/control_conveyor`  
-Type: `conveyor_interface/ControlConveyor` · audience: clients, modbus
+Type: [`conveyor_interface/ControlConveyor`](types.md#conveyor_interfacecontrolconveyor) · audience: clients, modbus
 
 Run (control_on true) or stop a conveyor: id, speed 0-100 (%), direction 1 forward / -1 backward.
 
@@ -76,26 +59,12 @@ Example:
 rosservice call /niryo_robot/conveyor/control_conveyor "{id: 9, control_on: true, speed: 50, direction: 1}"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-uint8 id
-
-bool control_on
-int16 speed
-int8 direction
----
-int16 status
-string message
-```
-</details>
-
 ### getConveyorHardwareId
 
 `#conveyor_interface`
 
 **Service** (server) · `/niryo_robot/conveyor/get_hardware_id`  
-Type: `conveyor_interface/GetHardwareId` · audience: clients
+Type: [`conveyor_interface/GetHardwareId`](types.md#conveyor_interfacegethardwareid) · audience: clients
 
 Hardware (serial) id of an attached conveyor; CONVEYOR_ID_INVALID if the id is not attached.
 
@@ -105,49 +74,15 @@ Example:
 rosservice call /niryo_robot/conveyor/get_hardware_id "id: 9"
 ```
 
-<details><summary>Definition (from the interface file)</summary>
-
-```
-uint8 id
----
-int16 status
-string message
-string hardware_id
-```
-</details>
-
 ### conveyorStatus
 
 `#conveyor_interface`
 
 **Topic** (publish, 2 Hz + after each ping_and_set_conveyor) · `/niryo_robot/conveyor/feedback`  
 latched: yes · queue size: 10  
-Type: `conveyor_interface/ConveyorFeedbackArray` · audience: clients, modbus
+Type: [`conveyor_interface/ConveyorFeedbackArray`](types.md#conveyor_interfaceconveyorfeedbackarray) · audience: clients, modbus
 
 One entry per attached conveyor: conveyor_id, running, speed (%), direction (1 / -1). A conveyor that no longer answers is detached before publishing.
-
-<details><summary>Definition (from the interface file)</summary>
-
-```
-conveyor_interface/ConveyorFeedback[] conveyors
-```
-</details>
-
-<details><summary>Nested type <code>conveyor_interface/ConveyorFeedback</code></summary>
-
-```
-#Conveyor id ( either 12 or 18)
-uint8 conveyor_id
-#Conveyor Connection state ( if it is enabled)
-bool connection_state
-# Conveyor Controls state : ON or OFF
-bool running
-# Conveyor Speed ( 1-> 100 %)
-int16 speed
-# Conveyor direction ( backward or forward)
-int8 direction
-```
-</details>
 
 ### ttlConveyorIdPoolParam
 
