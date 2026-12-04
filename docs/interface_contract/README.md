@@ -8,14 +8,81 @@ Single source of truth for the ROS interfaces of the stack (topics, services, ac
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `components/<slug>.yaml`                               | SOURCE, one file per component. Edit these.                                                                                                 |
 | `contract.schema.json`                                 | JSON Schema of a component file.                                                                                                            |
-| `external_types.yaml`                                  | Definitions of types that are not in this repository (std_msgs, actionlib...).                                                              |
-| `pages/`                                               | GENERATED Markdown (index + one page per component), committed. Never edit by hand.                                                         |
+| `external_types.yaml`                                  | GENERATED definitions of the types that are not in this repository (std_msgs, geometry_msgs...), committed. Never edit by hand.             |
+| `pages/`                                               | GENERATED Markdown (index, one page per component, `types.md`), committed. Never edit by hand.                                            |
 | `../../niryo_robot_bringup/config/ros_interfaces.json` | GENERATED dictionary of the `provides` (key -> name, type, models, availability), committed. Served by the robot API. Never edit by hand. |
-| `../../tools/scripts/gen_interface_pages.py`           | Validates the contract and renders `pages/` and the dictionary.                                                                           |
+| `../../niryo_robot_bringup/config/ros_types.json`      | GENERATED catalog of the types of the dictionary (type -> fields), committed. See "Types catalog". Never edit by hand.                      |
+| `../../tools/scripts/gen_interface_pages.py`           | Validates the contract and renders `pages/`, the dictionary and the types catalog.                                                        |
+| `../../tools/scripts/interface_types.py`               | Module of the generator: parser of the definitions, types catalog, `types.md`.                                                            |
+| `../../tools/scripts/update_external_types.py`         | Rewrites `external_types.yaml` from a ROS Noetic installation.                                                                            |
 
 Type definitions are resolved from the `.msg` / `.srv` / `.action` files of this repository, then from
 `external_types.yaml`. Do not copy
 a schema into the contract: `schema` is only for interfaces with no interface file (parameters...).
+
+## Types catalog
+
+`ros_types.json` gives the fields of every type of the dictionary, so that a consumer (Niryo Studio)
+can derive its own types from it. It is generated with the dictionary, checked by the same CI job and
+installed with it (`niryo_robot_bringup` installs its whole `config/` directory). `pages/types.md` is
+the same content for a reader, and each entry of a component page links its type to it.
+
+From the dictionary to the catalog: the `type` of an entry of the `topics`, `services` and `actions`
+sections of `ros_interfaces.json` is a key of `types` in `ros_types.json`. For an action it is
+`<package>/<Name>Action`, the type an action client takes.
+
+```json
+{
+  "primitives": { "int32": "JSON number (integer)", "...": "..." },
+  "types": {
+    "niryo_robot_msgs/HardwareStatus": {
+      "kind": "message",
+      "source": "niryo_robot_msgs/msg/HardwareStatus.msg",
+      "fields": [
+        {"name": "header", "type": "std_msgs/Header"},
+        {"name": "motor_names", "type": "string", "array": true},
+        {"name": "covariance", "type": "float64", "array": true, "length": 9},
+        {"name": "rpi_temperature", "type": "int32", "doc": "comment of the line"}
+      ],
+      "constants": [{"name": "NORMAL", "type": "int8", "value": 0}]
+    },
+    "niryo_robot_msgs/SetBool": {"kind": "service", "source": "...", "request": {"fields": []}, "response": {"fields": []}},
+    "niryo_robot_arm_commander/RobotMoveAction": {"kind": "action", "source": "...", "goal": {"fields": []}, "result": {"fields": []}, "feedback": {"fields": []}}
+  }
+}
+```
+
+- Scope: the types of the `provides` of kind topic, service and action, and every message type they
+  nest, recursively. Nothing for the parameters and the `uses`. An entry with a `schema` field or a
+  wildcard type (`/rosapi/*`, `/tf2_web_republisher`) is not in the catalog: its `type` in the
+  dictionary has no key in `types`.
+- `kind` is `message`, `service` or `action`. A message has `fields`; a service has `request` and
+  `response`, an action `goal`, `result` and `feedback`, each with its own `fields`.
+- `fields` are in the order of the definition. `type` is a key of `primitives` or a key of `types`
+  (always `<package>/<Name>`; `Header` is `std_msgs/Header`). `array: true` for `[]` and `[N]`,
+  `length` only for a fixed size. Keys with no value are left out.
+- `constants` (left out when there is none) are next to the `fields` of their block; `value` is a
+  number, a boolean or a string.
+- `doc` is the comment written on the SAME line as the field or the constant, nothing else: a comment
+  on its own line is taken as the title of a group of fields and is ignored. To document a field for
+  the consumers, write the comment at the end of its line in the `.msg` / `.srv` / `.action` file.
+- `source` is the path of the definition file in this repository, or `external` for a type of another
+  package (definition in `external_types.yaml`).
+- `primitives` says how rosbridge (rosbridge_library, Noetic) writes each ROS primitive in JSON:
+
+| Primitive                                                    | JSON encoding                                                                                                                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bool`                                                     | boolean                                                                                                                                                             |
+| `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`      | number (integer)                                                                                                                                                    |
+| `int64`, `uint64`                                          | number (integer); not exact above 2^53 in JavaScript                                                                                                                |
+| `float32`, `float64`                                       | number; NaN and infinity are sent as `null`                                                                                                                       |
+| `string`                                                   | string                                                                                                                                                              |
+| `time`, `duration`                                         | object `{"secs": integer, "nsecs": integer}`                                                                                                                      |
+| `char`, `byte`                                             | number (integer); deprecated aliases of `uint8` and `int8`                                                                                                      |
+| `uint8[]`, `char[]` (a field with `array: true`)           | base64 string in the messages sent by rosbridge, fixed-size arrays included; in the messages it receives, rosbridge takes a base64 string or an array of numbers |
+
+The generator fails (exit 2) when the definition of a type of the catalog, or of a type it nests, is
+not found: the message names the type and the interfaces or types that reference it.
 
 ## Format
 
@@ -129,7 +196,7 @@ default of a parameter) are facts for the consumer: keep them.
 Leave out:
 
 - a. values copied from the message definition (enum constants such as `SAVE=1, DELETE=-1`): the
-  definition is shown under the entry;
+  entry links to its type in `pages/types.md`;
 - b. caller lists ("Used by...", "Called by...", "Not called by any node"): `audience` and the `uses`
   of the other components carry them. Keep a short "never published" / "dead" fact when it tells the
   consumer that the interface is unusable;
@@ -181,8 +248,8 @@ list it in `uses`.
 ## Workflow
 
 After any change run `python3 tools/scripts/gen_interface_pages.py`, then commit the YAML, the
-regenerated `pages/` and the dictionary together. Needs PyYAML and jsonschema. After a change to the generator itself,
-also run `python3 -m pytest -q tools/scripts/tests/test_gen_interface_pages.py`.
+regenerated `pages/`, the dictionary and the types catalog together. Needs PyYAML and jsonschema. After a change to the
+generator itself, also run `python3 -m pytest -q tools/scripts/tests`.
 
 | Change                           | What to do                                                                                                                                                                                                              |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -190,24 +257,41 @@ also run `python3 -m pytest -q tools/scripts/tests/test_gen_interface_pages.py`.
 | Modify                           | Edit the entry in place. Keep the `key`.                                                                                                                                                                              |
 | Rename (topic, service, type...) | Change `name` / `type` only. Keep the `key`: consumers such as NS identify the interface by its key, so it stays unaffected.                                                                                      |
 | Delete                           | First mark it `deprecated: "<version>, replaced by <key>"` and keep it for one release. Remove the entry in the following release.                                                                                    |
+| Edit a `.msg` / `.srv` / `.action` file of an interface of the contract | Rerun the generator and commit `ros_types.json` and `pages/types.md` with the file: the CI fails otherwise.                                                                  |
+| Use a new type of another package (in a `provides` or nested in one of our types) | Run `update_external_types.py` (below), then the generator. Commit `external_types.yaml` with the rest.                                                            |
+
+`external_types.yaml` holds the definitions, comments included, of the types of other packages that the
+catalog needs, and nothing else. It is rewritten from a ROS Noetic installation, here the one of the
+development image (the generator itself never reads `/opt/ros`):
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/repo -w /repo --entrypoint python3 \
+  registry.gitlab.tools.niryo.com/robot/ned/development-tools/development-tools:latest \
+  tools/scripts/update_external_types.py
+```
+
+The key of a type is `<package>/<Name>`, the name of its file: an action is under its base name
+(`control_msgs/FollowJointTrajectory`, not `...Action`).
 
 ## Commands
 
 | Command                                                  | Effect                                                                                                                   |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `python3 tools/scripts/gen_interface_pages.py`         | Validate, then regenerate `pages/` and the dictionary. Exit 2 on a validation error.                                   |
-| `python3 tools/scripts/gen_interface_pages.py --check` | Validate and fail (exit 1) if `pages/` or the dictionary is out of date; writes nothing. Exit 2 on a validation error. |
+| `python3 tools/scripts/gen_interface_pages.py`         | Validate, then regenerate `pages/`, the dictionary and the types catalog. Exit 2 on a validation error.                                   |
+| `python3 tools/scripts/gen_interface_pages.py --check` | Validate and fail (exit 1) if `pages/`, the dictionary or the types catalog is out of date; writes nothing. Exit 2 on a validation error. |
+| `python3 tools/scripts/update_external_types.py`       | Inside a ROS environment: rewrite `external_types.yaml`. Exit 2 when a type is not in the ROS installation either.                        |
 
-Options `--contract-dir`, `--workspace` and `--dictionary` change the contract directory, the workspace
-searched for `.msg` / `.srv` / `.action` files and the dictionary path. A type that cannot be resolved is
-only a warning.
+Options `--contract-dir`, `--workspace`, `--dictionary` and `--types-catalog` change the contract directory,
+the workspace searched for `.msg` / `.srv` / `.action` files, the dictionary path and the catalog path. A type
+of the catalog that cannot be resolved is a validation error. The types of the `uses` are not resolved.
 
 ## CI
 
 Job `interface_contract` (stage `test`, no ROS build) runs the generator tests, then `--check`. It
 fails when a component file does not match the schema (key format included), when a `key` does not
 follow the nature vocabulary, when a description exceeds 40 words, when a `key` or a (name, kind) pair in
-`provides` is duplicated, or when `pages/` or the dictionary was not regenerated.
+`provides` is duplicated, when the definition of a type of the catalog is missing, or when `pages/`, the
+dictionary or the types catalog (`ros_types.json`, `pages/types.md`) was not regenerated.
 
 Known gaps:
 
