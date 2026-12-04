@@ -14,6 +14,7 @@ ___________
 **Improvements**
 
 * Add the interface contract of the ROS stack: the topics, services, actions and parameters of each component are described in YAML files (``docs/interface_contract``), each exposed interface has a unique key, and the CI checks that the contract is valid and its generated pages are up to date
+* Generate ``niryo_robot_bringup/config/ros_types.json`` from the interface contract, the catalog of the fields of every ROS type of ``ros_interfaces.json`` (messages, services, actions and the types they nest), with its page ``docs/interface_contract/pages/types.md``; the CI checks that both are up to date
 * lower conveyor driver log levels
 * Ned2 and Ned3pro grippers now move and hold at 400 mA (200 or 300 mA before), and the temperature limit of the tools goes from 50 to 60 degrees
 * The Player One lists the programs by name instead of by internal id: case and accents are ignored, numbers are compared by value, uppercase comes first among identical letters and the most recently saved program comes first among identical names
