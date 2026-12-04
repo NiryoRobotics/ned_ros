@@ -34,19 +34,9 @@ See the rosapi package (Noetic).
 `#infrastructure`
 
 **Action** (server) · `/tf2_web_republisher`  
-Type: `tf2_web_republisher/TFSubscription` · audience: clients
+Type: [`tf2_web_republisher/TFSubscriptionAction`](types.md#tf2_web_republishertfsubscriptionaction) · audience: clients
 
 Throttled TF for web clients (roslibjs TFClient), e.g. the 3D view of Niryo Studio.
-
-<details><summary>Schema</summary>
-
-```
-goal: string[] source_frames, string target_frame, float32 angular_thres, float32 trans_thres, float32 rate
----
----
-geometry_msgs/TransformStamped[] transforms
-```
-</details>
 
 ## Dependencies
 

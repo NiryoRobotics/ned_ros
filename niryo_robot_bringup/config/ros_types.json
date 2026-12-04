@@ -4938,6 +4938,47 @@
         }
       ]
     },
+    "tf2_web_republisher/TFSubscriptionAction": {
+      "kind": "action",
+      "source": "external",
+      "goal": {
+        "fields": [
+          {
+            "name": "source_frames",
+            "type": "string",
+            "array": true
+          },
+          {
+            "name": "target_frame",
+            "type": "string"
+          },
+          {
+            "name": "angular_thres",
+            "type": "float32"
+          },
+          {
+            "name": "trans_thres",
+            "type": "float32"
+          },
+          {
+            "name": "rate",
+            "type": "float32"
+          }
+        ]
+      },
+      "result": {
+        "fields": []
+      },
+      "feedback": {
+        "fields": [
+          {
+            "name": "transforms",
+            "type": "geometry_msgs/TransformStamped",
+            "array": true
+          }
+        ]
+      }
+    },
     "tools_interface/PingDxlTool": {
       "kind": "service",
       "source": "niryo_robot_hardware_stack/tools_interface/srv/PingDxlTool.srv",

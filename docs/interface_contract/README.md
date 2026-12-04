@@ -54,7 +54,7 @@ sections of `ros_interfaces.json` is a key of `types` in `ros_types.json`. For a
 
 - Scope: the types of the `provides` of kind topic, service and action, and every message type they
   nest, recursively. Nothing for the parameters and the `uses`. An entry with a `schema` field or a
-  wildcard type (`/rosapi/*`, `/tf2_web_republisher`) is not in the catalog: its `type` in the
+  wildcard type (`/rosapi/*`) is not in the catalog: its `type` in the
   dictionary has no key in `types`.
 - One entry per name: a message and a service of the same name, or a message named as an action key
   (`<Name>Action`), cannot both be in the catalog; the generator fails.

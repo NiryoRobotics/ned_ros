@@ -811,7 +811,7 @@ Quaternion rotation
 ### geometry_msgs/TransformStamped
 
 Message · external  
-Used by: [`tf2_msgs/TFMessage`](#tf2_msgstfmessage)
+Used by: [`tf2_msgs/TFMessage`](#tf2_msgstfmessage), [`tf2_web_republisher/TFSubscriptionAction`](#tf2_web_republishertfsubscriptionaction)
 
 | Field | Type | Description |
 |---|---|---|
@@ -4990,6 +4990,48 @@ Used by: [`tfTransformsStream`](poses_handlers.md#tftransformsstream), [`tfStati
 <details><summary>Raw definition</summary>
 
 ```
+geometry_msgs/TransformStamped[] transforms
+```
+</details>
+
+### tf2_web_republisher/TFSubscriptionAction
+
+Action · external  
+Used by: [`republishTransformsForWeb`](infrastructure.md#republishtransformsforweb)
+
+**Goal**
+
+| Field | Type | Description |
+|---|---|---|
+| `source_frames` | `string[]` |  |
+| `target_frame` | `string` |  |
+| `angular_thres` | `float32` |  |
+| `trans_thres` | `float32` |  |
+| `rate` | `float32` |  |
+
+**Result**
+
+No field.
+
+**Feedback**
+
+| Field | Type | Description |
+|---|---|---|
+| `transforms` | [`geometry_msgs/TransformStamped[]`](#geometry_msgstransformstamped) |  |
+
+<details><summary>Raw definition</summary>
+
+```
+# goal
+string[] source_frames
+string target_frame
+float32 angular_thres
+float32 trans_thres
+float32 rate
+---
+# result
+---
+# feedback
 geometry_msgs/TransformStamped[] transforms
 ```
 </details>

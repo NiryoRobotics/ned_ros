@@ -642,6 +642,18 @@ std_srvs/SetBool: |-
   string message # informational, e.g. for error messages
 tf2_msgs/TFMessage: |-
   geometry_msgs/TransformStamped[] transforms
+tf2_web_republisher/TFSubscription: |-
+  # goal
+  string[] source_frames
+  string target_frame
+  float32 angular_thres
+  float32 trans_thres
+  float32 rate
+  ---
+  # result
+  ---
+  # feedback
+  geometry_msgs/TransformStamped[] transforms
 trajectory_msgs/JointTrajectory: |-
   Header header
   string[] joint_names
