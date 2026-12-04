@@ -1,0 +1,8 @@
+# goal
+string LABEL=axis #1
+Motor motor  # motor to move
+---
+# result
+int32 status
+---
+# feedback
