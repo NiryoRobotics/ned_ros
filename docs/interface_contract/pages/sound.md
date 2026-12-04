@@ -20,6 +20,7 @@ _Generated from `components/sound.yaml` — do not edit._
 | [`manageSounds`](#managesounds) | service | `/niryo_robot_sound/manage` | ned2, ned3_pro | ✓ / ✓ |
 | [`sayText`](#saytext) | service | `/niryo_robot_sound/text_to_speech` | ned2, ned3_pro | ✓ / ✓ |
 | [`shutdownSoundNameParam`](#shutdownsoundnameparam) | parameter | `/niryo_robot_sound/robot_sounds/turn_off_sound` | ned2, ned3_pro | ✓ / ✓ |
+| [`niryoStudioHeartbeatCommand`](#niryostudioheartbeatcommand) | topic | `/niryo_studio_connection` | ned2, ned3_pro | ✓ / ✓ |
 
 ### playingSoundStatus
 
@@ -249,10 +250,32 @@ string
 ```
 </details>
 
+### niryoStudioHeartbeatCommand
+
+`#sound`
+
+**Topic** (subscribe) · `/niryo_studio_connection`  
+No queue_size  
+Type: `std_msgs/Empty` · audience: clients
+
+Niryo Studio heartbeat, published by Niryo Studio through rosbridge: each message plays the connection sound. On Ned3 Pro the program player also listens to it.
+
+<details><summary>Details</summary>
+
+No publisher in the stack. The program player considers Niryo Studio disconnected after 4 s without a message. The LED ring listens to /niryo_robot_user_interface/niryo_studio_connection instead.
+
+</details>
+
+<details><summary>Definition (from the interface file)</summary>
+
+```
+
+```
+</details>
+
 ## Dependencies
 
 | Name | Kind | Role | Type | Audience |
 |---|---|---|---|---|
 | `/niryo_robot_sound/send_sound` | service | client | `niryo_robot_sound/ManageSound` | clients |
 | `/niryo_robot_status/robot_status` | topic | subscribe | `niryo_robot_status/RobotStatus` | internal |
-| `/niryo_studio_connection` | topic | subscribe | `std_msgs/Empty` | clients |
