@@ -192,8 +192,6 @@ def _entry_lines(entry: dict) -> List[str]:
         lines += [' · '.join(extras) + '  ']
     lines += ['Type: {} · audience: {}'.format(_type(entry), ', '.join(entry['audience']) or '-')]
     badges = []
-    if entry.get('to_confirm'):
-        badges.append('⚠ to confirm: ' + ', '.join(entry['to_confirm']))
     if entry.get('deprecated'):
         badges.append('⛔ deprecated: ' + entry['deprecated'])
     if badges:

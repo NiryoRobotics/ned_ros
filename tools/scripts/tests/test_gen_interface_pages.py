@@ -204,9 +204,8 @@ def test_parameter_and_wildcard_types_have_no_link():
     assert 'Type: `rosapi/*` · audience' in entry_page(key='callAlpha', kind='service', role='server', type='rosapi/*')
 
 
-def test_to_confirm_and_deprecated_badges():
-    page = entry_page(to_confirm=['audience'], deprecated='5.9.0')
-    assert '⚠ to confirm: audience' in page
+def test_deprecated_badge():
+    page = entry_page(deprecated='5.9.0')
     assert '⛔ deprecated: 5.9.0' in page
 
 

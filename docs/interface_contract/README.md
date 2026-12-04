@@ -123,7 +123,6 @@ provides:                       # the API of this component
     models: [all]
     audience: [clients, modbus]
     availability: [real, sim]
-    to_confirm: [availability]  # optional
     deprecated: "5.9.0, replaced by <key>"   # optional
     description: >-             # 40 words at most, see "Writing a description"
       ...
@@ -153,7 +152,6 @@ All top-level fields and all fields shown without "optional" are required (a `us
 | `models`       | `all`, `niryo_one`, `ned`, `ned2`, `ned3_pro`                                                                                                           |
 | `audience`     | `clients`, `system_software`, `modbus`, `internal`, `debug`, `simulation`, `deprecated_models`                                                      |
 | `availability` | `real`, `sim` (where the interface exists: on the real robot, in simulation, or both)                                                                         |
-| `to_confirm`   | `audience`, `models`, `availability`: fields not yet proven by the code. Rendered as a warning badge; resolve it when you verify the field, then remove it. |
 | `description`  | 1-2 sentences, 40 words at most (checked on every component, `provides` and `uses` entry). See "Writing a description".                                       |
 | `details`      | Optional text placed right after `description`, rendered collapsed under the entry.                                                                             |
 | `key`          | `^[a-z][a-zA-Z0-9]*$`: one camelCase word, e.g. `hardwareStatus`. See below.                                                                                  |
@@ -267,7 +265,7 @@ generator itself, also run `python3 -m pytest -q tools/scripts/tests`.
 
 | Change                           | What to do                                                                                                                                                                                                              |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add                              | Add an entry to `provides` (or `uses`) of the component file with a new unique `key` (see "Choosing a `key`"). Pick `availability` and `models` from the launch files; if unsure, say so in `to_confirm`. |
+| Add                              | Add an entry to `provides` (or `uses`) of the component file with a new unique `key` (see "Choosing a `key`"). Pick `availability` and `models` from the launch files.                                    |
 | Modify                           | Edit the entry in place. Keep the `key`.                                                                                                                                                                              |
 | Rename (topic, service, type...) | Change `name` / `type` only. Keep the `key`: consumers such as NS identify the interface by its key, so it stays unaffected.                                                                                      |
 | Delete                           | First mark it `deprecated: "<version>, replaced by <key>"` and keep it for one release. Remove the entry in the following release.                                                                                    |
