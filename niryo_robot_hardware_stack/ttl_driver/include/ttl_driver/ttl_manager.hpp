@@ -168,6 +168,7 @@ public:
   std::shared_ptr<common::model::AbstractHardwareState> getHardwareState(uint8_t motor_id) const;
 
   std::vector<uint8_t> getRemovedMotorList() const override;
+  std::vector<uint8_t> getIdsByType(common::model::EHardwareType type) const;
 
   bool getCollisionStatus() const;
 
@@ -348,6 +349,16 @@ inline size_t TtlManager::getNbMotors() const
 inline std::vector<uint8_t> TtlManager::getRemovedMotorList() const
 {
   return _removed_motor_id_list;
+}
+
+/**
+ * @brief TtlManager::getIdsByType
+ * @return the ids registered for this hardware type, empty if none
+ */
+inline std::vector<uint8_t> TtlManager::getIdsByType(common::model::EHardwareType type) const
+{
+  auto it = _ids_map.find(type);
+  return (it != _ids_map.end()) ? it->second : std::vector<uint8_t>();
 }
 
 /**

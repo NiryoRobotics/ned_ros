@@ -33,6 +33,7 @@
 #include "ttl_driver/ttl_manager.hpp"
 
 // Bring in gtest
+#include <algorithm>
 #include <cassert>
 #include <gtest/gtest.h>
 #include <memory>
@@ -957,6 +958,33 @@ TEST_F(TtlManagerTestSuite, testSyncControlCmdsReturnHome)
 TEST_F(TtlManagerTestSuite, scanTest)
 {
   EXPECT_EQ(ttl_drv->scanAndCheck(), COMM_SUCCESS);
+}
+
+// An id is listed once per hardware type, even when a conveyor is registered and moved twice (concurrent scans)
+TEST_F(TtlManagerTestSuite, noDuplicatedIds)
+{
+  const auto type = EHardwareType::FAKE_STEPPER_MOTOR;
+  auto countId = [&](uint8_t id) {
+    auto ids = ttl_drv->getIdsByType(type);
+    return std::count(ids.begin(), ids.end(), id);
+  };
+
+  // the fake conveyor answers on its default id 8 thanks to simu_conveyor in the .test file
+  for (int i = 0; i < 2; ++i)
+  {
+    auto conveyor = std::make_shared<ConveyorState>(type, EBusProtocol::TTL, 8, 8, "", 1);
+    ASSERT_EQ(ttl_drv->addHardwareComponent(conveyor), niryo_robot_msgs::CommandStatus::SUCCESS);
+  }
+  EXPECT_EQ(countId(8), 1);
+
+  // the fake driver accepts the second change although nothing answers on 8 anymore, like a timeout on the real one
+  ASSERT_EQ(ttl_drv->changeId(type, 8, 9), COMM_SUCCESS);
+  ASSERT_EQ(ttl_drv->changeId(type, 8, 9), COMM_SUCCESS);
+  EXPECT_EQ(countId(9), 1);
+  EXPECT_EQ(countId(8), 0);
+
+  ttl_drv->changeId(type, 9, 8);
+  ttl_drv->removeHardwareComponent(8);
 }
 
 // Run all the tests that were declared with TEST()

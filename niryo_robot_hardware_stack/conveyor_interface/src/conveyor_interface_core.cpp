@@ -221,6 +221,8 @@ void ConveyorInterfaceCore::startSubscribers(ros::NodeHandle & /*nh*/)
  */
 void ConveyorInterfaceCore::checkConveyor()
 {
+  std::lock_guard<std::mutex> lck(_state_map_mutex);
+
   for (auto &[protocol, bus] : _bus_config_map)
   {
     if (!bus.isValid())
@@ -551,9 +553,11 @@ bool ConveyorInterfaceCore::_callbackPingAndSetConveyor(conveyor_interface::SetC
   {
     switch (req.cmd)
     {
-      case conveyor_interface::SetConveyor::Request::ADD:
+      case conveyor_interface::SetConveyor::Request::ADD: {
+        std::lock_guard<std::mutex> lck(_state_map_mutex);
         res = addConveyor();
         break;
+      }
 
       case conveyor_interface::SetConveyor::Request::REMOVE: {
         std::lock_guard<std::mutex> lck(_state_map_mutex);

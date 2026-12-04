@@ -4880,7 +4880,7 @@ float32 a
 ### std_msgs/Empty
 
 Message · external  
-Used by: [`niryoStudioHeartbeatCommand`](program_player.md#niryostudioheartbeatcommand), [`dailyReportCommand`](reports.md#dailyreportcommand), [`stackHeartbeatEvent`](status.md#stackheartbeatevent)
+Used by: [`dailyReportCommand`](reports.md#dailyreportcommand), [`niryoStudioHeartbeatCommand`](sound.md#niryostudioheartbeatcommand), [`stackHeartbeatEvent`](status.md#stackheartbeatevent)
 
 No field.
 

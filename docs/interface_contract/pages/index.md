@@ -17,13 +17,13 @@ Generated from `components/*.yaml` — do not edit. Rules: see the [README](../R
 | [Metrics](metrics.md) | `/niryo_robot_metrics` | 2 | 0 |
 | [Modbus](modbus.md) | `/niryo_robot_modbus` | 2 | 50 |
 | [Poses handlers](poses_handlers.md) | `/niryo_robot_poses_handlers` | 22 | 4 |
-| [Program player](program_player.md) | `/program_player` | 1 | 6 |
+| [Program player](program_player.md) | `/program_player` | 0 | 7 |
 | [Programs manager v1](programs_manager_v1.md) | `/niryo_robot_programs_manager` | 11 | 1 |
 | [Programs manager v2](programs_manager_v2.md) | `/niryo_robot_programs_manager_v2` | 12 | 2 |
 | [Reports](reports.md) | `/niryo_robot_reports` | 4 | 6 |
 | [ROS control](ros_control.md) | `/niryo_robot_hardware_interface (controller manager)`<br>`/controller_spawner` | 10 | 2 |
 | [RPi](rpi.md) | `/niryo_robot_rpi` | 23 | 19 |
-| [Sound](sound.md) | `/niryo_robot_sound` | 10 | 3 |
+| [Sound](sound.md) | `/niryo_robot_sound` | 11 | 2 |
 | [Status](status.md) | `/niryo_robot_status` | 5 | 15 |
 | [System API client](system_api_client.md) | `/niryo_robot_system_api_client` | 5 | 2 |
 | [System software](system_software.md) | `system-software (rosbridge client, repository system-software)` | 1 | 2 |

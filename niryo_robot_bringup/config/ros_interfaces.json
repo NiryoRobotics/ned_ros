@@ -2218,6 +2218,7 @@
         "sim"
       ],
       "models": [
+        "ned2",
         "ned3_pro"
       ],
       "name": "/niryo_studio_connection",
