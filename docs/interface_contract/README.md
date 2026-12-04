@@ -56,6 +56,13 @@ sections of `ros_interfaces.json` is a key of `types` in `ros_types.json`. For a
   nest, recursively. Nothing for the parameters and the `uses`. An entry with a `schema` field or a
   wildcard type (`/rosapi/*`, `/tf2_web_republisher`) is not in the catalog: its `type` in the
   dictionary has no key in `types`.
+- One entry per name: a message and a service of the same name, or a message named as an action key
+  (`<Name>Action`), cannot both be in the catalog; the generator fails.
+- Actions: the entry `<package>/<Name>Action` describes the goal, the result and the feedback, which
+  is what an action client (roslibjs `ActionClient`) sends and receives. On the raw actionlib topics
+  (`<action>/goal`, `/result`, `/feedback`) they are wrapped in `<Name>ActionGoal` {`header`,
+  `goal_id`, `goal`}, `<Name>ActionResult` {`header`, `status`, `result`} and `<Name>ActionFeedback`
+  {`header`, `status`, `feedback`}; these wrappers are not in the catalog.
 - `kind` is `message`, `service` or `action`. A message has `fields`; a service has `request` and
   `response`, an action `goal`, `result` and `feedback`, each with its own `fields`.
 - `fields` are in the order of the definition. `type` is a key of `primitives` or a key of `types`
@@ -68,7 +75,10 @@ sections of `ros_interfaces.json` is a key of `types` in `ros_types.json`. For a
   the consumers, write the comment at the end of its line in the `.msg` / `.srv` / `.action` file.
 - `source` is the path of the definition file in this repository, or `external` for a type of another
   package (definition in `external_types.yaml`).
-- `primitives` says how rosbridge (rosbridge_library, Noetic) writes each ROS primitive in JSON:
+- `primitives` says how rosbridge (rosbridge_library, Noetic) writes each ROS primitive in JSON, with
+  its default settings (base64 is its default JSON encoding of the binary arrays). The `uint8[]` /
+  `char[]` rule applies to a field written `{"type": "uint8", "array": true}` (or `char`) in the
+  catalog, with or without `length`:
 
 | Primitive                                                    | JSON encoding                                                                                                                                                       |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -83,6 +93,10 @@ sections of `ros_interfaces.json` is a key of `types` in `ros_types.json`. For a
 
 The generator fails (exit 2) when the definition of a type of the catalog, or of a type it nests, is
 not found: the message names the type and the interfaces or types that reference it.
+
+The types of the `uses` (topic, service, action; same exceptions: `schema`, wildcard type) are not in
+the catalog, but each must have a definition too, in this repository or in `external_types.yaml`:
+this catches a wrong type name. Only the type itself is looked up, not the types it nests.
 
 ## Format
 
@@ -258,11 +272,17 @@ generator itself, also run `python3 -m pytest -q tools/scripts/tests`.
 | Rename (topic, service, type...) | Change `name` / `type` only. Keep the `key`: consumers such as NS identify the interface by its key, so it stays unaffected.                                                                                      |
 | Delete                           | First mark it `deprecated: "<version>, replaced by <key>"` and keep it for one release. Remove the entry in the following release.                                                                                    |
 | Edit a `.msg` / `.srv` / `.action` file of an interface of the contract | Rerun the generator and commit `ros_types.json` and `pages/types.md` with the file: the CI fails otherwise.                                                                  |
-| Use a new type of another package (in a `provides` or nested in one of our types) | Run `update_external_types.py` (below), then the generator. Commit `external_types.yaml` with the rest.                                                            |
+| Use a new type of another package (in a `provides`, a `uses`, or nested in one of our types) | Run `update_external_types.py` (below), then the generator. Commit `external_types.yaml` with the rest.                                                            |
 
 `external_types.yaml` holds the definitions, comments included, of the types of other packages that the
-catalog needs, and nothing else. It is rewritten from a ROS Noetic installation, here the one of the
-development image (the generator itself never reads `/opt/ros`):
+contract needs, and nothing else:
+
+- for the `provides`: the type and every type it nests, recursively (the catalog needs all of them);
+- for the `uses`: the type alone, to check that it exists (the types it nests are not written: the
+  closure of the moveit types alone would be several times the rest of the file).
+
+It is rewritten from a ROS Noetic installation, here the one of the development image (the generator
+itself never reads `/opt/ros`):
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/repo -w /repo --entrypoint python3 \
@@ -283,14 +303,14 @@ The key of a type is `<package>/<Name>`, the name of its file: an action is unde
 
 Options `--contract-dir`, `--workspace`, `--dictionary` and `--types-catalog` change the contract directory,
 the workspace searched for `.msg` / `.srv` / `.action` files, the dictionary path and the catalog path. A type
-of the catalog that cannot be resolved is a validation error. The types of the `uses` are not resolved.
+of the catalog, or of a `uses`, that cannot be resolved is a validation error.
 
 ## CI
 
 Job `interface_contract` (stage `test`, no ROS build) runs the generator tests, then `--check`. It
 fails when a component file does not match the schema (key format included), when a `key` does not
 follow the nature vocabulary, when a description exceeds 40 words, when a `key` or a (name, kind) pair in
-`provides` is duplicated, when the definition of a type of the catalog is missing, or when `pages/`, the
+`provides` is duplicated, when the definition of a type of the catalog or of a `uses` is missing, or when `pages/`, the
 dictionary or the types catalog (`ros_types.json`, `pages/types.md`) was not regenerated.
 
 Known gaps:
