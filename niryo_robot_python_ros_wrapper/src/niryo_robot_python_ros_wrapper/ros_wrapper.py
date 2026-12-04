@@ -1904,8 +1904,8 @@ class NiryoRosWrapper(AbstractNiryoRosWrapper):
                                     self.get_current_tool_id(),
                                     position,
                                     speed,
-                                    max_torque,
-                                    hold_torque)
+                                    hold_torque,
+                                    max_torque)
 
         if result.state != self.__control_gripper_states['gripper_ok']:
             try:
