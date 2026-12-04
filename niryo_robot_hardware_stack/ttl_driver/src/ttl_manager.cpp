@@ -341,8 +341,10 @@ int TtlManager::addHardwareComponent(std::shared_ptr<common::model::AbstractHard
     _end_effector_state_map[id] = std::dynamic_pointer_cast<common::model::EndEffectorState>(state);
   }
 
-  // add id to ids_map
-  _ids_map[hardware_type].emplace_back(id);
+  // add id to ids_map, once: a duplicated id would be read twice in each sync read
+  auto &ids = _ids_map[hardware_type];
+  if (std::find(ids.begin(), ids.end(), id) == ids.end())
+    ids.emplace_back(id);
 
   // add to global lists
   if (common::model::EComponentType::CONVEYOR == state->getComponentType())
@@ -470,8 +472,10 @@ int TtlManager::changeId(EHardwareType motor_type, uint8_t old_id, uint8_t new_i
               .erase(std::remove(_ids_map.at(motor_type).begin(), _ids_map.at(motor_type).end(), old_id),
                      _ids_map.at(motor_type).end());
 
-          // update all maps
-          _ids_map.at(motor_type).emplace_back(new_id);
+          // update all maps, once: new_id may already be listed if the driver reported a change already done
+          auto &ids = _ids_map.at(motor_type);
+          if (std::find(ids.begin(), ids.end(), new_id) == ids.end())
+            ids.emplace_back(new_id);
         }
       }
     }
