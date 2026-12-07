@@ -565,7 +565,6 @@
         "sim"
       ],
       "models": [
-        "ned2",
         "ned3_pro"
       ],
       "name": "/niryo_robot/joints_interface/factory_calibrate_motors",
@@ -1365,7 +1364,8 @@
         "sim"
       ],
       "models": [
-        "all"
+        "niryo_one",
+        "ned"
       ],
       "name": "/niryo_robot_rpi/set_digital_io_mode",
       "type": "niryo_robot_rpi/SetIOMode"

@@ -73,12 +73,12 @@ provides:
     kind: service
     role: server
     type: niryo_robot_rpi/SetIOMode
-    models: [all]
+    models: [niryo_one, ned]
     audience: [clients, internal, deprecated_models]
     availability: [real, sim]
     description: >-
-      Set a configurable pin as input or output (Niryo One / Ned panel only). On Ned2 / Ned3 Pro the
-      IOs have a fixed direction and the call returns DIGITAL_IO_PANEL_ERROR.
+      Set a configurable pin as input or output (Niryo One / Ned panel only; the Ned2 / Ned3 Pro IOs
+      have a fixed direction).
 
   - key: getAnalogIo
     tags: [rpi]

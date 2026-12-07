@@ -47,7 +47,7 @@ provides:
     role: server
     type: joints_interface/FactoryCalibration
     example: "rosservice call /niryo_robot/joints_interface/factory_calibrate_motors \"{command: 2, ids: [2, 3, 4]}\""
-    models: [ned2, ned3_pro]
+    models: [ned3_pro]
     audience: [clients]
     availability: [real, sim]
     description: >-

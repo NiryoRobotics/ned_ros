@@ -12,7 +12,7 @@ _Generated from `components/joints_interface.yaml` — do not edit._
 |---|---|---|---|---|
 | [`calibrateMotors`](#calibratemotors) | service | `/niryo_robot/joints_interface/calibrate_motors` | all | ✓ / ✓ |
 | [`requestNewCalibration`](#requestnewcalibration) | service | `/niryo_robot/joints_interface/request_new_calibration` | all | ✓ / ✓ |
-| [`factoryCalibrateMotors`](#factorycalibratemotors) | service | `/niryo_robot/joints_interface/factory_calibrate_motors` | ned2, ned3_pro | ✓ / ✓ |
+| [`factoryCalibrateMotors`](#factorycalibratemotors) | service | `/niryo_robot/joints_interface/factory_calibrate_motors` | ned3_pro | ✓ / ✓ |
 | [`resetTrajectoryController`](#resettrajectorycontroller) | service | `/niryo_robot/joints_interface/steppers_reset_controller` | all | ✓ / ✓ |
 | [`enableLearningMode`](#enablelearningmode) | service | `/niryo_robot/learning_mode/activate` | all | ✓ / ✓ |
 | [`learningModeStatus`](#learningmodestatus) | topic | `/niryo_robot/learning_mode/state` | all | ✓ / ✓ |

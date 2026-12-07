@@ -14,7 +14,7 @@ _Generated from `components/rpi.yaml` — do not edit._
 | [`analogIoStatus`](#analogiostatus) | topic | `/niryo_robot_rpi/analog_io_state` | ned2, ned3_pro | ✓ / ✓ |
 | [`getDigitalIo`](#getdigitalio) | service | `/niryo_robot_rpi/get_digital_io` | all | ✓ / ✓ |
 | [`setDigitalIo`](#setdigitalio) | service | `/niryo_robot_rpi/set_digital_io` | all | ✓ / ✓ |
-| [`setDigitalIoMode`](#setdigitaliomode) | service | `/niryo_robot_rpi/set_digital_io_mode` | all | ✓ / ✓ |
+| [`setDigitalIoMode`](#setdigitaliomode) | service | `/niryo_robot_rpi/set_digital_io_mode` | niryo_one, ned | ✓ / ✓ |
 | [`getAnalogIo`](#getanalogio) | service | `/niryo_robot_rpi/get_analog_io` | ned2, ned3_pro | ✓ / ✓ |
 | [`setAnalogIo`](#setanalogio) | service | `/niryo_robot_rpi/set_analog_io` | ned2, ned3_pro | ✓ / ✓ |
 | [`scanI2cBus`](#scani2cbus) | service | `/niryo_robot_rpi/scan_i2c_bus` | ned2, ned3_pro | ✓ / ✗ |
@@ -91,7 +91,7 @@ rosservice call /niryo_robot_rpi/set_digital_io "{name: 'DO1', value: true}"
 **Service** (server) · `/niryo_robot_rpi/set_digital_io_mode`  
 Type: [`niryo_robot_rpi/SetIOMode`](types.md#niryo_robot_rpisetiomode) · audience: clients, internal, deprecated_models
 
-Set a configurable pin as input or output (Niryo One / Ned panel only). On Ned2 / Ned3 Pro the IOs have a fixed direction and the call returns DIGITAL_IO_PANEL_ERROR.
+Set a configurable pin as input or output (Niryo One / Ned panel only; the Ned2 / Ned3 Pro IOs have a fixed direction).
 
 ### getAnalogIo
 
