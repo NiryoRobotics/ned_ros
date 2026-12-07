@@ -73,12 +73,12 @@ provides:
     kind: service
     role: server
     type: niryo_robot_rpi/SetIOMode
-    models: [niryo_one, ned]
+    models: [all]
     audience: [clients, internal, deprecated_models]
     availability: [real, sim]
     description: >-
-      Set a configurable pin as input or output (Niryo One / Ned panel only; the Ned2 / Ned3 Pro IOs
-      have a fixed direction).
+      Set a configurable pin as input or output (Niryo One / Ned panel only). On Ned2 / Ned3 Pro the
+      IOs have a fixed direction and the call returns DIGITAL_IO_PANEL_ERROR.
 
   - key: getAnalogIo
     tags: [rpi]
@@ -128,7 +128,7 @@ provides:
     queue_size: 10
     models: [ned3_pro]
     audience: [internal]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       Emergency stop state read on the 12 V monitoring pin. Only advertised on Ned3 Pro.
 
@@ -157,7 +157,7 @@ provides:
     queue_size: 1
     models: [all]
     audience: [internal, clients]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       Program pause state driven by the top button (play, pause, resume, cancel, standby).
 
@@ -216,7 +216,7 @@ provides:
     queue_size: 1
     models: [ned2, ned3_pro]
     audience: [internal]
-    availability: [real, sim]
+    availability: [real]
     description: >-
       Press of the hotspot button (short / long / very long).
 
@@ -402,7 +402,7 @@ uses:
   - name: /niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state
     kind: service
     role: client
-    type: std_srvs/SetBool
+    type: niryo_robot_msgs/SetBool
     models: [ned2, ned3_pro]
     audience: [internal]
     description: >-

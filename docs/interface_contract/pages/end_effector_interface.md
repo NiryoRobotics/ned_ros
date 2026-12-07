@@ -15,7 +15,7 @@ _Generated from `components/end_effector_interface.yaml` — do not edit._
 | [`customButtonStatus`](#custombuttonstatus) | topic | `/niryo_robot_hardware_interface/end_effector_interface/custom_button_status` | ned2, ned3_pro | ✓ / ✓ |
 | [`endEffectorIoStatus`](#endeffectoriostatus) | topic | `/niryo_robot_hardware_interface/end_effector_interface/io_state` | ned2, ned3_pro | ✓ / ✓ |
 | [`setEndEffectorDigitalOutput`](#setendeffectordigitaloutput) | service | `/niryo_robot_hardware_interface/end_effector_interface/set_ee_io_state` | ned2, ned3_pro | ✓ / ✓ |
-| [`setEndEffectorDigitalInput`](#setendeffectordigitalinput) | service | `/niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state` | ned2, ned3_pro | ✗ / ✓ |
+| [`setEndEffectorDigitalInput`](#setendeffectordigitalinput) | service | `/niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state` | ned2, ned3_pro | ✓ / ✓ |
 
 ### freeDriveButtonStatus
 
@@ -79,7 +79,7 @@ rosservice call /niryo_robot_hardware_interface/end_effector_interface/set_ee_io
 **Service** (server) · `/niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state`  
 Type: [`niryo_robot_msgs/SetBool`](types.md#niryo_robot_msgssetbool) · audience: internal, simulation
 
-Force the end effector digital input value (meant for the simulated end effector). SUCCESS once queued; the call fails with HARDWARE_NOT_SUPPORTED without end effector.
+Force the end effector digital input value. Only the simulated end effector applies it: on a real robot the next read overwrites it. SUCCESS once queued; HARDWARE_NOT_SUPPORTED without end effector.
 
 ## Dependencies
 

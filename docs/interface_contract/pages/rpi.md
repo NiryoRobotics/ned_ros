@@ -14,17 +14,17 @@ _Generated from `components/rpi.yaml` — do not edit._
 | [`analogIoStatus`](#analogiostatus) | topic | `/niryo_robot_rpi/analog_io_state` | ned2, ned3_pro | ✓ / ✓ |
 | [`getDigitalIo`](#getdigitalio) | service | `/niryo_robot_rpi/get_digital_io` | all | ✓ / ✓ |
 | [`setDigitalIo`](#setdigitalio) | service | `/niryo_robot_rpi/set_digital_io` | all | ✓ / ✓ |
-| [`setDigitalIoMode`](#setdigitaliomode) | service | `/niryo_robot_rpi/set_digital_io_mode` | niryo_one, ned | ✓ / ✓ |
+| [`setDigitalIoMode`](#setdigitaliomode) | service | `/niryo_robot_rpi/set_digital_io_mode` | all | ✓ / ✓ |
 | [`getAnalogIo`](#getanalogio) | service | `/niryo_robot_rpi/get_analog_io` | ned2, ned3_pro | ✓ / ✓ |
 | [`setAnalogIo`](#setanalogio) | service | `/niryo_robot_rpi/set_analog_io` | ned2, ned3_pro | ✓ / ✓ |
 | [`scanI2cBus`](#scani2cbus) | service | `/niryo_robot_rpi/scan_i2c_bus` | ned2, ned3_pro | ✓ / ✗ |
-| [`emergencyStopStatus`](#emergencystopstatus) | topic | `/niryo_robot_rpi/estop_status` | ned3_pro | ✓ / ✓ |
+| [`emergencyStopStatus`](#emergencystopstatus) | topic | `/niryo_robot_rpi/estop_status` | ned3_pro | ✓ / ✗ |
 | [`shutdownRobot`](#shutdownrobot) | service | `/niryo_robot_rpi/shutdown_rpi` | all | ✓ / ✓ |
-| [`programPauseStatus`](#programpausestatus) | topic | `/niryo_robot_rpi/pause_state` | all | ✓ / ✓ |
+| [`programPauseStatus`](#programpausestatus) | topic | `/niryo_robot_rpi/pause_state` | all | ✓ / ✗ |
 | [`setTopButtonMode`](#settopbuttonmode) | service | `/niryo_robot/rpi/change_button_mode` | all | ✓ / ✗ |
 | [`userButtonPressedStatus`](#userbuttonpressedstatus) | topic | `/niryo_robot/rpi/is_button_pressed` | all | ✓ / ✓ |
 | [`savePositionRequestedEvent`](#savepositionrequestedevent) | topic | `/niryo_robot/blockly/save_current_point` | all | ✓ / ✓ |
-| [`hotspotButtonStatus`](#hotspotbuttonstatus) | topic | `/niryo_robot/hotspot_button_state` | ned2, ned3_pro | ✓ / ✓ |
+| [`hotspotButtonStatus`](#hotspotbuttonstatus) | topic | `/niryo_robot/hotspot_button_state` | ned2, ned3_pro | ✓ / ✗ |
 | [`storageStatus`](#storagestatus) | topic | `/niryo_robot_rpi/storage_status` | all | ✓ / ✗ |
 | [`rosLogStatus`](#roslogstatus) | topic | `/niryo_robot_rpi/ros_log_status` | all | ✓ / ✗ |
 | [`purgeRosLogs`](#purgeroslogs) | service | `/niryo_robot_rpi/purge_ros_logs` | all | ✓ / ✗ |
@@ -91,7 +91,7 @@ rosservice call /niryo_robot_rpi/set_digital_io "{name: 'DO1', value: true}"
 **Service** (server) · `/niryo_robot_rpi/set_digital_io_mode`  
 Type: [`niryo_robot_rpi/SetIOMode`](types.md#niryo_robot_rpisetiomode) · audience: clients, internal, deprecated_models
 
-Set a configurable pin as input or output (Niryo One / Ned panel only; the Ned2 / Ned3 Pro IOs have a fixed direction).
+Set a configurable pin as input or output (Niryo One / Ned panel only). On Ned2 / Ned3 Pro the IOs have a fixed direction and the call returns DIGITAL_IO_PANEL_ERROR.
 
 ### getAnalogIo
 
@@ -293,7 +293,7 @@ string: one | ned | ned2 | ned3pro
 | `/niryo_robot_hardware_interface/end_effector_interface/custom_button_status` | topic | subscribe | `end_effector_interface/EEButtonStatus` | internal |
 | `/niryo_robot_hardware_interface/end_effector_interface/io_state` | topic | subscribe | `end_effector_interface/EEIOState` | internal |
 | `/niryo_robot_hardware_interface/end_effector_interface/set_ee_io_state` | service | client | `end_effector_interface/SetEEDigitalOut` | internal |
-| `/niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state` | service | client | `std_srvs/SetBool` | internal |
+| `/niryo_robot_hardware_interface/end_effector_interface/set_ee_di_state` | service | client | `niryo_robot_msgs/SetBool` | internal |
 | `/niryo_robot/learning_mode/activate` | service | client | `niryo_robot_msgs/SetBool` | internal |
 | `/niryo_robot/joints_interface/calibrate_motors` | service | client | `niryo_robot_msgs/SetInt` | internal |
 | `/niryo_robot_arm_commander/stop_command` | service | client | `niryo_robot_msgs/Trigger` | internal |

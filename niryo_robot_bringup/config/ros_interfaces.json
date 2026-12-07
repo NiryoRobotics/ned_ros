@@ -565,6 +565,7 @@
         "sim"
       ],
       "models": [
+        "ned2",
         "ned3_pro"
       ],
       "name": "/niryo_robot/joints_interface/factory_calibrate_motors",
@@ -1364,8 +1365,7 @@
         "sim"
       ],
       "models": [
-        "niryo_one",
-        "ned"
+        "all"
       ],
       "name": "/niryo_robot_rpi/set_digital_io_mode",
       "type": "niryo_robot_rpi/SetIOMode"
@@ -1383,6 +1383,7 @@
     },
     "setEndEffectorDigitalInput": {
       "availability": [
+        "real",
         "sim"
       ],
       "models": [
@@ -1976,8 +1977,7 @@
     },
     "emergencyStopStatus": {
       "availability": [
-        "real",
-        "sim"
+        "real"
       ],
       "models": [
         "ned3_pro"
@@ -2066,8 +2066,7 @@
     },
     "hotspotButtonStatus": {
       "availability": [
-        "real",
-        "sim"
+        "real"
       ],
       "models": [
         "ned2",
@@ -2249,8 +2248,7 @@
     },
     "programPauseStatus": {
       "availability": [
-        "real",
-        "sim"
+        "real"
       ],
       "models": [
         "all"

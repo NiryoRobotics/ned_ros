@@ -93,10 +93,11 @@ provides:
     type: niryo_robot_msgs/SetBool
     models: [ned2, ned3_pro]
     audience: [internal, simulation]
-    availability: [sim]
+    availability: [real, sim]
     description: >-
-      Force the end effector digital input value (meant for the simulated end effector). SUCCESS
-      once queued; the call fails with HARDWARE_NOT_SUPPORTED without end effector.
+      Force the end effector digital input value. Only the simulated end effector applies it: on a
+      real robot the next read overwrites it. SUCCESS once queued; HARDWARE_NOT_SUPPORTED without
+      end effector.
 
 uses:
   - name: /niryo_robot/simulation_mode
