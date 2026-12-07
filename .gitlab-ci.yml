@@ -229,7 +229,7 @@ trigger_job:
       --form "token=$CI_JOB_TOKEN"
       --form "ref=master"
       --form variables[INCOMING_BRANCH]="$CI_COMMIT_BRANCH"
-      --form variables[TRIGGER_COMMIT_MESSAGE]="$CI_COMMIT_MESSAGE"
+      --form variables[TRIGGER_COMMIT_MESSAGE]="$CI_COMMIT_TITLE"
       "${CI_API_V4_URL}/projects/${TARGET_REPO_ID}/trigger/pipeline"
   variables:
     TARGET_REPO_ID: 88
