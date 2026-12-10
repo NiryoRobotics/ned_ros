@@ -1,0 +1,29 @@
+actions: []
+authors: "R\xE9mi Lux <p.odet@niryo.com>"
+brief: ''
+bugtracker: ''
+depends:
+- message_generation
+- std_msgs
+- niryo_robot_msgs
+- niryo_robot_arm_commander
+- rospy
+- catkin
+- python3-catkin-lint
+- roslint
+- message_runtime
+- visualization_msgs
+description: Manages the led ring on the robot
+license: GPLv3
+maintainers: podet <v.pitre@niryo.com>
+msgs:
+- LedRingCurrentState
+- LedRingAnimation
+- LedRingStatus
+package_type: package
+repo_url: ''
+srvs:
+- LedUser
+- GetLedColors
+- SetLedColor
+url: ''

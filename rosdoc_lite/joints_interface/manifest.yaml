@@ -1,0 +1,36 @@
+actions: []
+authors: Etienne Rey-Coquais, Edouard Renard
+brief: ''
+bugtracker: ''
+depends:
+- actionlib
+- message_generation
+- roslint
+- code_coverage
+- niryo_robot_msgs
+- ttl_driver
+- niryo_robot_system_api_client
+- controller_manager
+- python3-catkin-lint
+- niryo_robot_description
+- robot_state_publisher
+- roscpp
+- std_msgs
+- xacro
+- can_driver
+- hardware_interface
+- sensor_msgs
+- niryo_moveit_config_standalone
+- common
+- message_runtime
+- rostest
+- catkin
+description: Provides all hardware componant to control the joints of the robot.
+license: GPLv3
+maintainers: Etienne Rey-Coquais <e.rey-coquais@niryo.com>
+msgs: []
+package_type: package
+repo_url: ''
+srvs:
+- FactoryCalibration
+url: ''

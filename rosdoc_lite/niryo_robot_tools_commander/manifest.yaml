@@ -1,0 +1,39 @@
+actions:
+- Tool
+authors: "Edouard Renard, R\xE9mi Lux <r.lux@niryo.com>"
+brief: ''
+bugtracker: ''
+depends:
+- tf2_web_republisher
+- std_msgs
+- message_generation
+- message_runtime
+- trajectory_msgs
+- actionlib
+- python3-catkin-lint
+- moveit
+- actionlib_msgs
+- niryo_robot_hardware_interface
+- geometry_msgs
+- moveit_msgs
+- niryo_robot_msgs
+- roslint
+- catkin
+- control_msgs
+- niryo_robot_utils
+- python-numpy
+- ros_controllers
+- sensor_msgs
+- rosbridge_server
+description: Provides functionalities to control end-effectors and accessories for
+  Niryo Robot
+license: GPLv3
+maintainers: Valentin Pitre <v.pitre@niryo.com>
+msgs:
+- TCP
+- ToolCommand
+package_type: package
+repo_url: ''
+srvs:
+- SetTCP
+url: ''

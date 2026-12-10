@@ -1,0 +1,36 @@
+actions: []
+authors: Etienne Rey-Coquais, Edouard Renard
+brief: ''
+bugtracker: ''
+depends:
+- controller_manager
+- message_runtime
+- xacro
+- roscpp
+- code_coverage
+- roslint
+- python3-catkin-lint
+- conveyor_interface
+- tools_interface
+- niryo_robot_msgs
+- joints_interface
+- common
+- niryo_moveit_config_standalone
+- actionlib_msgs
+- niryo_robot_description
+- cpu_interface
+- niryo_robot_status
+- message_generation
+- catkin
+- end_effector_interface
+- niryo_moveit_config_w_gripper1
+- rostest
+- robot_state_publisher
+description: The hardware_interface package
+license: GPLv3
+maintainers: Etienne Rey-Coquais <e.rey-coquais@niryo.com>
+msgs: []
+package_type: package
+repo_url: ''
+srvs: []
+url: ''

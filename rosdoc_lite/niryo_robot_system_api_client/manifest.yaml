@@ -1,0 +1,24 @@
+actions: []
+authors: Justin Mottier <j.mottier@niryo.com>
+brief: ''
+bugtracker: ''
+depends:
+- niryo_robot_msgs
+- message_runtime
+- message_generation
+- python3-catkin-lint
+- std_msgs
+- rospy
+- catkin
+- roslint
+description: Provides a ROS interface to manage the robot wifi hotspot
+license: GPLv3
+maintainers: Justin Mottier <j.mottier@niryo.com>, Corentin Ducatez <c.ducatez@niryo.com>
+msgs:
+- Setting
+package_type: package
+repo_url: ''
+srvs:
+- GetSettings
+- SetSettings
+url: ''

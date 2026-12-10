@@ -1,0 +1,25 @@
+actions: []
+authors: Remi Lux <r.lux@niryo.com>
+brief: ''
+bugtracker: ''
+depends:
+- sensor_msgs
+- message_generation
+- roslint
+- actionlib
+- message_runtime
+- niryo_robot_msgs
+- niryo_robot_arm_commander
+- std_msgs
+- python3-catkin-lint
+- actionlib_msgs
+- catkin
+description: Handles high level commands from user
+license: GPLv3
+maintainers: Remi Lux <r.lux@niryo.com>, Corentin Ducatez <c.ducatez@niryo.com>
+msgs:
+- ConnectionState
+package_type: package
+repo_url: ''
+srvs: []
+url: ''

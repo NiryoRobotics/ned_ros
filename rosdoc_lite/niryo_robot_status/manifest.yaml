@@ -1,0 +1,22 @@
+actions: []
+authors: Valentin Pitre <v.pitre@niryo.com>
+brief: ''
+bugtracker: ''
+depends:
+- std_msgs
+- actionlib_msgs
+- rospy
+- message_runtime
+- niryo_robot_msgs
+- catkin
+- sensor_msgs
+- message_generation
+description: Handle robot status
+license: GPLv3
+maintainers: Valentin Pitre <v.pitre@niryo.com>
+msgs:
+- RobotStatus
+package_type: package
+repo_url: ''
+srvs: []
+url: ''

@@ -1,0 +1,28 @@
+actions: []
+authors: "Cl\xE9ment Cocquempot"
+brief: ''
+bugtracker: ''
+depends:
+- catkin
+- roscpp
+- message_runtime
+- common
+- roslint
+- code_coverage
+- python3-catkin-lint
+- ttl_driver
+- rostest
+- message_generation
+- niryo_robot_msgs
+- std_msgs
+description: Provides an interface to manage the end effector of the robot
+license: GPLv3
+maintainers: "Cl\xE9ment Cocquempot <c.cocquempot@niryo.com>"
+msgs:
+- EEButtonStatus
+- EEIOState
+package_type: package
+repo_url: ''
+srvs:
+- SetEEDigitalOut
+url: ''

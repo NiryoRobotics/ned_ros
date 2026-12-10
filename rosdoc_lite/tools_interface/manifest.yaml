@@ -1,0 +1,27 @@
+actions: []
+authors: Etienne Rey-Coquais, Edouard Renard
+brief: ''
+bugtracker: ''
+depends:
+- common
+- rostest
+- python3-catkin-lint
+- roscpp
+- catkin
+- code_coverage
+- ttl_driver
+- std_msgs
+- message_runtime
+- message_generation
+- roslint
+description: Provides an interface to manage the tools of the robot
+license: GPLv3
+maintainers: Etienne Rey-Coquais <e.rey-coquais@niryo.com>
+msgs:
+- Tool
+package_type: package
+repo_url: ''
+srvs:
+- PingDxlTool
+- ToolCommand
+url: ''
